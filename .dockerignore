@@ -6,7 +6,6 @@ __pycache__
 .pytest_cache
 .mypy_cache
 .ruff_cache
-.gitnexus
 dist
 build
 *.egg-info
@@ -14,3 +13,4 @@ agent-verification*.json
 codeql-audit-*.json
 topos-cli-report.json
 sonar-baseline-candidate.json
+sonar-issues.json

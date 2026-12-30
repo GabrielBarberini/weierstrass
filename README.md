@@ -26,6 +26,8 @@ It defines a strict, deterministic contract for building Python software from th
 
 Trusted base: CI materializes scripts/policies/baselines from PR base via `git archive`. Candidate policy edits take effect next PR.
 
+License: MIT (`GitNexus` is excluded; `COMPOSABLE` runs via MIT stdlib `ast`). Private/commercial forks stamped from this template need GHAS for CodeQL and a Sonar license past SonarCloud's private free tier.
+
 ## Commands
 
 ```bash

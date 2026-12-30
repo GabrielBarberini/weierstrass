@@ -1,6 +1,5 @@
 .coverage
 .coverage-out/
-.gitnexus/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -11,4 +10,5 @@ build/
 *.egg-info/
 agent-verification*.json
 sonar-baseline-candidate.json
+sonar-issues.json
 codeql-audit-*.json

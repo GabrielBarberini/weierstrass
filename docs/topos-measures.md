@@ -35,3 +35,7 @@ The project-level verdict is the **Heyting meet** across all evaluated files, so
 
 - **Topological Drift (`topos compare` equivalent)**: `compute_uast_drift` computes UAST 3-gram multiset distance in `[0.0, 1.0]`.
 - **Structural Test Coverage (`topos coverage` equivalent)**: `compute_bipartite_coverage` maps public declarations in `src/` to symbol references across `tests/`.
+
+## Licensing & Zero Non-Commercial Dependencies
+
+Official `topos 0.18.0` runs with `--no-composable` (BSD-3-Clause) so PolyForm Noncommercial `GitNexus` is never required or invoked. MIT-licensed `.github/workflows/scripts/agent_verification/topos_graph.py` (`build_repo_mdg`) computes the Python Module Dependency Graph natively via stdlib `ast` and enforces `COMPOSABLE` (`mdg.fan_out <= 10`) on every commit and PR.

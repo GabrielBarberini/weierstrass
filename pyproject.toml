@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "weierstrass"
 version = "0.1.0"
 description = "Self-verifying meta software factory with trusted-base ratchets, Topos PLATINUM gates, Pydantic interface invariants, and Lean 4 symbolic complexity bounds."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = ["returns>=0.31,<1", "pydantic>=2.10,<3"]
 

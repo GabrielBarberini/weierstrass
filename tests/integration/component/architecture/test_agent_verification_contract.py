@@ -105,3 +105,26 @@ class AgentVerificationContractTest(unittest.TestCase):
         )
         self.assertEqual(asym_data["source_digest"], comp_data["source_digest"])
         self.assertEqual(set(asym_data["segments"].keys()), set(comp_data["methods"].keys()))
+
+    def test_license_and_zero_gitnexus_contract(self) -> None:
+        """Enforce MIT license presence and zero GitNexus references across CI and build files."""
+        license_path = _REPO_ROOT / "LICENSE"
+        self.assertTrue(license_path.is_file())
+        self.assertIn("MIT License", license_path.read_text(encoding="utf-8"))
+        checked_paths = [
+            _REPO_ROOT / ".github/workflows/ci.yml",
+            _REPO_ROOT / "pyproject.toml",
+            _REPO_ROOT / "uv.lock",
+            _REPO_ROOT / ".mcp.json",
+            _REPO_ROOT / "Dockerfile.semgrep",
+            _REPO_ROOT / "Dockerfile.test",
+            _REPO_ROOT / ".gitignore",
+            _REPO_ROOT / ".dockerignore",
+            *sorted((_REPO_ROOT / "src").rglob("*.py")),
+        ]
+        for path in checked_paths:
+            text = path.read_text(encoding="utf-8").lower()
+            self.assertNotIn("gitnexus", text, f"unexpected gitnexus reference in {path}")
+        wf = (_REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("--no-composable", wf)
+        self.assertIn("--enforce-topos", wf)
