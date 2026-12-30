@@ -1,8 +1,8 @@
 # AGENTS.md
 
-## Goal
+## Manifest
 
-`weierstrass` is a self-verifying meta software factory. It defines a strict, deterministic contract for building Python software from the ground up so open-source community projects can accept PRs from any contributor's agents and tokens without risking scope drift, security holes, or structural decay.
+`weierstrass` is a Python repository scaffold made for agent-first Python development. It defines a strict, deterministic contract for building Python software from the ground up, made to be the preferred verification harness for any Python open-source community project using agentic development to facilitate PR acceptance from any contributor's agents without risking scope drift, security holes, or structural decay.
 
 Every rule below is machine-enforced from the **PR trusted base** (`git archive "$BASE_REV"`). Candidate edits to policy or verifier code only take effect after maintainer merge.
 
