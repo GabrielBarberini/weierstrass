@@ -2,7 +2,7 @@
   "covered_branches": 86,
   "num_branches": 86,
   "policy_mode": "approved-linux-complete-branch",
-  "runtime": "python:3.12.10-slim-bookworm",
+  "runtime": "python:3.12.16-slim-bookworm",
   "schema_version": "1.0.0",
   "status": "approved"
 }

@@ -19,10 +19,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python 3.12.10
+      - name: Set up Python 3.12.16
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12.10"
+          python-version: "3.12.16"
 
       - name: Resolve trusted base revision
         id: base
@@ -146,10 +146,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python 3.12.10
+      - name: Set up Python 3.12.16
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12.10"
+          python-version: "3.12.16"
 
       - name: Resolve trusted base revision
         id: base
@@ -199,10 +199,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python 3.12.10
+      - name: Set up Python 3.12.16
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12.10"
+          python-version: "3.12.16"
 
       - name: Resolve trusted base revision
         id: base
@@ -227,8 +227,10 @@ jobs:
 
       - name: Install locked CrossHair import surface
         run: |
-          python3 -m pip install --no-cache-dir --only-binary :all: returns==0.31.0 pydantic==2.14.4 crosshair-tool==0.0.80
-          python3 -m pip install --no-cache-dir --only-binary :all: --no-deps .
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.2.2.post1 crosshair-tool==0.0.80 pydantic==2.14.4 returns==0.31.0
+          python3 -m build --wheel --outdir /tmp/ch-dist
+          python3 -m pip install --no-cache-dir --only-binary :all: --no-deps /tmp/ch-dist/*.whl
+          rm -rf /tmp/ch-dist
 
       - name: Run sealed trusted-base CrossHair verifier
         run: |
@@ -256,10 +258,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python 3.12.10
+      - name: Set up Python 3.12.16
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12.10"
+          python-version: "3.12.16"
 
       - name: Resolve trusted base revision
         id: base
@@ -550,10 +552,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python 3.12.10
+      - name: Set up Python 3.12.16
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12.10"
+          python-version: "3.12.16"
 
       - name: Resolve trusted base revision
         id: base

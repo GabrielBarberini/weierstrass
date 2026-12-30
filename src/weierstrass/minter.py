@@ -73,7 +73,7 @@ def _write_dependency_manifest(repo_root: Path, evidence: Any, source_revision: 
     manifest = {
         "schema_version": "1.0.0",
         "source_revision": source_revision,
-        "python_version": "3.12.10",
+        "python_version": "3.12.16",
         "pyproject_sha256": _sha256_file(repo_root / "pyproject.toml"),
         "uv_lock_sha256": _sha256_file(repo_root / "uv.lock"),
         "compiler": "uv",
