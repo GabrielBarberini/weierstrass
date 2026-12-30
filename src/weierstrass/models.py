@@ -38,7 +38,7 @@ class CharterSpec(InvariantModel):
     protected_paths: tuple[str, ...]
     layer_boundaries: tuple[LayerBoundary, ...] = ()
     max_changed_files: int = Field(ge=1, le=200)
-    required_openspec: str = Field(min_length=1)
+    required_openspec: str = ""
     generated_candidate_paths: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:

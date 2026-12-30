@@ -4,7 +4,7 @@
 
 ## Workflow
 
-1. Fork this repository and create a branch tied to an approved OpenSpec under `docs/openspec/`.
+1. Fork this repository and create a branch scoped to `invariant-charter.json`.
 2. Read `AGENTS.md` and `invariant-charter.json` to confirm the problem statement, non-goals, and layer boundaries.
 3. Optional: attach the `topos-mcp` server configured in `.mcp.json` to your coding agent.
 4. Keep every modified file at Topos **`PLATINUM` (`IDEAL`)** and within complexity caps (cyclomatic <= 10, cognitive <= 15).

@@ -37,7 +37,6 @@ Every rule below is machine-enforced from the **PR trusted base** (`git archive 
    - `NAVIGABLE`: `SCD(f) <= 10.0` (`>= 0.40`, cap `12.0`).
    - Official `topos 0.18.0` passes `SIMPLE` + `NAVIGABLE` + `0` taint flows on all files, and `SECURE` on all non-boundary files (only reviewed `shell=False` adapters: `git_base.py`, `scaffolder.py`).
 5. **Charter & scope** (`invariant-charter.json`):
-   - Linked OpenSpec under `docs/openspec/`.
    - Python files only inside `allowed_source_roots`, `tests/`, `.github/workflows/scripts/`.
    - Respect `layer_boundaries` imports and `<= 200` changed files.
    - Never edit `protected_paths` (`.github/workflows/`, `.github/codeql/`, `.github/workflows/scripts/`, `.prodsec.yml`, `.topos.toml`, `.mcp.json`, `.agents/`, `AGENTS.md`, `Dockerfile.*`, `proofs/`, `src/weierstrass/models.py`, `src/weierstrass/interfaces.py`) except exact `generated_candidate_paths` (`complexity-baseline.json`, `asymptotic-complexity-baseline.json`).

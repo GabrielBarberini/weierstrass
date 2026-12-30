@@ -67,6 +67,6 @@
     "src/weierstrass/models.py",
     "src/weierstrass/interfaces.py"
   ],
-  "required_openspec": "docs/openspec/0001-weierstrass-charter.md",
+  "required_openspec": "",
   "target_medal": "PLATINUM"
 }

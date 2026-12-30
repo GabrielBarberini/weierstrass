@@ -125,6 +125,8 @@ class CliWorkflowsTest(unittest.TestCase):
                 "asymptotic-complexity-baseline.json",
             ):
                 self.assertTrue((target / rel).is_file(), f"missing scaffolded file: {rel}")
+            self.assertFalse((target / "docs/adrs").exists())
+            self.assertFalse((target / "docs/openspec").exists())
 
             site_pkgs = site.getsitepackages()[0]
             test_proc = subprocess.run(

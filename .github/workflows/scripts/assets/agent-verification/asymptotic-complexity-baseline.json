@@ -1854,13 +1854,6 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/templates.py::render_openspec": {
-      "rationale": "Single-pass iteration or filesystem walk over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
     "src/weierstrass/templates.py::render_pyproject": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -1925,6 +1918,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "ccac1f588fdbdcb8e53354dbdc5f524ef142c5ebb9bf96f90dab215d4f281b9c",
+  "source_digest": "f5f6663a82edd20116c609566a32c0183986b98bbe49cf454ac6f44c01ef774f",
   "source_revision": "0000000000000000000000000000000000000000"
 }

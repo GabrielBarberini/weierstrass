@@ -1,4 +1,4 @@
 # Tracked files allowed as typed evidence for Sonar Disposition Schema v2.
-docs/adrs/0001-agentic-verification-ratchet.md
-docs/openspec/0001-weierstrass-charter.md
+docs/topos-measures.md
+docs/verification-floor-promotion.md
 src/weierstrass/lattice.py

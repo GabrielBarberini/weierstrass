@@ -1530,7 +1530,7 @@
         "ast": {
           "cfg_cyclomatic": 6,
           "cfg_nesting_depth": 2,
-          "entropy": 0.376012,
+          "entropy": 0.374525,
           "max_func": 4,
           "max_function_divergence": 0.693147,
           "parse_ok": true
@@ -1779,7 +1779,7 @@
         "ast": {
           "cfg_cyclomatic": 1,
           "cfg_nesting_depth": 0,
-          "entropy": 0.360216,
+          "entropy": 0.361898,
           "max_func": 1,
           "max_function_divergence": 0.0,
           "parse_ok": true
@@ -1827,7 +1827,7 @@
         "ast": {
           "cfg_cyclomatic": 13,
           "cfg_nesting_depth": 3,
-          "entropy": 0.279664,
+          "entropy": 0.285213,
           "max_func": 4,
           "max_function_divergence": 2.079442,
           "parse_ok": true
@@ -1876,7 +1876,7 @@
         "ast": {
           "cfg_cyclomatic": 6,
           "cfg_nesting_depth": 3,
-          "entropy": 0.302797,
+          "entropy": 0.303805,
           "max_func": 4,
           "max_function_divergence": 2.079442,
           "parse_ok": true

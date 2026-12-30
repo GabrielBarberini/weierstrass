@@ -15,7 +15,7 @@ It aggregates and incorporates measures and invariants that must be met along th
 | Complexity | Local AST cyclomatic `<= 10`, cognitive `<= 15`, frozen score ratchet, candidate integrity, stale-digest remint rules |
 | Symbolic time & space (`Lean 4.16.0`) | 1-to-1 `asymptotic-complexity-baseline.json` bounds/thresholds/rationales proven monotonically via `proofs/Weierstrass/Asymptotic.lean` (zero `sorry`/`axiom`) |
 | Topos (`PLATINUM` / `IDEAL`) | `SIMPLE`, `COMPOSABLE`, `SECURE`, `NAVIGABLE` (4-pillar Heyting lattice) + official `topos 0.18.0` |
-| Charter | `invariant-charter.json`: OpenSpec, `allowed_source_roots`, `layer_boundaries`, `protected_paths`, `<= 200` files |
+| Charter | `invariant-charter.json`: `allowed_source_roots`, `layer_boundaries`, `protected_paths`, `<= 200` files |
 | Branch coverage | Installed-wheel `pytest --cov-branch`: `100%` (`covered_branches == num_branches`) |
 | Semgrep | `semgrep==1.172.0` vendored rules (includes `src/` `raise`/`try` ban) |
 | Test taxonomy | Scopes (`unit`, `component`, `system`, `end_to_end`), intents (`behavior`, `conformance`, `acceptance`), capabilities, two-phase hermetic network guard (`test_taxonomy_audit.py`) |
@@ -56,6 +56,5 @@ make test
 - [.agents/skills/laconic/SKILL.md](.agents/skills/laconic/SKILL.md) — laconic communication skill
 - [tests/README.md](tests/README.md) — test lanes and taxonomy rules
 - [CONTRIBUTING.md](CONTRIBUTING.md) — fork PR flow
-- [docs/adrs/0001-agentic-verification-ratchet.md](docs/adrs/0001-agentic-verification-ratchet.md)
 - [docs/verification-floor-promotion.md](docs/verification-floor-promotion.md)
 - [docs/topos-measures.md](docs/topos-measures.md)

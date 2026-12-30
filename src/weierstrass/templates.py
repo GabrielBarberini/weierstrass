@@ -248,23 +248,6 @@ def render_starter_asymptotic(
     }
 
 
-def render_openspec(project_name: str, problem: str, non_goals: list[str], maintainer: str) -> str:
-    """Render the initial OpenSpec charter document for a scaffolded project."""
-    bullets = "\n".join(f"- {item}" for item in non_goals)
-    return (
-        f"# OpenSpec 0001: {project_name} Charter\n\n"
-        f"**Maintainer**: `{maintainer}`  \n"
-        "**Target Quality Medal**: `PLATINUM` (`IDEAL`)\n\n"
-        "## Problem Statement\n\n"
-        f"{problem}\n\n"
-        "## Non-Goals\n\n"
-        f"{bullets}\n\n"
-        "## Enforcement\n\n"
-        "trusted-base ratchets, Topos `PLATINUM`, `dry-python/returns`, Pydantic interface "
-        "invariants, Lean 4 symbolic time/space bounds, CrossHair, charter.\n"
-    )
-
-
 def render_readme(project_name: str, problem: str) -> str:
     """Render a laconic README.md for a scaffolded community repository."""
     return (

@@ -1,6 +1,6 @@
 ## Summary
 
-- Linked OpenSpec / issue: `docs/openspec/...`
+- Linked issue / spec:
 - Problem solved within project charter:
 
 ## Verification Checklist

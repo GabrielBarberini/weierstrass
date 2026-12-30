@@ -89,8 +89,6 @@ def _write_project_files(
     project_name: str,
     slug: str,
     problem_statement: str,
-    non_goals: list[str],
-    maintainer: str,
 ) -> None:
     src_pkg = target_dir / "src" / slug
     src_pkg.mkdir(parents=True, exist_ok=True)
@@ -109,12 +107,6 @@ def _write_project_files(
     _write_starter_sources(src_pkg, tests_dir, project_name, slug, problem_statement)
     (target_dir / "README.md").write_text(
         templates.render_readme(project_name, problem_statement), encoding="utf-8"
-    )
-    openspec_path = target_dir / "docs/openspec" / f"0001-{slug}-charter.md"
-    openspec_path.parent.mkdir(parents=True, exist_ok=True)
-    openspec_path.write_text(
-        templates.render_openspec(project_name, problem_statement, non_goals, maintainer),
-        encoding="utf-8",
     )
 
 
@@ -178,9 +170,7 @@ def _materialize_repo(
 ) -> Path:
     resolved.mkdir(parents=True, exist_ok=True)
     _copy_template_assets(tpl_root, resolved)
-    _write_project_files(
-        tpl_root, resolved, project_name, slug, problem_statement, goals, maintainer
-    )
+    _write_project_files(tpl_root, resolved, project_name, slug, problem_statement)
     _write_project_policies(resolved, project_name, slug, problem_statement, goals, maintainer)
     minter.mint_repository_baselines(resolved, "0" * 40, seal_crosshair=True)
     _write_starter_asymptotic(resolved, tpl_root, "0" * 40)

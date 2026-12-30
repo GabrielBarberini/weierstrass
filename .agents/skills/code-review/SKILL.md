@@ -9,7 +9,7 @@ Be laconic. No filler. Every finding cites `file:line`, rule violated, and exact
 
 ## 1. Charter & Scope
 
-- Confirm linked OpenSpec under `docs/openspec/` matches the diff; flag scope creep into `non_goals`.
+- Confirm the diff stays within `problem_statement` in `invariant-charter.json`; flag scope creep into `non_goals`.
 - Reject edits to `protected_paths` (`.github/workflows/`, `.github/codeql/`, `.github/workflows/scripts/`, `.prodsec.yml`, `.topos.toml`, `.mcp.json`, `.agents/`, `AGENTS.md`, `Dockerfile.*`, `proofs/`, `src/weierstrass/models.py`, `src/weierstrass/interfaces.py`) unless exact match in `generated_candidate_paths` (`complexity-baseline.json`, `asymptotic-complexity-baseline.json`) or maintainer-promoted PR.
 - Verify new `.py` files stay inside `allowed_source_roots`, `tests/`, or `.github/workflows/scripts/`.
 - Verify `layer_boundaries` imports (including `models.py` and `interfaces.py`) and changed file count `<= 200`.

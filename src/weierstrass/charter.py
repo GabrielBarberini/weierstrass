@@ -66,7 +66,7 @@ def build_default_charter(
         protected_paths=protected,
         layer_boundaries=(),
         max_changed_files=200,
-        required_openspec=f"docs/openspec/0001-{slug}-charter.md",
+        required_openspec="",
         generated_candidate_paths=DEFAULT_GENERATED_CANDIDATE_PATHS,
     )
 
