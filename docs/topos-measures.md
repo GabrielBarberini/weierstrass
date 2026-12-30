@@ -1,6 +1,6 @@
 # Topos Structural Measures & Heyting Lattice
 
-`weierstrass` integrates the complete **`Krv-Labs/topos`** structural verification system both via official pinned CLI/MCP (`topos==0.15.0`, `topos-mcp==0.15.0`) and a zero-dependency stdlib Python implementation in `.github/workflows/scripts/agent_verification/topos_*.py`.
+`weierstrass` integrates the complete **`Krv-Labs/topos`** structural verification system both via official pinned CLI/MCP (`topos==0.18.0`, `topos-mcp==0.15.0`) and a zero-dependency stdlib Python implementation in `.github/workflows/scripts/agent_verification/topos_*.py`.
 
 ## The Four Independent Pillars
 
@@ -13,7 +13,9 @@
 
 ## Exact `NAVIGABLE` Formula
 
-$$\text{SCD}(f) = \sum_{u \in f} \operatorname{depth}(u) \cdot \ln(1 + \operatorname{fanout}(u))$$
+$$
+\mathrm{SCD}(f) = \sum_{u \in f} \mathrm{depth}(u) \cdot \ln(1 + \mathrm{fanout}(u))
+$$
 
 Computed over explicit scope-opening blocks (excluding expression-level ternaries and boolean operators). Leaf scopes contribute $\ln(1) = 0$, so flat functions always score `0.0`.
 
