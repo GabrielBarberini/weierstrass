@@ -1,6 +1,6 @@
 {
   "asymptotic": {
-    "proof_kernel_path": "proofs/Weierstrass/Asymptotic.lean"
+    "proof_kernel_path": "proofs/TimeSpace/Asymptotic.lean"
   },
   "functional": {
     "io_boundary_suffixes": [

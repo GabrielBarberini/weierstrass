@@ -186,8 +186,8 @@ def render_lean_manifest(
     cand_segs = cand_data.get("segments", {})
     seg_rows, rat_rows, thr_rows = _collect_manifest_rows(base_segs, cand_segs, (bd_t, bd_s))
     lines = [
-        "import Weierstrass.Asymptotic",
-        "open Weierstrass.Asymptotic",
+        "import TimeSpace.Asymptotic",
+        "open TimeSpace.Asymptotic",
         f"theorem default_time_ratchet : le {cd_t} {bd_t} = true := rfl",
         f"theorem default_space_ratchet : le {cd_s} {bd_s} = true := rfl",
         *_chunk_theorems("segments_ok", "allSegmentsOk", seg_rows),
@@ -204,7 +204,7 @@ def _default_lean_runner(repo_root: Path, kernel_rel: str, manifest_text: str) -
     kernel_path = repo_root / kernel_rel
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        pkg_dir = tmp_dir / "Weierstrass"
+        pkg_dir = tmp_dir / "TimeSpace"
         pkg_dir.mkdir(parents=True)
         olean = pkg_dir / "Asymptotic.olean"
         build = git_base.run_command([lean_bin, "-o", str(olean), str(kernel_path)], cwd=repo_root)
@@ -385,7 +385,7 @@ def verify_asymptotic_complexity(
     cand_bytes: bytes,
     head_methods: dict[str, Any],
     head_digest: str,
-    kernel_rel: str = "proofs/Weierstrass/Asymptotic.lean",
+    kernel_rel: str = "proofs/TimeSpace/Asymptotic.lean",
     require_lean: bool = False,
     lean_runner: LeanRunner | None = None,
 ) -> tuple[str, list[dict[str, str]], dict[str, Any]]:

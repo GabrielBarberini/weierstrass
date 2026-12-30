@@ -14,7 +14,7 @@ It defines a strict, deterministic contract for building Python software from th
 | Interfaces (`pydantic`) | Frozen `InvariantModel` (`extra="forbid"`), zero `@dataclass`, fixed `Protocol` seams (`LanguageAdapter`, `VerificationPort`, `LoggerPort`, `TracerPort`, `ControlPort`), `pydantic.mypy` |
 | Functional (`dry-python/returns`) | `src/`: zero `raise`, `try/except`, `global`, `nonlocal`; explicit return types; `Result`/`IOResult`/`Maybe`; `unsafe_perform_io` CLI-only; `returns_plugin` |
 | Complexity | Local AST cyclomatic `<= 10`, cognitive `<= 15`, frozen score ratchet, candidate integrity, stale-digest remint rules |
-| Symbolic time & space (`Lean 4.16.0`) | 1-to-1 `asymptotic-complexity-baseline.json` bounds/thresholds/rationales proven monotonically via `proofs/Weierstrass/Asymptotic.lean` (zero `sorry`/`axiom`) |
+| Symbolic time & space (`Lean 4.16.0`) | 1-to-1 `asymptotic-complexity-baseline.json` bounds/thresholds/rationales proven monotonically via `proofs/TimeSpace/Asymptotic.lean` (zero `sorry`/`axiom`) |
 | Topos (`PLATINUM` / `IDEAL`) | `SIMPLE`, `COMPOSABLE`, `SECURE`, `NAVIGABLE` (4-pillar Heyting lattice) + official `topos 0.18.0` |
 | Charter | `invariant-charter.json`: `allowed_source_roots`, `layer_boundaries`, `protected_paths`, `<= 200` files |
 | Branch coverage | Installed-wheel `pytest --cov-branch`: `100%` (`covered_branches == num_branches`) |

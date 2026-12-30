@@ -3,7 +3,7 @@
     "space": "ON2",
     "time": "ON2"
   },
-  "proof_kernel": "proofs/Weierstrass/Asymptotic.lean",
+  "proof_kernel": "proofs/TimeSpace/Asymptotic.lean",
   "schema_version": "1.0.0",
   "segments": {
     ".github/workflows/scripts/agent_verification/asymptotic_gate.py::_check_defaults_and_keys": {
@@ -2023,6 +2023,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "b6d7275f591047128539e064e1c59cb13bcdea28d5f5e3151979e264c0559247",
+  "source_digest": "188acb96bc2b385df5573b079da9557509718ede9c7aaefdec07e55b8cdf89b3",
   "source_revision": "0000000000000000000000000000000000000000"
 }

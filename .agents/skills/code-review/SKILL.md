@@ -36,7 +36,7 @@ Be laconic. No filler. Every finding cites `file:line`, rule violated, and exact
 
 - Every method in `src/` and `.github/workflows/scripts/`: cyclomatic `<= 10`, cognitive `<= 15`, no increase over PR-base frozen scores.
 - Inspect loops, recursion, sorting, and allocations in every changed method against its declared `(time, space, time_threshold, space_threshold, rationale)` in `asymptotic-complexity-baseline.json`.
-- Confirm `proofs/Weierstrass/Asymptotic.lean` has zero `sorry`/`axiom` and `verify_agent.py --only-tools asymptotic --enforce-asymptotic --require-lean` exits `0` with `"lean_verified": true`.
+- Confirm `proofs/TimeSpace/Asymptotic.lean` has zero `sorry`/`axiom` and `verify_agent.py --only-tools asymptotic --enforce-asymptotic --require-lean` exits `0` with `"lean_verified": true`.
 - Every file achieves `PLATINUM (IDEAL)`:
   - `SIMPLE`: `max_func <= 10`, `ast.entropy` in `[0.20, 0.80]`.
   - `COMPOSABLE`: `mdg.fan_out <= 10`.

@@ -26,7 +26,7 @@ def _payload(
             "schema_version": "1.0.0",
             "source_revision": "0" * 40,
             "source_digest": digest,
-            "proof_kernel": "proofs/Weierstrass/Asymptotic.lean",
+            "proof_kernel": "proofs/TimeSpace/Asymptotic.lean",
             "default_thresholds": {"time": default_time, "space": default_space},
             "segments": segments,
         }
@@ -61,24 +61,24 @@ class AsymptoticGateTest(unittest.TestCase):
     def test_kernel_hygiene_allows_comments_and_blocks_sorry_axiom(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            kernel = root / "proofs/Weierstrass/Asymptotic.lean"
+            kernel = root / "proofs/TimeSpace/Asymptotic.lean"
             self.assertIsNotNone(
-                asymptotic_gate.check_kernel_clean(root, "proofs/Weierstrass/Asymptotic.lean")
+                asymptotic_gate.check_kernel_clean(root, "proofs/TimeSpace/Asymptotic.lean")
             )
             kernel.parent.mkdir(parents=True)
             kernel.write_text("/- zero sorry, zero axiom -/\n-- no sorry\ndef x := 1\n")
             self.assertIsNone(
-                asymptotic_gate.check_kernel_clean(root, "proofs/Weierstrass/Asymptotic.lean")
+                asymptotic_gate.check_kernel_clean(root, "proofs/TimeSpace/Asymptotic.lean")
             )
             kernel.write_text("theorem bad : True := by sorry\n")
             self.assertIsNotNone(
-                asymptotic_gate.check_kernel_clean(root, "proofs/Weierstrass/Asymptotic.lean")
+                asymptotic_gate.check_kernel_clean(root, "proofs/TimeSpace/Asymptotic.lean")
             )
 
     def test_gate_enforces_keys_thresholds_ratchets_and_lean_runner(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            kernel = root / "proofs/Weierstrass/Asymptotic.lean"
+            kernel = root / "proofs/TimeSpace/Asymptotic.lean"
             kernel.parent.mkdir(parents=True)
             kernel.write_text("def ok := 1\n", encoding="utf-8")
             seg = {

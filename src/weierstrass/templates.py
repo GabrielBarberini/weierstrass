@@ -240,7 +240,7 @@ def render_starter_asymptotic(
             }
     return {
         "default_thresholds": {"space": "ON2", "time": "ON2"},
-        "proof_kernel": "proofs/Weierstrass/Asymptotic.lean",
+        "proof_kernel": "proofs/TimeSpace/Asymptotic.lean",
         "schema_version": "1.0.0",
         "segments": segments,
         "source_digest": source_digest,

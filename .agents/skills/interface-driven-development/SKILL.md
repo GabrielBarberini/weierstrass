@@ -34,7 +34,7 @@ Put complexity in the reviewed interface joints once. Extend the system by imple
   - `time`, `space`: symbolic expression (`O1`, `OlogN`, `ON`, `ONLogN`, `ON2`, `ON3`, `OExp`, `OFact`, `poly k`, `OAdd`, `OMul`, `OMax`)
   - `time_threshold`, `space_threshold`: ceiling proven `le bound threshold = true`
   - `rationale`: short explanation grounded in actual loops, sorting, recursion, and allocations
-- Keep `proofs/Weierstrass/Asymptotic.lean` pure Lean 4 `Init` (zero `sorry`, zero `axiom`).
+- Keep `proofs/TimeSpace/Asymptotic.lean` pure Lean 4 `Init` (zero `sorry`, zero `axiom`).
 - Never weaken `default_thresholds` or existing method bounds/thresholds; PR base enforces the monotonic ratchet via Lean 4 `rfl` proofs.
 
 ## Checklist Before Opening a PR

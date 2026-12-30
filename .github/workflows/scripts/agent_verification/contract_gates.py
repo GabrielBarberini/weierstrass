@@ -34,7 +34,7 @@ def _run_asymptotic(
     )
     head_digest = git_base.compute_python_tree_digest(repo_root, rev=None)
     kernel_rel = str(
-        policy.get("asymptotic", {}).get("proof_kernel_path", "proofs/Weierstrass/Asymptotic.lean")
+        policy.get("asymptotic", {}).get("proof_kernel_path", "proofs/TimeSpace/Asymptotic.lean")
     )
     return asymptotic_gate.verify_asymptotic_complexity(
         repo_root, base_bytes, cand_bytes, head_methods, head_digest, kernel_rel, require_lean

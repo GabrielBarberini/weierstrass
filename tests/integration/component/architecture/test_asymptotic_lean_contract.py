@@ -14,7 +14,7 @@ pytestmark = [pytest.mark.conformance, pytest.mark.filesystem, pytest.mark.lean]
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _ASSET_DIR = _REPO_ROOT / ".github/workflows/scripts/assets/agent-verification"
-_KERNEL_REL = "proofs/Weierstrass/Asymptotic.lean"
+_KERNEL_REL = "proofs/TimeSpace/Asymptotic.lean"
 
 
 class AsymptoticLeanContractTest(unittest.TestCase):
@@ -54,8 +54,8 @@ class AsymptoticLeanContractTest(unittest.TestCase):
             asymptotic_gate.parse_complexity_expr("O(magic)")
 
         breach_manifest = (
-            "import Weierstrass.Asymptotic\n"
-            "open Weierstrass.Asymptotic\n"
+            "import TimeSpace.Asymptotic\n"
+            "open TimeSpace.Asymptotic\n"
             "theorem bad_breach : allSegmentsOk [(OExp, O1, ONLogN, O1)] = true := rfl\n"
         )
         ok_breach, _ = asymptotic_gate._default_lean_runner(
@@ -64,8 +64,8 @@ class AsymptoticLeanContractTest(unittest.TestCase):
         self.assertFalse(ok_breach)
 
         regress_manifest = (
-            "import Weierstrass.Asymptotic\n"
-            "open Weierstrass.Asymptotic\n"
+            "import TimeSpace.Asymptotic\n"
+            "open TimeSpace.Asymptotic\n"
             "theorem bad_regress : allRatchetsOk [(ON, ON2, O1, O1)] = true := rfl\n"
         )
         ok_regress, _ = asymptotic_gate._default_lean_runner(

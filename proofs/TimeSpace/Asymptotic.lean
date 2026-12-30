@@ -3,7 +3,7 @@ Minimal Lean 4 kernel module for symbolic asymptotic time and space complexity c
 Uses only Lean 4 `Init` (zero Mathlib, zero `sorry`, zero `axiom`).
 -/
 
-namespace Weierstrass.Asymptotic
+namespace TimeSpace.Asymptotic
 
 /-- Symbolic asymptotic growth expressions allowed in complexity baselines. -/
 inductive ComplexityExpr where
@@ -164,4 +164,4 @@ def allThresholdsOk : List (ComplexityExpr × ComplexityExpr) -> Bool
   | [] => true
   | (ct, bt) :: rest => le ct bt && allThresholdsOk rest
 
-end Weierstrass.Asymptotic
+end TimeSpace.Asymptotic

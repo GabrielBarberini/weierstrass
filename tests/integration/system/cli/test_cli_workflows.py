@@ -118,7 +118,7 @@ class CliWorkflowsTest(unittest.TestCase):
                 ".agents/skills/laconic/SKILL.md",
                 "src/community_solver/models.py",
                 "src/community_solver/interfaces.py",
-                "proofs/Weierstrass/Asymptotic.lean",
+                "proofs/TimeSpace/Asymptotic.lean",
                 "tests/conftest.py",
                 "tests/support/architecture.py",
                 ".github/workflows/scripts/assets/agent-verification/"
