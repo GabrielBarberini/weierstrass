@@ -58,3 +58,4 @@ make test
 - [CONTRIBUTING.md](CONTRIBUTING.md) — fork PR flow
 - [docs/verification-floor-promotion.md](docs/verification-floor-promotion.md)
 - [docs/topos-measures.md](docs/topos-measures.md)
+- [LICENSE](LICENSE) — MIT License
