@@ -25,6 +25,7 @@ _COPY_ITEMS = (
     ".mcp.json",
     ".gitignore",
     ".dockerignore",
+    "LICENSE",
     "AGENTS.md",
     "CONTRIBUTING.md",
     "tests/conftest.py",
