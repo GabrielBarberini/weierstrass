@@ -277,14 +277,16 @@ class TestCapabilityCollectionHook:
     def test_a_conflicting_scope_marker_is_rejected(self, tmp_path: Path) -> None:
         """Explicit scope markers contradicting the file path fail collection."""
         item = _Item(tmp_path, "unit/test_case.py", markers=("system",))
+        config = _Config(tmp_path)
         with pytest.raises(pytest.UsageError, match="scope marker must match unit path"):
-            pytest_collection_modifyitems(_Config(tmp_path), [item])
+            pytest_collection_modifyitems(config, [item])
 
     def test_conflicting_operating_modes_are_rejected(self, tmp_path: Path) -> None:
         """Multiple mutually exclusive operating modes fail collection."""
         item = _Item(tmp_path, "unit/test_case.py", markers=("live", "deployed"))
+        config = _Config(tmp_path)
         with pytest.raises(pytest.UsageError, match="conflicting operating modes"):
-            pytest_collection_modifyitems(_Config(tmp_path), [item])
+            pytest_collection_modifyitems(config, [item])
 
 
 class TestCapabilityFixtureGraph:

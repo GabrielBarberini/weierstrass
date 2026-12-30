@@ -13,10 +13,10 @@ from . import POLICY_VERSION, SCHEMA_VERSION
 
 MAX_COMPACT_JSON_BYTES = 2_000_000
 _SECRET_PATTERNS = (
-    re.compile(r"gh[pousr]_[A-Za-z0-9_]{20,}"),
+    re.compile(r"gh[pousr]_\w{20,}", re.ASCII),
     re.compile(r"sk-[A-Za-z0-9_-]{20,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
-    re.compile(r"(?i)bearer\s+[A-Za-z0-9._~+/=-]{16,}"),
+    re.compile(r"(?i)bearer\s+[a-z0-9._~+/=-]{16,}"),
 )
 
 

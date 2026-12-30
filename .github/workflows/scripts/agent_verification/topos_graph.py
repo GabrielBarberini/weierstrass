@@ -115,7 +115,7 @@ def build_repo_mdg(repo_root: Path, file_paths: list[str]) -> dict[str, dict[str
     known_modules = {alias: rel for rel in file_paths for alias in _module_aliases_for_path(rel)}
     file_symbols: dict[str, set[str]] = {}
     file_modules: dict[str, set[str]] = {}
-    fan_in: dict[str, int] = {rel: 0 for rel in file_paths}
+    fan_in: dict[str, int] = dict.fromkeys(file_paths, 0)
     for rel in file_paths:
         syms, mods = _parse_file_imports(repo_root / rel, rel)
         file_symbols[rel] = syms

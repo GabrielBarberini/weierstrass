@@ -10,6 +10,7 @@ from typing import Any
 from . import evidence
 
 _REQUIRED_PLUGIN = "returns.contrib.mypy.returns_plugin"
+_PYPROJECT_FILE = "pyproject.toml"
 
 
 def _is_io_boundary(rel_path: str, suffixes: list[str]) -> bool:
@@ -68,17 +69,17 @@ def _check_ast_node(repo_root: Path, rel: str, node: ast.AST) -> list[dict[str, 
 
 
 def _check_pyproject(repo_root: Path, require_plugin: bool) -> list[dict[str, str]]:
-    pyproject_path = repo_root / "pyproject.toml"
+    pyproject_path = repo_root / _PYPROJECT_FILE
     if not pyproject_path.is_file():
         return [
             evidence.make_finding(
-                "functional", "pyproject.toml", "missing pyproject.toml", repo_root
+                "functional", _PYPROJECT_FILE, "missing pyproject.toml", repo_root
             )
         ]
     try:
         data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
-        return [evidence.make_finding("functional", "pyproject.toml", str(exc), repo_root)]
+        return [evidence.make_finding("functional", _PYPROJECT_FILE, str(exc), repo_root)]
     findings: list[dict[str, str]] = []
     deps = [str(d).lower() for d in data.get("project", {}).get("dependencies", [])]
     if not any(
@@ -88,7 +89,7 @@ def _check_pyproject(repo_root: Path, require_plugin: bool) -> list[dict[str, st
         findings.append(
             evidence.make_finding(
                 "functional",
-                "pyproject.toml",
+                _PYPROJECT_FILE,
                 "dependencies must include dry-python returns",
                 repo_root,
             )
@@ -98,7 +99,7 @@ def _check_pyproject(repo_root: Path, require_plugin: bool) -> list[dict[str, st
         findings.append(
             evidence.make_finding(
                 "functional",
-                "pyproject.toml",
+                _PYPROJECT_FILE,
                 f"mypy plugins must include {_REQUIRED_PLUGIN}",
                 repo_root,
             )

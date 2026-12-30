@@ -86,8 +86,9 @@ class InterfacesAndModelsTest(unittest.TestCase):
         bound = self._sample_bound()
         with self.assertRaises(ValidationError):
             bound.time = "ON"  # type: ignore[misc]
+        extra_payload = {**bound.model_dump(), "unexpected": 1}
         with self.assertRaises(ValidationError):
-            models.AsymptoticBound.model_validate({**bound.model_dump(), "unexpected": 1})
+            models.AsymptoticBound.model_validate(extra_payload)
         ok = models.validate_asymptotic_bound(bound.model_dump())
         self.assertIsInstance(ok, Success)
         bad = models.validate_asymptotic_bound({"method_id": ""})

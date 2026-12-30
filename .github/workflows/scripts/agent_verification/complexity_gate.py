@@ -12,6 +12,8 @@ from typing import Any
 from .evidence import make_finding
 from .git_base import compute_python_tree_digest, fetch_base_blob
 
+_BASELINE_FILE = "complexity-baseline.json"
+
 _SHA1_RE = re.compile(r"^[0-9a-f]{40}$")
 DEFAULT_ROOTS = ("src", ".github/workflows/scripts")
 _FUNC_NODES = (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -163,7 +165,6 @@ def generate_complexity_baseline(
 def _check_stale_remint(
     repo_root: Path,
     base_rev: str,
-    head_rev: str,
     base_digest: str,
     head_digest: str,
     candidate: dict[str, Any],
@@ -195,7 +196,7 @@ def _check_stale_remint(
         f"stale-digest remint rejected (tree={tree_equal}, rev={rev_valid}, "
         f"regen={matches_regen}, gates={gates_ok})"
     )
-    return "fail", [make_finding("complexity", "complexity-baseline.json", reason, repo_root)]
+    return "fail", [make_finding("complexity", _BASELINE_FILE, reason, repo_root)]
 
 
 def _check_single_method(
@@ -263,7 +264,7 @@ def _verify_candidate_integrity(
         findings.append(
             make_finding(
                 "complexity",
-                "complexity-baseline.json",
+                _BASELINE_FILE,
                 "candidate baseline source_digest does not match HEAD Python tree",
                 repo_root,
             )
@@ -272,7 +273,7 @@ def _verify_candidate_integrity(
         findings.append(
             make_finding(
                 "complexity",
-                "complexity-baseline.json",
+                _BASELINE_FILE,
                 "candidate baseline policy_mode tampered",
                 repo_root,
             )
@@ -281,7 +282,7 @@ def _verify_candidate_integrity(
         findings.append(
             make_finding(
                 "complexity",
-                "complexity-baseline.json",
+                _BASELINE_FILE,
                 "candidate baseline limits tampered",
                 repo_root,
             )
@@ -291,7 +292,7 @@ def _verify_candidate_integrity(
         findings.append(
             make_finding(
                 "complexity",
-                "complexity-baseline.json",
+                _BASELINE_FILE,
                 "candidate baseline methods do not match HEAD",
                 repo_root,
             )
@@ -302,7 +303,7 @@ def _verify_candidate_integrity(
 def verify_complexity(
     repo_root: Path,
     base_rev: str,
-    head_rev: str,
+    _head_rev: str,
     base_baseline_bytes: bytes,
     candidate_baseline_bytes: bytes,
     scoped_files: list[str],
@@ -315,7 +316,7 @@ def verify_complexity(
         base_data = json.loads(base_baseline_bytes.decode("utf-8"))
         cand_data = json.loads(candidate_baseline_bytes.decode("utf-8"))
     except ValueError as exc:
-        return "fail", [make_finding("complexity", "complexity-baseline.json", str(exc), repo_root)]
+        return "fail", [make_finding("complexity", _BASELINE_FILE, str(exc), repo_root)]
 
     base_tree_digest = compute_python_tree_digest(repo_root, rev=base_rev)
     head_tree_digest = compute_python_tree_digest(repo_root, rev=None)
@@ -323,7 +324,6 @@ def verify_complexity(
         return _check_stale_remint(
             repo_root,
             base_rev,
-            head_rev,
             base_tree_digest,
             head_tree_digest,
             cand_data,

@@ -10,6 +10,7 @@ from typing import Any
 from . import evidence
 
 _REQUIRED_PLUGIN = "pydantic.mypy"
+_PYPROJECT_FILE = "pyproject.toml"
 _DEFAULT_PORTS = (
     "LanguageAdapter",
     "VerificationPort",
@@ -29,23 +30,23 @@ def _has_pydantic_dep(deps: list[str]) -> bool:
 
 
 def _check_pyproject(repo_root: Path, require_plugin: bool) -> list[dict[str, str]]:
-    pyproject_path = repo_root / "pyproject.toml"
+    pyproject_path = repo_root / _PYPROJECT_FILE
     if not pyproject_path.is_file():
         return [
             evidence.make_finding(
-                "interfaces", "pyproject.toml", "missing pyproject.toml", repo_root
+                "interfaces", _PYPROJECT_FILE, "missing pyproject.toml", repo_root
             )
         ]
     try:
         data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
-        return [evidence.make_finding("interfaces", "pyproject.toml", str(exc), repo_root)]
+        return [evidence.make_finding("interfaces", _PYPROJECT_FILE, str(exc), repo_root)]
     findings: list[dict[str, str]] = []
     deps = [str(d).lower() for d in data.get("project", {}).get("dependencies", [])]
     if not _has_pydantic_dep(deps):
         findings.append(
             evidence.make_finding(
-                "interfaces", "pyproject.toml", "dependencies must include pydantic", repo_root
+                "interfaces", _PYPROJECT_FILE, "dependencies must include pydantic", repo_root
             )
         )
     plugins = [str(p) for p in data.get("tool", {}).get("mypy", {}).get("plugins", [])]
@@ -53,7 +54,7 @@ def _check_pyproject(repo_root: Path, require_plugin: bool) -> list[dict[str, st
         findings.append(
             evidence.make_finding(
                 "interfaces",
-                "pyproject.toml",
+                _PYPROJECT_FILE,
                 f"mypy plugins must include {_REQUIRED_PLUGIN}",
                 repo_root,
             )

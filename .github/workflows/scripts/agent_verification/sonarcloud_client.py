@@ -17,7 +17,7 @@ _SONAR_HOST = "sonarcloud.io"
 _PROJECT_KEY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,200}$")
 _SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
 _BRANCH_RE = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
-_PR_RE = re.compile(r"^[0-9]+$")
+_PR_RE = re.compile(r"^\d+$", re.ASCII)
 _PAGE_SIZE = 500
 _MAX_PAGES = 20
 

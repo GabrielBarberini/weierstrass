@@ -11,6 +11,7 @@ from returns import io, result
 from . import charter, interfaces, minter, models, templates
 
 _ASSET_REL = ".github/workflows/scripts/assets/agent-verification"
+_INIT_FILE = "__init__.py"
 _COPY_ITEMS = (
     ".github",
     ".agents",
@@ -67,7 +68,7 @@ def _copy_template_assets(template_root: Path, target_dir: Path) -> None:
 def _write_starter_sources(
     src_pkg: Path, tests_dir: Path, project_name: str, slug: str, problem: str
 ) -> None:
-    (src_pkg / "__init__.py").write_text(
+    (src_pkg / _INIT_FILE).write_text(
         templates.render_starter_init(project_name, problem), encoding="utf-8"
     )
     (src_pkg / "models.py").write_text(
@@ -95,8 +96,8 @@ def _write_project_files(
     src_pkg.mkdir(parents=True, exist_ok=True)
     tests_dir = target_dir / "tests" / "unit"
     tests_dir.mkdir(parents=True, exist_ok=True)
-    (target_dir / "tests" / "__init__.py").write_text("", encoding="utf-8")
-    (tests_dir / "__init__.py").write_text("", encoding="utf-8")
+    (target_dir / "tests" / _INIT_FILE).write_text("", encoding="utf-8")
+    (tests_dir / _INIT_FILE).write_text("", encoding="utf-8")
     (target_dir / "pyproject.toml").write_text(
         templates.render_pyproject(project_name, slug, problem_statement), encoding="utf-8"
     )

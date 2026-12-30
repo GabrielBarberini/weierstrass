@@ -7,6 +7,8 @@ from pathlib import Path
 
 from .evidence import make_finding, resolve_safe_path
 
+_COVERAGE_EXPORT = ".coverage-out/coverage.json"
+
 
 def compare_branch_coverage(
     repo_root: Path,
@@ -18,9 +20,7 @@ def compare_branch_coverage(
         baseline = json.loads(baseline_bytes.decode("utf-8"))
         export = json.loads(export_bytes.decode("utf-8"))
     except ValueError as exc:
-        return "fail", [
-            make_finding("branch-coverage", ".coverage-out/coverage.json", str(exc), repo_root)
-        ]
+        return "fail", [make_finding("branch-coverage", _COVERAGE_EXPORT, str(exc), repo_root)]
     if baseline.get("policy_mode") != "approved-linux-complete-branch":
         return "fail", [
             make_finding(
@@ -33,9 +33,7 @@ def compare_branch_coverage(
     totals = export.get("totals")
     if not isinstance(totals, dict):
         return "fail", [
-            make_finding(
-                "branch-coverage", ".coverage-out/coverage.json", "missing totals object", repo_root
-            )
+            make_finding("branch-coverage", _COVERAGE_EXPORT, "missing totals object", repo_root)
         ]
     num_branches = totals.get("num_branches")
     covered_branches = totals.get("covered_branches")
@@ -47,7 +45,7 @@ def compare_branch_coverage(
         return "fail", [
             make_finding(
                 "branch-coverage",
-                ".coverage-out/coverage.json",
+                _COVERAGE_EXPORT,
                 "invalid or zero measured branches",
                 repo_root,
             )
@@ -56,7 +54,7 @@ def compare_branch_coverage(
         return "fail", [
             make_finding(
                 "branch-coverage",
-                ".coverage-out/coverage.json",
+                _COVERAGE_EXPORT,
                 f"incomplete branch coverage: {covered_branches}/{num_branches}",
                 repo_root,
             )

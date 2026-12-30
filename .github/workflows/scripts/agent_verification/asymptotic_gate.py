@@ -15,8 +15,9 @@ from . import evidence, git_base
 
 LeanRunner = Callable[[Path, str, str], tuple[bool, str]]
 
-_ALLOWED_CHARS_RE = re.compile(r"^[A-Za-z0-9_()\s]+$")
-_TOKEN_RE = re.compile(r"\(|\)|[A-Za-z0-9_]+")
+_ALLOWED_CHARS_RE = re.compile(r"^[\w()\s]+$", re.ASCII)
+_TOKEN_RE = re.compile(r"\(|\)|\w+", re.ASCII)
+_BASELINE_FILE = "asymptotic-complexity-baseline.json"
 _LINE_COMMENT_RE = re.compile(r"--[^\n]*")
 _BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _FORBIDDEN_KERNEL_RE = re.compile(r"\b(?:sorry|axiom)\b")
@@ -304,7 +305,7 @@ def _check_defaults_and_keys(
         findings.append(
             evidence.make_finding(
                 "asymptotic",
-                "asymptotic-complexity-baseline.json",
+                _BASELINE_FILE,
                 "candidate source_digest does not match HEAD Python tree",
                 repo_root,
             )
@@ -315,7 +316,7 @@ def _check_defaults_and_keys(
             *findings,
             evidence.make_finding(
                 "asymptotic",
-                "asymptotic-complexity-baseline.json",
+                _BASELINE_FILE,
                 "segments must be a dict",
                 repo_root,
             ),
@@ -401,9 +402,7 @@ def verify_asymptotic_complexity(
         cand_data = json.loads(cand_bytes.decode("utf-8"))
         base_data = json.loads(base_bytes.decode("utf-8")) if base_bytes is not None else None
     except ValueError as exc:
-        err = evidence.make_finding(
-            "asymptotic", "asymptotic-complexity-baseline.json", str(exc), repo_root
-        )
+        err = evidence.make_finding("asymptotic", _BASELINE_FILE, str(exc), repo_root)
         return "fail", [err], meta
     findings, base_defaults = _check_defaults_and_keys(
         repo_root, base_data, cand_data, head_methods, head_digest

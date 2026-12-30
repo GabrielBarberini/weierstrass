@@ -9,6 +9,8 @@ from typing import Any
 from .evidence import make_finding
 from .topos_graph import build_repo_mdg
 
+_CHARTER_FILE = "invariant-charter.json"
+
 _REQUIRED_KEYS = (
     "project_name",
     "problem_statement",
@@ -35,15 +37,13 @@ def _validate_charter_shape(repo_root: Path, charter: dict[str, Any]) -> list[di
     for key in _REQUIRED_KEYS:
         if key not in charter or charter[key] in ("", None):
             findings.append(
-                make_finding(
-                    "invariants", "invariant-charter.json", f"missing charter key: {key}", repo_root
-                )
+                make_finding("invariants", _CHARTER_FILE, f"missing charter key: {key}", repo_root)
             )
     if charter.get("target_medal") != "PLATINUM":
         findings.append(
             make_finding(
                 "invariants",
-                "invariant-charter.json",
+                _CHARTER_FILE,
                 "target_medal must remain PLATINUM",
                 repo_root,
             )
@@ -122,7 +122,7 @@ def verify_invariant_charter(
     try:
         charter = json.loads(charter_bytes.decode("utf-8"))
     except ValueError as exc:
-        return "fail", [make_finding("invariants", "invariant-charter.json", str(exc), repo_root)]
+        return "fail", [make_finding("invariants", _CHARTER_FILE, str(exc), repo_root)]
     findings = _validate_charter_shape(repo_root, charter)
     max_changed = min(200, int(charter.get("max_changed_files", 200)))
     if len(changed_files) > max_changed:

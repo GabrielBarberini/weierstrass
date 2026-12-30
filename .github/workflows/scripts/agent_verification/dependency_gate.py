@@ -13,6 +13,8 @@ from .evidence import make_finding
 
 _DIRECT_REF_RE = re.compile(r"@\s*(?:https?|file|git\+|hg\+|svn\+|bzr\+)://|@\s*git\+", re.I)
 _FORBIDDEN_SOURCES = ("git", "url", "path", "directory")
+_PYPROJECT_FILE = "pyproject.toml"
+_LOCK_FILE = "uv.lock"
 
 
 def _sha256_hex(data: bytes) -> str:
@@ -29,12 +31,12 @@ def _check_manifest_hashes(
     if manifest.get("pyproject_sha256") != _sha256_hex(pyproject_bytes):
         findings.append(
             make_finding(
-                "dependency-admission", "pyproject.toml", "pyproject hash mismatch", repo_root
+                "dependency-admission", _PYPROJECT_FILE, "pyproject hash mismatch", repo_root
             )
         )
     if manifest.get("uv_lock_sha256") != _sha256_hex(lock_bytes):
         findings.append(
-            make_finding("dependency-admission", "uv.lock", "uv.lock hash mismatch", repo_root)
+            make_finding("dependency-admission", _LOCK_FILE, "uv.lock hash mismatch", repo_root)
         )
     return findings
 
@@ -74,7 +76,7 @@ def _check_pyproject_requirements(
             findings.append(
                 make_finding(
                     "dependency-admission",
-                    "pyproject.toml",
+                    _PYPROJECT_FILE,
                     f"forbidden direct/VCS requirement: {req}",
                     repo_root,
                 )
@@ -94,14 +96,16 @@ def _check_lock_package(repo_root: Path, pkg: dict[str, Any]) -> list[dict[str, 
     source = pkg.get("source", {})
     if not isinstance(source, dict):
         return [
-            make_finding("dependency-admission", "uv.lock", f"invalid source for {name}", repo_root)
+            make_finding(
+                "dependency-admission", _LOCK_FILE, f"invalid source for {name}", repo_root
+            )
         ]
     if source.get("editable") == "." and len(source) == 1:
         return []
     if "editable" in source:
         return [
             make_finding(
-                "dependency-admission", "uv.lock", f"non-root editable package: {name}", repo_root
+                "dependency-admission", _LOCK_FILE, f"non-root editable package: {name}", repo_root
             )
         ]
     for bad_key in _FORBIDDEN_SOURCES:
@@ -109,7 +113,7 @@ def _check_lock_package(repo_root: Path, pkg: dict[str, Any]) -> list[dict[str, 
             return [
                 make_finding(
                     "dependency-admission",
-                    "uv.lock",
+                    _LOCK_FILE,
                     f"forbidden {bad_key} dependency source: {name}",
                     repo_root,
                 )
@@ -126,7 +130,7 @@ def _check_registry_hashes(repo_root: Path, name: str, pkg: dict[str, Any]) -> l
         if not _has_valid_sha256(sdist):
             return [
                 make_finding(
-                    "dependency-admission", "uv.lock", f"missing sdist sha256: {name}", repo_root
+                    "dependency-admission", _LOCK_FILE, f"missing sdist sha256: {name}", repo_root
                 )
             ]
     if isinstance(wheels, list) and wheels:
@@ -134,7 +138,7 @@ def _check_registry_hashes(repo_root: Path, name: str, pkg: dict[str, Any]) -> l
         if not all(_has_valid_sha256(wheel) for wheel in wheels):
             return [
                 make_finding(
-                    "dependency-admission", "uv.lock", f"missing wheel sha256: {name}", repo_root
+                    "dependency-admission", _LOCK_FILE, f"missing wheel sha256: {name}", repo_root
                 )
             ]
     if not has_artifact:
@@ -155,12 +159,12 @@ def verify_dependency_admission(
     """Verify pyproject.toml and uv.lock match the trusted manifest and lock policy."""
     try:
         manifest = json.loads(manifest_bytes.decode("utf-8"))
-        pyproject_bytes = (repo_root / "pyproject.toml").read_bytes()
-        lock_bytes = (repo_root / "uv.lock").read_bytes()
+        pyproject_bytes = (repo_root / _PYPROJECT_FILE).read_bytes()
+        lock_bytes = (repo_root / _LOCK_FILE).read_bytes()
         pyproject = tomllib.loads(pyproject_bytes.decode("utf-8"))
         lock_data = tomllib.loads(lock_bytes.decode("utf-8"))
-    except (OSError, ValueError, tomllib.TOMLDecodeError) as exc:
-        return "fail", [make_finding("dependency-admission", "uv.lock", str(exc), repo_root)]
+    except (OSError, ValueError) as exc:
+        return "fail", [make_finding("dependency-admission", _LOCK_FILE, str(exc), repo_root)]
 
     findings = _check_manifest_hashes(repo_root, manifest, pyproject_bytes, lock_bytes)
     findings.extend(_check_pyproject_requirements(repo_root, pyproject))
@@ -168,7 +172,7 @@ def verify_dependency_admission(
     if not isinstance(packages, list):
         findings.append(
             make_finding(
-                "dependency-admission", "uv.lock", "uv.lock package table invalid", repo_root
+                "dependency-admission", _LOCK_FILE, "uv.lock package table invalid", repo_root
             )
         )
         return "fail", findings

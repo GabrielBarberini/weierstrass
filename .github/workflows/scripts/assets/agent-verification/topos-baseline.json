@@ -70,7 +70,7 @@
         "ast": {
           "cfg_cyclomatic": 71,
           "cfg_nesting_depth": 2,
-          "entropy": 0.254266,
+          "entropy": 0.255525,
           "max_func": 9,
           "max_function_divergence": 1.386294,
           "parse_ok": true
@@ -122,7 +122,7 @@
         "ast": {
           "cfg_cyclomatic": 26,
           "cfg_nesting_depth": 4,
-          "entropy": 0.289302,
+          "entropy": 0.295174,
           "max_func": 8,
           "max_function_divergence": 4.969813,
           "parse_ok": true
@@ -269,7 +269,7 @@
         "ast": {
           "cfg_cyclomatic": 55,
           "cfg_nesting_depth": 5,
-          "entropy": 0.25664,
+          "entropy": 0.260046,
           "max_func": 8,
           "max_function_divergence": 6.931472,
           "parse_ok": true
@@ -367,7 +367,7 @@
         "ast": {
           "cfg_cyclomatic": 9,
           "cfg_nesting_depth": 1,
-          "entropy": 0.278961,
+          "entropy": 0.29297,
           "max_func": 8,
           "max_function_divergence": 0.693147,
           "parse_ok": true
@@ -513,7 +513,7 @@
         "ast": {
           "cfg_cyclomatic": 33,
           "cfg_nesting_depth": 3,
-          "entropy": 0.268917,
+          "entropy": 0.269937,
           "max_func": 7,
           "max_function_divergence": 2.484907,
           "parse_ok": true
@@ -564,7 +564,7 @@
         "ast": {
           "cfg_cyclomatic": 14,
           "cfg_nesting_depth": 2,
-          "entropy": 0.391106,
+          "entropy": 0.393553,
           "max_func": 6,
           "max_function_divergence": 2.484907,
           "parse_ok": true
@@ -614,7 +614,7 @@
         "ast": {
           "cfg_cyclomatic": 35,
           "cfg_nesting_depth": 3,
-          "entropy": 0.268667,
+          "entropy": 0.271677,
           "max_func": 9,
           "max_function_divergence": 3.871201,
           "parse_ok": true
@@ -713,7 +713,7 @@
         "ast": {
           "cfg_cyclomatic": 51,
           "cfg_nesting_depth": 3,
-          "entropy": 0.259851,
+          "entropy": 0.261573,
           "max_func": 8,
           "max_function_divergence": 3.583519,
           "parse_ok": true
@@ -858,7 +858,7 @@
         "ast": {
           "cfg_cyclomatic": 32,
           "cfg_nesting_depth": 2,
-          "entropy": 0.256012,
+          "entropy": 0.258573,
           "max_func": 9,
           "max_function_divergence": 0.693147,
           "parse_ok": true
@@ -906,7 +906,7 @@
         "ast": {
           "cfg_cyclomatic": 31,
           "cfg_nesting_depth": 2,
-          "entropy": 0.312003,
+          "entropy": 0.313092,
           "max_func": 8,
           "max_function_divergence": 1.386294,
           "parse_ok": true
@@ -1103,7 +1103,7 @@
         "ast": {
           "cfg_cyclomatic": 68,
           "cfg_nesting_depth": 4,
-          "entropy": 0.302476,
+          "entropy": 0.303188,
           "max_func": 8,
           "max_function_divergence": 4.158883,
           "parse_ok": true
@@ -1930,7 +1930,7 @@
         "ast": {
           "cfg_cyclomatic": 13,
           "cfg_nesting_depth": 3,
-          "entropy": 0.285098,
+          "entropy": 0.28613,
           "max_func": 4,
           "max_function_divergence": 2.079442,
           "parse_ok": true

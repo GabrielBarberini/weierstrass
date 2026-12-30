@@ -14,7 +14,7 @@ COPY proofs ./proofs
 COPY src ./src
 COPY tests ./tests
 
-RUN pip install --no-cache-dir --only-binary :all: build==1.2.2.post1 pytest==8.3.5 pytest-cov==6.0.0 coverage==7.6.12 \
+RUN pip install --no-cache-dir --only-binary :all: build==1.2.2.post1 coverage==7.6.12 pytest==8.3.5 pytest-cov==6.0.0 \
     && python -m build --wheel --outdir /tmp/dist \
     && pip install --no-cache-dir --only-binary :all: /tmp/dist/*.whl \
     && rm -rf /tmp/dist \

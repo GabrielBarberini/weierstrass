@@ -9,6 +9,7 @@ from typing import Any
 
 from . import evidence
 
+_DISPOSITIONS_FILE = "sonar-dispositions.json"
 _ALLOWED_EVIDENCE_KINDS = frozenset(
     {"code_path", "symbol", "pytest_node", "framework_contract", "tracked_decision"}
 )
@@ -85,7 +86,7 @@ def _validate_single_disposition(
 ) -> list[dict[str, str]]:
     key = (str(entry.get("path", "")).replace("\\", "/"), str(entry.get("message", "")))
     if key not in floor_counted:
-        path_hint = key[0] or "sonar-dispositions.json"
+        path_hint = key[0] or _DISPOSITIONS_FILE
         return [
             evidence.make_finding(
                 "sonar", path_hint, f"stale-sonar-disposition: {key[1]}", repo_root
@@ -122,7 +123,7 @@ def _validate_dispositions(
         return [
             evidence.make_finding(
                 "sonar",
-                "sonar-dispositions.json",
+                _DISPOSITIONS_FILE,
                 "disposition schema_version must be 2",
                 repo_root,
             )
