@@ -1,5 +1,5 @@
 {
-  "file_count": 39,
+  "file_count": 41,
   "files": {
     ".github/workflows/scripts/agent_verification/__init__.py": {
       "mask": 15,
@@ -348,7 +348,7 @@
       "pillars": {
         "COMPOSABLE": {
           "passed": true,
-          "score": 0.94
+          "score": 0.92
         },
         "NAVIGABLE": {
           "passed": true,
@@ -367,7 +367,7 @@
         "ast": {
           "cfg_cyclomatic": 9,
           "cfg_nesting_depth": 1,
-          "entropy": 0.278118,
+          "entropy": 0.278961,
           "max_func": 8,
           "max_function_divergence": 0.693147,
           "parse_ok": true
@@ -379,7 +379,7 @@
         },
         "mdg": {
           "fan_in": 0,
-          "fan_out": 3,
+          "fan_out": 4,
           "imports": [
             "evidence",
             "json",
@@ -447,7 +447,7 @@
       "pillars": {
         "COMPOSABLE": {
           "passed": true,
-          "score": 0.9
+          "score": 0.88
         },
         "NAVIGABLE": {
           "passed": true,
@@ -466,7 +466,7 @@
         "ast": {
           "cfg_cyclomatic": 5,
           "cfg_nesting_depth": 2,
-          "entropy": 0.388948,
+          "entropy": 0.386917,
           "max_func": 5,
           "max_function_divergence": 0.693147,
           "parse_ok": true
@@ -478,7 +478,7 @@
         },
         "mdg": {
           "fan_in": 0,
-          "fan_out": 5,
+          "fan_out": 6,
           "imports": [
             "json",
             "pathlib"
@@ -562,9 +562,9 @@
       },
       "raw": {
         "ast": {
-          "cfg_cyclomatic": 13,
+          "cfg_cyclomatic": 14,
           "cfg_nesting_depth": 2,
-          "entropy": 0.400941,
+          "entropy": 0.391106,
           "max_func": 6,
           "max_function_divergence": 2.484907,
           "parse_ok": true
@@ -643,7 +643,7 @@
       "pillars": {
         "COMPOSABLE": {
           "passed": true,
-          "score": 0.9
+          "score": 0.88
         },
         "NAVIGABLE": {
           "passed": true,
@@ -655,15 +655,15 @@
         },
         "SIMPLE": {
           "passed": true,
-          "score": 0.5333
+          "score": 0.4667
         }
       },
       "raw": {
         "ast": {
-          "cfg_cyclomatic": 42,
+          "cfg_cyclomatic": 53,
           "cfg_nesting_depth": 4,
-          "entropy": 0.278379,
-          "max_func": 8,
+          "entropy": 0.283552,
+          "max_func": 9,
           "max_function_divergence": 4.564348,
           "parse_ok": true
         },
@@ -674,12 +674,13 @@
         },
         "mdg": {
           "fan_in": 0,
-          "fan_out": 5,
+          "fan_out": 6,
           "imports": [
             "collections.abc",
             "hashlib",
             "os",
             "pathlib",
+            "re",
             "subprocess"
           ],
           "instability": 1.0
@@ -874,6 +875,58 @@
             "collections",
             "json",
             "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 31,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.312003,
+          "max_func": 8,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "collections.abc",
+            "http.client",
+            "json",
+            "pathlib",
+            "re",
+            "time",
+            "urllib.parse"
           ],
           "instability": 1.0
         }
@@ -1125,7 +1178,7 @@
       "pillars": {
         "COMPOSABLE": {
           "passed": true,
-          "score": 0.9
+          "score": 0.88
         },
         "NAVIGABLE": {
           "passed": true,
@@ -1144,7 +1197,7 @@
         "ast": {
           "cfg_cyclomatic": 3,
           "cfg_nesting_depth": 1,
-          "entropy": 0.468516,
+          "entropy": 0.414769,
           "max_func": 1,
           "max_function_divergence": 0.0,
           "parse_ok": true
@@ -1156,7 +1209,7 @@
         },
         "mdg": {
           "fan_in": 0,
-          "fan_out": 5,
+          "fan_out": 6,
           "imports": [
             "agent_verification",
             "argparse",
@@ -1225,11 +1278,11 @@
       "pillars": {
         "COMPOSABLE": {
           "passed": true,
-          "score": 0.9
+          "score": 0.88
         },
         "NAVIGABLE": {
           "passed": true,
-          "score": 1.0
+          "score": 0.9584
         },
         "SECURE": {
           "passed": true,
@@ -1237,16 +1290,66 @@
         },
         "SIMPLE": {
           "passed": true,
-          "score": 0.8
+          "score": 0.8667
         }
       },
       "raw": {
         "ast": {
           "cfg_cyclomatic": 6,
           "cfg_nesting_depth": 1,
-          "entropy": 0.46187,
-          "max_func": 4,
-          "max_function_divergence": 0.0,
+          "entropy": 0.450455,
+          "max_func": 3,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "agent_verification",
+            "argparse",
+            "json",
+            "pathlib",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/fetch_sonarcloud_issues.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 4,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.412707,
+          "max_func": 2,
+          "max_function_divergence": 0.693147,
           "parse_ok": true
         },
         "cpg": {
@@ -1827,7 +1930,7 @@
         "ast": {
           "cfg_cyclomatic": 13,
           "cfg_nesting_depth": 3,
-          "entropy": 0.285213,
+          "entropy": 0.285098,
           "max_func": 4,
           "max_function_divergence": 2.079442,
           "parse_ok": true

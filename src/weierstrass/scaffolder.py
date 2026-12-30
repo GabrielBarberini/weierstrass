@@ -23,6 +23,7 @@ _COPY_ITEMS = (
     ".topos.toml",
     ".mcp.json",
     ".gitignore",
+    ".dockerignore",
     "AGENTS.md",
     "CONTRIBUTING.md",
     "tests/conftest.py",

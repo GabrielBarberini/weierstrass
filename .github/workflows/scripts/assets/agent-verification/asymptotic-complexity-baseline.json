@@ -531,6 +531,13 @@
       "time": "ON",
       "time_threshold": "ON"
     },
+    ".github/workflows/scripts/agent_verification/evidence.py::resolve_safe_path": {
+      "rationale": "Checks path containment against bounded allowed roots list in linear time.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     ".github/workflows/scripts/agent_verification/evidence.py::write_atomic_json": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -614,6 +621,20 @@
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    ".github/workflows/scripts/agent_verification/git_base.py::_validate_command_args": {
+      "rationale": "Single pass over subprocess argument list checking allowlist and NUL bytes.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    ".github/workflows/scripts/agent_verification/git_base.py::_validate_git_rev": {
+      "rationale": "Regex fullmatch over bounded Git revision string with constant auxiliary space.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     ".github/workflows/scripts/agent_verification/git_base.py::compute_python_tree_digest": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -873,6 +894,69 @@
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::_default_https_get": {
+      "rationale": "Single HTTPS GET request and JSON decode proportional to response payload size.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::_extract_issue_rows": {
+      "rationale": "Single linear map over raw SonarCloud issue objects producing normalized rows.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::_matches_commit": {
+      "rationale": "Single linear scan across branch or PR entries comparing commit SHA.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::_validate_commit_sha": {
+      "rationale": "Fixed 40-character hexadecimal regex check with constant space.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::_validate_project_key": {
+      "rationale": "Regex validation over bounded project key string (<= 200 chars).",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::_validate_scope": {
+      "rationale": "Regex validation over bounded branch name or numeric pull request id.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::export_sonarcloud_issues": {
+      "rationale": "Bounded polling plus linear issue pagination and atomic JSON write.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::fetch_open_issues": {
+      "rationale": "Bounded paginated issue export (<= 20 pages) accumulating issue rows linearly.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    ".github/workflows/scripts/agent_verification/sonarcloud_client.py::wait_for_analysis": {
+      "rationale": "Bounded poll loop checking branch/PR commit SHA entries linearly per attempt.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     ".github/workflows/scripts/agent_verification/static_gates.py::_load_asset": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -1273,12 +1357,33 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    ".github/workflows/scripts/enforce_codeql_quality.py::_read_optional_safe": {
+      "rationale": "Single safe path containment check and file read proportional to file bytes.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     ".github/workflows/scripts/enforce_codeql_quality.py::main": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    ".github/workflows/scripts/fetch_sonarcloud_issues.py::_parse_args": {
+      "rationale": "Fixed argparse flag registration and parsing over CLI arguments.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    ".github/workflows/scripts/fetch_sonarcloud_issues.py::main": {
+      "rationale": "Delegates once to export_sonarcloud_issues and prints summary JSON.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     ".github/workflows/scripts/materialize_trusted_base.py::_parse_args": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -1918,6 +2023,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "f5f6663a82edd20116c609566a32c0183986b98bbe49cf454ac6f44c01ef774f",
+  "source_digest": "8dd3c3b9ea1c1b4e69281c7584c08fd090b46bcd88ceee15dc86d32340404637",
   "source_revision": "0000000000000000000000000000000000000000"
 }

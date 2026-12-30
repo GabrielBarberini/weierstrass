@@ -12,7 +12,7 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from agent_verification import codeql_binder  # noqa: E402
+from agent_verification import codeql_binder, evidence  # noqa: E402
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -27,12 +27,14 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     """Bind sourceLocationPrefix provenance into SARIF output."""
     args = _parse_args(argv)
-    sarif = json.loads(Path(args.sarif).read_text(encoding="utf-8"))
-    meta = json.loads(Path(args.resolve_json).read_text(encoding="utf-8"))
-    bound = codeql_binder.bind_sarif_source_root(sarif, meta, args.checkout_root)
-    Path(args.output).write_text(
-        json.dumps(bound, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    checkout_root = evidence.resolve_safe_path(Path(args.checkout_root))
+    sarif_path = evidence.resolve_safe_path(Path(args.sarif), (checkout_root,))
+    resolve_path = evidence.resolve_safe_path(Path(args.resolve_json), (checkout_root,))
+    out_path = evidence.resolve_safe_path(Path(args.output), (checkout_root,))
+    sarif = json.loads(sarif_path.read_text(encoding="utf-8"))
+    meta = json.loads(resolve_path.read_text(encoding="utf-8"))
+    bound = codeql_binder.bind_sarif_source_root(sarif, meta, str(checkout_root))
+    out_path.write_text(json.dumps(bound, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0
 
 

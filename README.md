@@ -22,7 +22,7 @@ It defines a strict, deterministic contract for building Python software from th
 | Test taxonomy | Scopes (`unit`, `component`, `system`, `end_to_end`), intents (`behavior`, `conformance`, `acceptance`), capabilities, two-phase hermetic network guard (`test_taxonomy_audit.py`) |
 | CrossHair | Sealed inventory digest, pinned module SHA-256, Z3 `pre:`/`post:` contracts |
 | CodeQL | Dual `2.27.3` jobs (`trusted`/`candidate`), `upload: never`, `%SRCROOT%` bind, closed fixture policy |
-| Sonar | Optional (`ENABLE_SONAR_GATE=true`); counted floor + Disposition Schema v2 |
+| Sonar | Unconditional `sonar-audit` via SonarCloud Automatic Analysis + public REST export (fork-PR safe, zero secrets); counted floor + Disposition Schema v2 |
 
 Trusted base: CI materializes scripts/policies/baselines from PR base via `git archive`. Candidate policy edits take effect next PR.
 

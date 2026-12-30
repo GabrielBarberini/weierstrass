@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .evidence import make_finding
+from .evidence import make_finding, resolve_safe_path
 
 
 def compare_branch_coverage(
@@ -69,8 +69,10 @@ def compare_branch_coverage_files(
 ) -> tuple[str, list[dict[str, str]]]:
     """Read baseline and export files from disk and enforce complete branch coverage."""
     try:
-        base_bytes = baseline_path.read_bytes()
-        exp_bytes = export_path.read_bytes()
-    except OSError as exc:
+        safe_base = resolve_safe_path(baseline_path, (repo_root,))
+        safe_exp = resolve_safe_path(export_path, (repo_root,))
+        base_bytes = safe_base.read_bytes()
+        exp_bytes = safe_exp.read_bytes()
+    except (OSError, ValueError) as exc:
         return "fail", [make_finding("branch-coverage", str(export_path), str(exc), repo_root)]
     return compare_branch_coverage(repo_root, base_bytes, exp_bytes)

@@ -12,7 +12,7 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from agent_verification import codeql_enforcer  # noqa: E402
+from agent_verification import codeql_enforcer, evidence  # noqa: E402
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -25,19 +25,25 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _read_optional_safe(raw: str, root: Path) -> bytes | None:
+    try:
+        safe = evidence.resolve_safe_path(Path(raw), (root,))
+    except ValueError:
+        return None
+    return safe.read_bytes() if safe.is_file() else None
+
+
 def main(argv: list[str] | None = None) -> int:
     """Emit CodeQL audit JSON and exit non-zero when invalid or blocking."""
     args = _parse_args(argv)
-    sarif_path = Path(args.sarif)
-    policy_path = Path(args.policy)
-    sarif_bytes = sarif_path.read_bytes() if sarif_path.is_file() else None
-    policy_bytes = policy_path.read_bytes() if policy_path.is_file() else None
+    repo_root = evidence.resolve_safe_path(Path(args.repo_root))
+    sarif_bytes = _read_optional_safe(args.sarif, repo_root)
+    policy_bytes = _read_optional_safe(args.policy, repo_root)
     audit = codeql_enforcer.enforce_codeql_quality(
-        Path(args.repo_root).resolve(), sarif_bytes, policy_bytes, args.analysis_failed
+        repo_root, sarif_bytes, policy_bytes, args.analysis_failed
     )
-    Path(args.output).write_text(
-        json.dumps(audit, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    out_path = evidence.resolve_safe_path(Path(args.output), (repo_root,))
+    out_path.write_text(json.dumps(audit, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 1 if audit["blocking"] else 0
 
 

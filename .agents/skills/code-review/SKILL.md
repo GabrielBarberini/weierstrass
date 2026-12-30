@@ -50,7 +50,7 @@ Be laconic. No filler. Every finding cites `file:line`, rule violated, and exact
 - `semgrep==1.172.0` vendored rules: `0` findings, `0` errors.
 - CodeQL `2.27.3`: `%SRCROOT%` bound, `valid: true`, `blocking: false`, closed fixture policy intact (exact rule/path/line, max 1, matching working/HEAD/index SHA-256).
 - CrossHair: `crosshair-contracts.json` digest sealed; pinned module SHA-256 matches; Z3 checks pass with `0` counterexamples.
-- Sonar (if enabled): counted `(path, message)` <= floor; Disposition Schema v2 exact counts + valid typed evidence; no stale dispositions.
+- Sonar (`sonar-audit`, always on): counted `(path, message)` <= floor; Disposition Schema v2 exact counts + valid typed evidence; no stale dispositions.
 
 ## 6. Test Taxonomy & Coverage Evidence
 

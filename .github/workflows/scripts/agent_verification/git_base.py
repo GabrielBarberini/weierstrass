@@ -4,13 +4,38 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import subprocess
 from collections.abc import Iterable
 from pathlib import Path
 
+_ALLOWED_EXES = frozenset({"git", "docker", "lean", "topos", "crosshair"})
+_REV_RE = re.compile(r"^[A-Za-z0-9._/@^{}~-]+$")
+
 
 class TrustedBaseError(RuntimeError):
     """Raised when trusted-base Git inspection cannot complete safely."""
+
+
+def _validate_command_args(args: list[str]) -> list[str]:
+    """Validate subprocess executable allowlist and reject NUL or option-like git -C paths."""
+    if not args:
+        raise TrustedBaseError("refusing empty subprocess command")
+    exe = Path(args[0]).name
+    if exe not in _ALLOWED_EXES and not exe.startswith("python"):
+        raise TrustedBaseError(f"disallowed subprocess executable: {exe}")
+    if any("\x00" in item for item in args):
+        raise TrustedBaseError("refusing NUL byte in subprocess arguments")
+    if exe == "git" and len(args) >= 3 and args[1] == "-C" and args[2].startswith("-"):
+        raise TrustedBaseError(f"refusing option-like git root: {args[2]}")
+    return list(args)
+
+
+def _validate_git_rev(rev: str) -> str:
+    """Reject option-like or malformed Git revision expressions."""
+    if not rev or rev.startswith("-") or not _REV_RE.fullmatch(rev):
+        raise TrustedBaseError(f"invalid git revision: {rev}")
+    return rev
 
 
 def run_command(
@@ -19,15 +44,17 @@ def run_command(
     env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[bytes]:
     """Execute a subprocess command strictly without a shell."""
+    safe_args = _validate_command_args(args)
     work_dir = str(cwd) if cwd is not None else None
     return subprocess.run(
-        args, cwd=work_dir, env=env, check=False, capture_output=True, shell=False
+        safe_args, cwd=work_dir, env=env, check=False, capture_output=True, shell=False
     )
 
 
 def run_git(repo_root: Path, args: list[str]) -> subprocess.CompletedProcess[bytes]:
     """Run git against repo_root without invoking a shell."""
-    cmd = ["git", "-C", str(repo_root), *args]
+    safe_root = str(repo_root.resolve())
+    cmd = ["git", "-C", safe_root, *args]
     try:
         return run_command(cmd)
     except OSError as exc:
@@ -62,7 +89,8 @@ def fetch_base_blob(
     allow_working_tree_fallback: bool = True,
 ) -> tuple[bytes, str]:
     """Fetch a blob from base_rev via git ls-tree and git show."""
-    ls_res = run_git(repo_root, ["ls-tree", "-z", base_rev, "--", rel_path])
+    safe_rev = _validate_git_rev(base_rev)
+    ls_res = run_git(repo_root, ["ls-tree", "-z", safe_rev, "--", rel_path])
     if ls_res.returncode != 0:
         detail = ls_res.stderr.decode("utf-8", errors="replace").strip()
         raise TrustedBaseError(f"git ls-tree failed for {rel_path}: {detail}")
@@ -88,7 +116,14 @@ def list_changed_files(repo_root: Path, base_rev: str, head_rev: str) -> list[st
         return []
     res = run_git(
         repo_root,
-        ["diff", "-z", "--name-only", "--diff-filter=ACMRD", base_rev, head_rev],
+        [
+            "diff",
+            "-z",
+            "--name-only",
+            "--diff-filter=ACMRD",
+            _validate_git_rev(base_rev),
+            _validate_git_rev(head_rev),
+        ],
     )
     if res.returncode != 0:
         detail = res.stderr.decode("utf-8", errors="replace").strip()
@@ -103,7 +138,14 @@ def list_changed_python_files(repo_root: Path, base_rev: str, head_rev: str) -> 
     else:
         res = run_git(
             repo_root,
-            ["diff", "-z", "--name-only", "--diff-filter=ACMR", base_rev, head_rev],
+            [
+                "diff",
+                "-z",
+                "--name-only",
+                "--diff-filter=ACMR",
+                _validate_git_rev(base_rev),
+                _validate_git_rev(head_rev),
+            ],
         )
     if res.returncode != 0:
         detail = res.stderr.decode("utf-8", errors="replace").strip()
@@ -132,7 +174,7 @@ def _iter_rev_python_files(
     repo_root: Path, rev: str, roots: Iterable[str]
 ) -> list[tuple[str, str]]:
     """Collect sorted (rel_path, oid) for .py blobs under roots at rev."""
-    res = run_git(repo_root, ["ls-tree", "-r", "-z", rev, "--", *roots])
+    res = run_git(repo_root, ["ls-tree", "-r", "-z", _validate_git_rev(rev), "--", *roots])
     if res.returncode != 0:
         detail = res.stderr.decode("utf-8", errors="replace").strip()
         raise TrustedBaseError(f"git ls-tree -r failed at {rev}: {detail}")

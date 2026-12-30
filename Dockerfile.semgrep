@@ -1,5 +1,8 @@
 FROM python:3.12.10-slim-bookworm
 
-RUN pip install --no-cache-dir semgrep==1.172.0
+RUN pip install --no-cache-dir --only-binary :all: semgrep==1.172.0 \
+    && useradd --create-home --shell /bin/sh appuser
 
 WORKDIR /work
+ENV SEMGREP_SEND_METRICS=off
+USER appuser

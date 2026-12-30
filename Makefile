@@ -5,7 +5,7 @@ PYTEST ?= python3 -m pytest
 test:
 	mkdir -p .coverage-out
 	docker build -f Dockerfile.test -t weierstrass-test:local .
-	docker run --rm -v "$(PWD)/.coverage-out:/coverage-out" weierstrass-test:local
+	docker run --rm --user "$$(id -u):$$(id -g)" -v "$(PWD)/.coverage-out:/coverage-out" weierstrass-test:local
 	python3 .github/workflows/scripts/compare_branch_coverage.py --repo-root . --export .coverage-out/coverage.json
 
 test-local: test-hermetic

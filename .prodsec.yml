@@ -10,6 +10,7 @@ critical_paths:
   - .github/workflows/scripts/compare_branch_coverage.py
   - .github/workflows/scripts/bind_codeql_source_root.py
   - .github/workflows/scripts/enforce_codeql_quality.py
+  - .github/workflows/scripts/fetch_sonarcloud_issues.py
   - .github/workflows/scripts/agent_verification/
   - .github/workflows/scripts/assets/agent-verification/toolchain.json
   - .github/workflows/scripts/assets/agent-verification/scope-policy.json

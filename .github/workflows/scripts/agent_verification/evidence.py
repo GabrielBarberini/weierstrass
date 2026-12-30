@@ -62,18 +62,32 @@ def dump_compact_json(payload: Any, max_bytes: int = MAX_COMPACT_JSON_BYTES) -> 
     return encoded
 
 
+def resolve_safe_path(path: Path, extra_roots: tuple[Path, ...] = ()) -> Path:
+    """Resolve path and verify containment within cwd, tempdir, or extra_roots."""
+    resolved = path.resolve()
+    allowed = (
+        Path.cwd().resolve(),
+        Path(tempfile.gettempdir()).resolve(),
+        *(root.resolve() for root in extra_roots),
+    )
+    if any(resolved.is_relative_to(root) for root in allowed):
+        return resolved
+    raise ValueError(f"path escapes allowed roots: {path}")
+
+
 def write_atomic_json(path: Path, payload: Any, compact: bool = False) -> None:
     """Atomically write JSON via a sibling temporary file and os.replace."""
-    path.parent.mkdir(parents=True, exist_ok=True)
+    safe_path = resolve_safe_path(path)
+    safe_path.parent.mkdir(parents=True, exist_ok=True)
     if compact:
         data = dump_compact_json(payload)
     else:
         data = (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    fd, tmp_name = tempfile.mkstemp(prefix=".tmp-", suffix=".json", dir=str(path.parent))
+    fd, tmp_name = tempfile.mkstemp(prefix=".tmp-", suffix=".json", dir=str(safe_path.parent))
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
-        os.replace(tmp_name, path)
+        os.replace(tmp_name, safe_path)
     except Exception:
         if os.path.exists(tmp_name):
             os.unlink(tmp_name)
