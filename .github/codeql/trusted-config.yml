@@ -1,0 +1,8 @@
+name: "weierstrass trusted CodeQL config"
+queries:
+  - uses: security-and-quality
+paths:
+  - src
+  - .github/workflows/scripts
+paths-ignore:
+  - tests

@@ -1,0 +1,14 @@
+.coverage
+.coverage-out/
+.gitnexus/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+agent-verification*.json
+sonar-baseline-candidate.json
+codeql-audit-*.json

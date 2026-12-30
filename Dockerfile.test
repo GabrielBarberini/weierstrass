@@ -1,0 +1,16 @@
+FROM python:3.12.10-slim-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /contract
+COPY . .
+
+RUN pip install --no-cache-dir build pytest pytest-cov \
+    && python -m build --wheel --outdir /tmp/dist \
+    && pip install --no-cache-dir /tmp/dist/*.whl
+
+ENV PYTHONPATH=/contract/.github/workflows/scripts
+
+CMD ["sh", "-c", "mkdir -p /coverage-out && python3 -c \"import weierstrass; assert 'site-packages' in weierstrass.__file__, weierstrass.__file__\" && pytest --cov=weierstrass --cov-branch --cov-report=json:/coverage-out/coverage.json tests"]

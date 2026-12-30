@@ -1,0 +1,1907 @@
+{
+  "file_count": 39,
+  "files": {
+    ".github/workflows/scripts/agent_verification/__init__.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 1,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.700663,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 0,
+          "imports": [],
+          "instability": 0.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/asymptotic_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.4667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 71,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.254266,
+          "max_func": 9,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "collections.abc",
+            "json",
+            "os",
+            "pathlib",
+            "re",
+            "shutil",
+            "tempfile"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/charter_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.7018
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 26,
+          "cfg_nesting_depth": 4,
+          "entropy": 0.289302,
+          "max_func": 8,
+          "max_function_divergence": 4.969813,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "evidence",
+            "json",
+            "pathlib",
+            "topos_graph"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/codeql_binder.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.94
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9341
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.4
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 11,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.397837,
+          "max_func": 10,
+          "max_function_divergence": 1.098612,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 3,
+          "imports": [
+            "copy",
+            "os",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/codeql_enforcer.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8509
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 47,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.327458,
+          "max_func": 8,
+          "max_function_divergence": 2.484907,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "hashlib",
+            "json",
+            "os",
+            "pathlib",
+            "urllib.parse"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/complexity_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.5841
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 55,
+          "cfg_nesting_depth": 5,
+          "entropy": 0.25664,
+          "max_func": 8,
+          "max_function_divergence": 6.931472,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "ast",
+            "collections.abc",
+            "evidence",
+            "git_base",
+            "json",
+            "pathlib",
+            "re"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/contract_gates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 6,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.37851,
+          "max_func": 4,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/coverage_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.94
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 9,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.278118,
+          "max_func": 8,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 3,
+          "imports": [
+            "evidence",
+            "json",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/crosshair_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 27,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.304912,
+          "max_func": 8,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "ast",
+            "collections.abc",
+            "hashlib",
+            "json",
+            "pathlib",
+            "shutil"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/deep_gates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 5,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.388948,
+          "max_func": 5,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "json",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/dependency_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8509
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 33,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.268917,
+          "max_func": 7,
+          "max_function_divergence": 2.484907,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "evidence",
+            "hashlib",
+            "json",
+            "pathlib",
+            "re",
+            "tomllib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/evidence.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8509
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 13,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.400941,
+          "max_func": 6,
+          "max_function_divergence": 2.484907,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "json",
+            "os",
+            "pathlib",
+            "re",
+            "tempfile"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/functional_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.7677
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.4667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 35,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.268667,
+          "max_func": 9,
+          "max_function_divergence": 3.871201,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "ast",
+            "pathlib",
+            "tomllib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/git_base.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.7261
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 42,
+          "cfg_nesting_depth": 4,
+          "entropy": 0.278379,
+          "max_func": 8,
+          "max_function_divergence": 4.564348,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "collections.abc",
+            "hashlib",
+            "os",
+            "pathlib",
+            "subprocess"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/interface_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.785
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 51,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.259851,
+          "max_func": 8,
+          "max_function_divergence": 3.583519,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "ast",
+            "pathlib",
+            "tomllib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/runner.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8266
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 22,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.30985,
+          "max_func": 7,
+          "max_function_divergence": 2.890372,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "argparse",
+            "json",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/semgrep_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.4667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 21,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.336714,
+          "max_func": 9,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "collections.abc",
+            "json",
+            "pathlib",
+            "shutil"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/sonar_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.4667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 32,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.256012,
+          "max_func": 9,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "collections",
+            "json",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/static_gates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 11,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.283001,
+          "max_func": 8,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "json",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/topos_ast.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 21,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.345228,
+          "max_func": 6,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "ast",
+            "collections",
+            "complexity_gate",
+            "math",
+            "zlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/topos_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8203
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 23,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.316904,
+          "max_func": 7,
+          "max_function_divergence": 2.995732,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "json",
+            "pathlib",
+            "shutil"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/topos_graph.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.96
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.7505
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 68,
+          "cfg_nesting_depth": 4,
+          "entropy": 0.302476,
+          "max_func": 8,
+          "max_function_divergence": 4.158883,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 2,
+          "imports": [
+            "ast",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/agent_verification/topos_lattice.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.96
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8336
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 36,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.341167,
+          "max_func": 5,
+          "max_function_divergence": 2.772589,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 2,
+          "imports": [
+            "ast",
+            "collections"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/bind_codeql_source_root.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 3,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.468516,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "agent_verification",
+            "argparse",
+            "json",
+            "pathlib",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/compare_branch_coverage.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 4,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.476727,
+          "max_func": 2,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "agent_verification",
+            "argparse",
+            "json",
+            "pathlib",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/enforce_codeql_quality.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 6,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.46187,
+          "max_func": 4,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "agent_verification",
+            "argparse",
+            "json",
+            "pathlib",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/materialize_trusted_base.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 4,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.469118,
+          "max_func": 2,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "agent_verification",
+            "argparse",
+            "pathlib",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    ".github/workflows/scripts/verify_agent.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.94
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 3,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.611215,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 3,
+          "imports": [
+            "agent_verification",
+            "pathlib",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/__init__.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 1,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.5,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 0,
+          "imports": [],
+          "instability": 0.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/__main__.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.96
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 2,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.5,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 2,
+          "imports": [
+            "cli",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/adapters.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8509
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 8,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.387013,
+          "max_func": 5,
+          "max_function_divergence": 2.484907,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "interfaces",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/charter.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 6,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.376012,
+          "max_func": 4,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "json",
+            "models",
+            "pathlib",
+            "pydantic",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/cli.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.8
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 14,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.33415,
+          "max_func": 7,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 10,
+          "imports": [
+            "agent_verification",
+            "argparse",
+            "json",
+            "pathlib",
+            "returns.io",
+            "returns.unsafe",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/interfaces.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 4,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.281919,
+          "max_func": 3,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "pathlib",
+            "pydantic",
+            "returns.io"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/lattice.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 9,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.363443,
+          "max_func": 5,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "models",
+            "returns.result"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/minter.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.8
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8509
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.5333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 15,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.328825,
+          "max_func": 8,
+          "max_function_divergence": 2.484907,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 10,
+          "imports": [
+            "agent_verification",
+            "hashlib",
+            "json",
+            "models",
+            "pathlib",
+            "returns.io",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/models.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 1,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.360216,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "pathlib",
+            "pydantic",
+            "returns.result"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/scaffolder.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.8
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 13,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.279664,
+          "max_func": 4,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 10,
+          "imports": [
+            "pathlib",
+            "returns",
+            "shutil",
+            "subprocess"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/templates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.96
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 6,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.303861,
+          "max_func": 4,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 2,
+          "imports": [
+            "json",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    }
+  },
+  "project_mask": 15,
+  "project_medal": "PLATINUM",
+  "project_verdict": "IDEAL",
+  "schema_version": "1.0.0",
+  "source_revision": "0000000000000000000000000000000000000000"
+}

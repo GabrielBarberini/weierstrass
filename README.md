@@ -1,0 +1,60 @@
+# weierstrass
+
+An agent-first python development harness
+
+Weierstrass is an opinionated substrate for a software factory.
+It aggregates and incorporates measures and invariants that must be met along the entire development lifecycle.
+
+## Enforced
+
+| Gate | Contract |
+| :--- | :--- |
+| Dependency admission | `uv.lock` registry SHA-256 only; root `editable = "."` exception; manifest hashes match |
+| Interfaces (`pydantic`) | Frozen `InvariantModel` (`extra="forbid"`), zero `@dataclass`, fixed `Protocol` seams (`LanguageAdapter`, `VerificationPort`, `LoggerPort`, `TracerPort`, `ControlPort`), `pydantic.mypy` |
+| Functional (`dry-python/returns`) | `src/`: zero `raise`, `try/except`, `global`, `nonlocal`; explicit return types; `Result`/`IOResult`/`Maybe`; `unsafe_perform_io` CLI-only; `returns_plugin` |
+| Complexity | Local AST cyclomatic `<= 10`, cognitive `<= 15`, frozen score ratchet, candidate integrity, stale-digest remint rules |
+| Symbolic time & space (`Lean 4.16.0`) | 1-to-1 `asymptotic-complexity-baseline.json` bounds/thresholds/rationales proven monotonically via `proofs/Weierstrass/Asymptotic.lean` (zero `sorry`/`axiom`) |
+| Topos (`PLATINUM` / `IDEAL`) | `SIMPLE`, `COMPOSABLE`, `SECURE`, `NAVIGABLE` (4-pillar Heyting lattice) + official `topos 0.18.0` |
+| Charter | `invariant-charter.json`: OpenSpec, `allowed_source_roots`, `layer_boundaries`, `protected_paths`, `<= 200` files |
+| Branch coverage | Installed-wheel `pytest --cov-branch`: `100%` (`covered_branches == num_branches`) |
+| Semgrep | `semgrep==1.172.0` vendored rules (includes `src/` `raise`/`try` ban) |
+| Test taxonomy | Scopes (`unit`, `component`, `system`, `end_to_end`), intents (`behavior`, `conformance`, `acceptance`), capabilities, two-phase hermetic network guard (`test_taxonomy_audit.py`) |
+| CrossHair | Sealed inventory digest, pinned module SHA-256, Z3 `pre:`/`post:` contracts |
+| CodeQL | Dual `2.27.3` jobs (`trusted`/`candidate`), `upload: never`, `%SRCROOT%` bind, closed fixture policy |
+| Sonar | Optional (`ENABLE_SONAR_GATE=true`); counted floor + Disposition Schema v2 |
+
+Trusted base: CI materializes scripts/policies/baselines from PR base via `git archive`. Candidate policy edits take effect next PR.
+
+## Commands
+
+```bash
+# Stamp out a project
+PYTHONPATH=src python3 -m weierstrass init ../my-proj --name my-proj --problem "Solve X" --non-goal "No UI"
+
+# Audit Topos medals
+PYTHONPATH=src python3 -m weierstrass topos .
+
+# Run offline ratchets + Topos + charter + functional + CrossHair
+make verify
+
+# Mint baselines & seal CrossHair inventory
+make mint
+
+# Full lint / type / dead-code suite
+make lint
+
+# Installed-wheel Docker branch coverage
+make test
+```
+
+## Docs
+
+- [AGENTS.md](AGENTS.md) — goal, hard invariants, local loop
+- [.agents/skills/code-review/SKILL.md](.agents/skills/code-review/SKILL.md) — code review skill
+- [.agents/skills/interface-driven-development/SKILL.md](.agents/skills/interface-driven-development/SKILL.md) — interface-driven & Lean 4 skill
+- [.agents/skills/testing/SKILL.md](.agents/skills/testing/SKILL.md) — testing framework skill
+- [tests/README.md](tests/README.md) — test lanes and taxonomy rules
+- [CONTRIBUTING.md](CONTRIBUTING.md) — fork PR flow
+- [docs/adrs/0001-agentic-verification-ratchet.md](docs/adrs/0001-agentic-verification-ratchet.md)
+- [docs/verification-floor-promotion.md](docs/verification-floor-promotion.md)
+- [docs/topos-measures.md](docs/topos-measures.md)

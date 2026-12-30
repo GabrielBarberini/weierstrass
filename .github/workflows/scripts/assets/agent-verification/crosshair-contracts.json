@@ -1,0 +1,17 @@
+{
+  "contracts": [
+    {
+      "callables": [
+        "mask_from_flags",
+        "heyting_meet",
+        "heyting_join",
+        "heyting_implies",
+        "classify_mask"
+      ],
+      "module": "weierstrass.lattice",
+      "module_sha256": "a209ee7afe334fcec886a8c7ca74a0d431bc21dd4157e004f5ad2150ba52ddc1",
+      "path": "src/weierstrass/lattice.py"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

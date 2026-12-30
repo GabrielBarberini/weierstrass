@@ -1,0 +1,71 @@
+rules:
+  - id: weierstrass.no-eval-exec
+    languages: [python]
+    message: Dynamic eval/exec execution is forbidden by repository security invariants.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: __import__(...)
+    severity: ERROR
+  - id: weierstrass.no-subprocess-shell-true
+    languages: [python]
+    message: subprocess calls must set shell=False and pass an argument list.
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    severity: ERROR
+  - id: weierstrass.no-unsafe-pickle
+    languages: [python]
+    message: Untrusted pickle deserialization is forbidden.
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: marshal.loads(...)
+    severity: ERROR
+  - id: weierstrass.no-unsafe-yaml-load
+    languages: [python]
+    message: yaml.load must use SafeLoader or yaml.safe_load.
+    pattern: yaml.load($DATA)
+    severity: ERROR
+  - id: weierstrass.no-raw-raise-in-src
+    languages: [python]
+    paths:
+      include:
+        - src/
+    message: Raw raise is forbidden in src/; return dry-python returns Result/IOResult/Maybe.
+    pattern: raise ...
+    severity: ERROR
+  - id: weierstrass.no-raw-try-in-src
+    languages: [python]
+    paths:
+      include:
+        - src/
+    message: Raw try/except is forbidden in src/; use @safe or @impure_safe.
+    pattern: |
+      try:
+        ...
+      except ...:
+        ...
+    severity: ERROR
+  - id: weierstrass.no-dataclass-in-src
+    languages: [python]
+    paths:
+      include:
+        - src/
+    message: Raw @dataclass is forbidden in src/; inherit frozen Pydantic InvariantModel.
+    pattern-either:
+      - pattern: |
+          @dataclass
+          class $CLS:
+            ...
+      - pattern: |
+          @dataclass(...)
+          class $CLS:
+            ...
+      - pattern: |
+          @dataclasses.dataclass
+          class $CLS:
+            ...
+      - pattern: |
+          @dataclasses.dataclass(...)
+          class $CLS:
+            ...
+    severity: ERROR

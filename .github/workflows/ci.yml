@@ -1,0 +1,590 @@
+name: CI
+
+on:
+  pull_request:
+    branches: ["**"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    name: Offline Ratchets & Topos PLATINUM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Materialize trusted-base scripts and assets via git archive
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
+            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github/workflows
+            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+          fi
+
+      - name: Build pinned Semgrep container (semgrep==1.172.0)
+        run: docker build -f Dockerfile.semgrep -t weierstrass-semgrep:1.172.0 .
+
+      - name: Run trusted-base stdlib verifier
+        run: |
+          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --enforce-dependency-admission \
+            --enforce-complexity \
+            --enforce-semgrep \
+            --enforce-topos \
+            --enforce-invariants \
+            --enforce-functional \
+            --enforce-interfaces \
+            --enforce-asymptotic \
+            --output agent-verification.json
+
+      - name: Upload agent-verification.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-verification
+          path: agent-verification.json
+
+      - name: Install official pinned Topos CLI and verify structural gates
+        run: |
+          set -euo pipefail
+          curl -fsSL https://docs.krv.ai/topos/install.sh | bash
+          export PATH="$HOME/.local/bin:$HOME/.topos/bin:$PATH"
+          topos evaluate src .github/workflows/scripts -r --no-composable --json > topos-cli-report.json
+          python3 - <<'PY'
+          import json
+          import sys
+
+          BOUNDARY_FILES = {
+              ".github/workflows/scripts/agent_verification/git_base.py",
+              "src/weierstrass/scaffolder.py",
+          }
+          data = json.load(open("topos-cli-report.json", encoding="utf-8"))
+          results = data.get("results", [])
+          assert isinstance(results, list) and results, "empty topos results"
+          errors = []
+          for item in results:
+              rel = item.get("file", "")
+              dims = item.get("dimensions", {})
+              raw = item.get("raw_metrics", {})
+              max_c = raw.get("ast.max_function_complexity")
+              max_d = raw.get("nav.max_function_divergence")
+              taint = raw.get("cpg.taint_flows", 0.0)
+              danger = raw.get("cpg.dangerous_calls", 0.0)
+              if not item.get("is_parseable"):
+                  errors.append(f"{rel}: unparseable")
+              if dims.get("simple") != "SIMPLE":
+                  errors.append(f"{rel}: SIMPLE failed ({max_c})")
+              if dims.get("navigable") != "NAVIGABLE":
+                  errors.append(f"{rel}: NAVIGABLE failed ({max_d})")
+              if taint != 0.0:
+                  errors.append(f"{rel}: taint_flows={taint}")
+              if rel in BOUNDARY_FILES:
+                  if danger > 1.0:
+                      errors.append(f"{rel}: unexpected dangerous_calls={danger}")
+              elif dims.get("secure") != "SECURE" or danger != 0.0:
+                  errors.append(f"{rel}: SECURE failed (dangerous_calls={danger})")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"topos 0.18.0 contract passed across {len(results)} files")
+          PY
+
+      - name: Upload topos-cli-report.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: topos-cli-report
+          path: topos-cli-report.json
+
+      - name: Run formatting, lint, strict mypy, and Vulture
+        run: |
+          python3 -m pip install --no-cache-dir returns==0.31.0 pydantic==2.14.4 black==25.1.0 ruff==0.9.9 mypy==2.5.0 vulture==2.14
+          black --check src tests .github/workflows/scripts
+          ruff check src tests .github/workflows/scripts
+          mypy --strict src/weierstrass
+          mypy --strict .github/workflows/scripts/agent_verification
+          vulture src tests .github/workflows/scripts --min-confidence 80
+
+  branch-coverage:
+    name: Installed-Wheel Branch Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Materialize trusted-base coverage gate via git archive
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
+            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github/workflows
+            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+          fi
+
+      - name: Run installed-wheel Docker test suite and compare against PR-base floor
+        run: |
+          set -euo pipefail
+          mkdir -p .coverage-out
+          docker build -f Dockerfile.test -t weierstrass-test:ci .
+          docker run --rm -v "$PWD/.coverage-out:/coverage-out" weierstrass-test:ci
+          python3 /tmp/trusted-base/.github/workflows/scripts/compare_branch_coverage.py \
+            --repo-root . \
+            --baseline /tmp/trusted-base/.github/workflows/scripts/assets/agent-verification/branch-coverage-baseline.json \
+            --export .coverage-out/coverage.json
+
+      - name: Upload coverage export
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-coverage
+          path: .coverage-out/coverage.json
+
+  crosshair-contracts:
+    name: CrossHair Symbolic Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Materialize trusted-base CrossHair verifier via git archive
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
+            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github/workflows
+            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+          fi
+
+      - name: Install locked CrossHair import surface
+        run: |
+          python3 -m pip install --no-cache-dir returns==0.31.0 pydantic==2.14.4 crosshair-tool==0.0.80
+          python3 -m pip install --no-cache-dir --no-deps .
+
+      - name: Run sealed trusted-base CrossHair verifier
+        run: |
+          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --only-tools crosshair \
+            --enforce-crosshair \
+            --output agent-verification-crosshair.json
+
+      - name: Upload agent-verification-crosshair.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-verification-crosshair
+          path: agent-verification-crosshair.json
+
+  lean-asymptotic-proofs:
+    name: Lean 4 Symbolic Time & Space Proofs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Materialize trusted-base scripts and assets via git archive
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
+            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github/workflows
+            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+          fi
+
+      - name: Cache Lean 4.16.0 minimal kernel
+        id: lean-cache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.local/lean
+          key: lean-4.16.0-minimal-linux-x86_64
+
+      - name: Install Lean 4.16.0 minimal kernel
+        if: steps.lean-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          command -v zstd >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd)
+          mkdir -p /home/runner/.local/lean
+          curl -fsSL https://github.com/leanprover/lean4/releases/download/v4.16.0/lean-4.16.0-linux.tar.zst \
+            | tar --zstd -x --strip-components=1 -C /home/runner/.local/lean \
+              --exclude='*/bin/clang*' --exclude='*/bin/ld*' --exclude='*/bin/llvm*' \
+              --exclude='*/bin/leanc' --exclude='*/bin/lake' \
+              --exclude='*/lib/clang*' --exclude='*/lib/llvm*' --exclude='*/lib/glibc*' \
+              --exclude='*/lib/lean/*.a' --exclude='*/lib/lean/*.c' --exclude='*/lib/lean/*.ilean' \
+              --exclude='*/lib/lean/Init/*.ilean' --exclude='*/lib/lean/Init/*/*.ilean' \
+              --exclude='*/lib/lean/Lean*' --exclude='*/lib/lean/Lake*' --exclude='*/lib/lean/Std*' \
+              --exclude='*/src/*' --exclude='*/include/*' --exclude='*/share/*'
+
+      - name: Verify symbolic bounds with Lean 4 kernel
+        env:
+          WEIERSTRASS_REQUIRE_LEAN: "1"
+          LEAN_BIN: /home/runner/.local/lean/bin/lean
+        run: |
+          /home/runner/.local/lean/bin/lean --version
+          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --only-tools asymptotic \
+            --enforce-asymptotic \
+            --require-lean \
+            --output agent-verification-asymptotic.json
+          python3 -m pip install --no-cache-dir pytest==8.3.5
+          PYTHONPATH=/tmp/trusted-base/.github/workflows/scripts pytest \
+            tests/integration/component/architecture/test_asymptotic_lean_contract.py \
+            tests/unit/test_agent_verification/test_asymptotic_gate.py
+
+      - name: Upload agent-verification-asymptotic.json
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-verification-asymptotic
+          path: agent-verification-asymptotic.json
+
+  codeql-trusted:
+    name: CodeQL Trusted Config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Materialize trusted-base CodeQL config and enforcer via git archive
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
+            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github/workflows
+            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+          fi
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/codeql)" ]; then
+            git archive "$BASE_REV" -- .github/codeql | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github
+            cp -r .github/codeql /tmp/trusted-base/.github/codeql
+          fi
+          mkdir -p .github/codeql
+          cp /tmp/trusted-base/.github/codeql/trusted-config.yml .github/codeql/.trusted-base-config.yml
+
+      - name: Initialize CodeQL 2.27.3 (trusted config)
+        id: init
+        uses: github/codeql-action/init@v4
+        with:
+          languages: python
+          db-location: /tmp/codeql-db-trusted
+          config-file: ./.github/codeql/.trusted-base-config.yml
+
+      - name: Analyze CodeQL (trusted)
+        id: analyze
+        continue-on-error: true
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: trusted
+          upload: never
+          output: /tmp/codeql-trusted
+
+      - name: Bind %SRCROOT% provenance and enforce trusted CodeQL audit
+        if: ${{ !cancelled() }}
+        run: |
+          set -uo pipefail
+          rm -f .github/codeql/.trusted-base-config.yml
+          SARIF_IN="/tmp/codeql-trusted/python.sarif"
+          SARIF_BOUND="/tmp/codeql-trusted-bound.sarif"
+          BIND_FAILED=""
+          if [ "${{ steps.analyze.outcome }}" = "failure" ]; then
+            BIND_FAILED="--analysis-failed"
+          fi
+          CODEQL_BIN="${{ steps.init.outputs.codeql-path }}"
+          if [ -z "$CODEQL_BIN" ]; then
+            CODEQL_BIN="$(command -v codeql || true)"
+          fi
+          DB_DIR="$(find /tmp/codeql-db-trusted "${{ runner.temp }}/codeql_databases" -maxdepth 2 -type d -name python 2>/dev/null | head -n 1 || true)"
+          if [ -z "$DB_DIR" ] && [ -f /tmp/codeql-db-trusted/codeql-database.yml ]; then
+            DB_DIR="/tmp/codeql-db-trusted"
+          fi
+          if [ -f /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py ]; then
+            if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-trusted-resolve.json; then
+              if ! python3 /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py \
+                --sarif "$SARIF_IN" \
+                --resolve-json /tmp/codeql-trusted-resolve.json \
+                --checkout-root . \
+                --output "$SARIF_BOUND"; then
+                BIND_FAILED="--analysis-failed"
+                SARIF_BOUND="$SARIF_IN"
+              fi
+            else
+              BIND_FAILED="--analysis-failed"
+              SARIF_BOUND="$SARIF_IN"
+            fi
+          else
+            SARIF_BOUND="$SARIF_IN"
+          fi
+          python3 /tmp/trusted-base/.github/workflows/scripts/enforce_codeql_quality.py \
+            --repo-root . \
+            --sarif "$SARIF_BOUND" \
+            --policy /tmp/trusted-base/.github/codeql/fixture-dispositions.json \
+            --output codeql-audit-trusted.json \
+            $BIND_FAILED
+
+      - name: Upload trusted CodeQL audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-audit-trusted
+          path: codeql-audit-trusted.json
+
+  codeql-candidate:
+    name: CodeQL Candidate Config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Materialize trusted-base CodeQL enforcer and policy via git archive
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
+            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github/workflows
+            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+          fi
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/codeql)" ]; then
+            git archive "$BASE_REV" -- .github/codeql | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github
+            cp -r .github/codeql /tmp/trusted-base/.github/codeql
+          fi
+
+      - name: Initialize CodeQL 2.27.3 (candidate config)
+        id: init
+        uses: github/codeql-action/init@v4
+        with:
+          languages: python
+          db-location: /tmp/codeql-db-candidate
+          config-file: ./.github/codeql/candidate-config.yml
+
+      - name: Analyze CodeQL (candidate)
+        id: analyze
+        continue-on-error: true
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: candidate
+          upload: never
+          output: /tmp/codeql-candidate
+
+      - name: Bind %SRCROOT% provenance and enforce candidate CodeQL audit
+        if: ${{ !cancelled() }}
+        run: |
+          set -uo pipefail
+          SARIF_IN="/tmp/codeql-candidate/python.sarif"
+          SARIF_BOUND="/tmp/codeql-candidate-bound.sarif"
+          BIND_FAILED=""
+          if [ "${{ steps.analyze.outcome }}" = "failure" ]; then
+            BIND_FAILED="--analysis-failed"
+          fi
+          CODEQL_BIN="${{ steps.init.outputs.codeql-path }}"
+          if [ -z "$CODEQL_BIN" ]; then
+            CODEQL_BIN="$(command -v codeql || true)"
+          fi
+          DB_DIR="$(find /tmp/codeql-db-candidate "${{ runner.temp }}/codeql_databases" -maxdepth 2 -type d -name python 2>/dev/null | head -n 1 || true)"
+          if [ -z "$DB_DIR" ] && [ -f /tmp/codeql-db-candidate/codeql-database.yml ]; then
+            DB_DIR="/tmp/codeql-db-candidate"
+          fi
+          if [ -f /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py ]; then
+            if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-candidate-resolve.json; then
+              if ! python3 /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py \
+                --sarif "$SARIF_IN" \
+                --resolve-json /tmp/codeql-candidate-resolve.json \
+                --checkout-root . \
+                --output "$SARIF_BOUND"; then
+                BIND_FAILED="--analysis-failed"
+                SARIF_BOUND="$SARIF_IN"
+              fi
+            else
+              BIND_FAILED="--analysis-failed"
+              SARIF_BOUND="$SARIF_IN"
+            fi
+          else
+            SARIF_BOUND="$SARIF_IN"
+          fi
+          python3 /tmp/trusted-base/.github/workflows/scripts/enforce_codeql_quality.py \
+            --repo-root . \
+            --sarif "$SARIF_BOUND" \
+            --policy /tmp/trusted-base/.github/codeql/fixture-dispositions.json \
+            --output codeql-audit-candidate.json \
+            $BIND_FAILED
+
+      - name: Upload candidate CodeQL audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-audit-candidate
+          path: codeql-audit-candidate.json
+
+  sonar-optional:
+    name: Sonar Floor & Disposition Audit
+    if: ${{ vars.ENABLE_SONAR_GATE == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Materialize trusted-base Sonar verifier via git archive
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
+          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
+            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          else
+            mkdir -p /tmp/trusted-base/.github/workflows
+            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+          fi
+
+      - name: Run trusted-base Sonar floor verifier
+        run: |
+          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --only-tools sonar \
+            --enforce-sonar \
+            --sonar-candidate sonar-baseline-candidate.json \
+            --output agent-verification-sonar.json
+
+      - name: Upload Sonar verification artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-verification-sonar
+          path: |
+            agent-verification-sonar.json
+            sonar-baseline-candidate.json

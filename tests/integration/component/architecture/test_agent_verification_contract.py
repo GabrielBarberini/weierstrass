@@ -1,0 +1,93 @@
+"""Architecture contract tests for CI workflow, toolchain pins, and minted baselines."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import unittest
+from pathlib import Path
+
+import pytest
+
+pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
+
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+_ASSET_DIR = _REPO_ROOT / ".github/workflows/scripts/assets/agent-verification"
+
+
+class AgentVerificationContractTest(unittest.TestCase):
+    """Enforce workflow triggers, permissions, flags, CodeQL isolation, and manifest sync."""
+
+    def test_ci_workflow_contract(self) -> None:
+        """Enforce CI triggers, read permissions, flags, CodeQL isolation, and archive steps."""
+        wf = (_REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("pull_request:", wf)
+        self.assertIn("push:", wf)
+        self.assertIn("permissions:\n  contents: read", wf)
+        for flag in (
+            "--enforce-dependency-admission",
+            "--enforce-complexity",
+            "--enforce-semgrep",
+            "--enforce-topos",
+            "--enforce-invariants",
+            "--enforce-functional",
+            "--enforce-interfaces",
+            "--enforce-asymptotic",
+            "--enforce-crosshair",
+            "--enforce-sonar",
+        ):
+            self.assertIn(flag, wf)
+        self.assertIn("lean-asymptotic-proofs:", wf)
+        self.assertEqual(wf.count("upload: never"), 2)
+        self.assertEqual(wf.count("if: ${{ !cancelled() }}"), 2)
+        self.assertIn("bind_codeql_source_root.py", wf)
+        self.assertIn("enforce_codeql_quality.py", wf)
+        self.assertIn("/tmp/trusted-base/.github/workflows/scripts/verify_agent.py", wf)
+        self.assertIn("/tmp/trusted-base/.github/workflows/scripts/compare_branch_coverage.py", wf)
+        self.assertIn("/tmp/trusted-base/.github/workflows/scripts/enforce_codeql_quality.py", wf)
+        self.assertIn("git archive", wf)
+
+    def test_toolchain_matches_dockerfile_and_mcp(self) -> None:
+        toolchain = json.loads((_ASSET_DIR / "toolchain.json").read_text(encoding="utf-8"))
+        df_semgrep = (_REPO_ROOT / "Dockerfile.semgrep").read_text(encoding="utf-8")
+        self.assertIn(toolchain["python_base_image"], df_semgrep)
+        self.assertIn(f"semgrep=={toolchain['semgrep']}", df_semgrep)
+        self.assertNotIn('ENTRYPOINT ["semgrep"]', df_semgrep)
+        df_test = (_REPO_ROOT / "Dockerfile.test").read_text(encoding="utf-8")
+        self.assertIn("site-packages", df_test)
+        self.assertIn("PYTHONPATH=/contract/.github/workflows/scripts", df_test)
+        mcp = json.loads((_REPO_ROOT / ".mcp.json").read_text(encoding="utf-8"))
+        self.assertIn(f"topos-mcp=={toolchain['topos_mcp']}", mcp["mcpServers"]["topos"]["args"])
+        pyproject_text = (_REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn("returns.contrib.mypy.returns_plugin", pyproject_text)
+        self.assertIn("pydantic.mypy", pyproject_text)
+        self.assertIn("--strict-markers", pyproject_text)
+        self.assertIn("not live and not deployed", pyproject_text)
+        self.assertTrue((_REPO_ROOT / ".agents/skills/code-review/SKILL.md").is_file())
+        self.assertTrue(
+            (_REPO_ROOT / ".agents/skills/interface-driven-development/SKILL.md").is_file()
+        )
+        self.assertTrue((_REPO_ROOT / ".agents/skills/testing/SKILL.md").is_file())
+        self.assertFalse((_REPO_ROOT / ".agents/code-review.md").exists())
+        self.assertFalse((_REPO_ROOT / ".agents/interface-driven-development.md").exists())
+        self.assertTrue((_REPO_ROOT / "proofs/Weierstrass/Asymptotic.lean").is_file())
+
+    def test_manifest_and_complexity_baseline_sync(self) -> None:
+        manifest = json.loads(
+            (_ASSET_DIR / "dependency-lock-manifest.json").read_text(encoding="utf-8")
+        )
+        py_sha = hashlib.sha256((_REPO_ROOT / "pyproject.toml").read_bytes()).hexdigest()
+        lock_sha = hashlib.sha256((_REPO_ROOT / "uv.lock").read_bytes()).hexdigest()
+        self.assertEqual(manifest["pyproject_sha256"], py_sha)
+        self.assertEqual(manifest["uv_lock_sha256"], lock_sha)
+        comp_path = _ASSET_DIR / "complexity-baseline.json"
+        comp_raw = comp_path.read_bytes()
+        self.assertTrue(comp_raw.endswith(b"\n"))
+        self.assertLess(len(comp_raw), 2_000_000)
+        self.assertEqual(comp_raw.count(b"\n"), 1)
+        comp_data = json.loads(comp_raw.decode("utf-8"))
+        asym_data = json.loads(
+            (_ASSET_DIR / "asymptotic-complexity-baseline.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(asym_data["source_digest"], comp_data["source_digest"])
+        self.assertEqual(set(asym_data["segments"].keys()), set(comp_data["methods"].keys()))

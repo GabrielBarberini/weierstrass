@@ -1,0 +1,5 @@
+FROM python:3.12.10-slim-bookworm
+
+RUN pip install --no-cache-dir semgrep==1.172.0
+
+WORKDIR /work

@@ -1,0 +1,30 @@
+version: 1
+critical_paths:
+  - .github/workflows/ci.yml
+  - .github/PULL_REQUEST_TEMPLATE.md
+  - .github/codeql/trusted-config.yml
+  - .github/codeql/candidate-config.yml
+  - .github/codeql/fixture-dispositions.json
+  - .github/workflows/scripts/verify_agent.py
+  - .github/workflows/scripts/materialize_trusted_base.py
+  - .github/workflows/scripts/compare_branch_coverage.py
+  - .github/workflows/scripts/bind_codeql_source_root.py
+  - .github/workflows/scripts/enforce_codeql_quality.py
+  - .github/workflows/scripts/agent_verification/
+  - .github/workflows/scripts/assets/agent-verification/toolchain.json
+  - .github/workflows/scripts/assets/agent-verification/scope-policy.json
+  - .github/workflows/scripts/assets/agent-verification/invariant-charter.json
+  - .github/workflows/scripts/assets/agent-verification/dependency-lock-manifest.json
+  - .github/workflows/scripts/assets/agent-verification/asymptotic-complexity-baseline.json
+  - .github/workflows/scripts/assets/agent-verification/branch-coverage-baseline.json
+  - .github/workflows/scripts/assets/agent-verification/topos-baseline.json
+  - .github/workflows/scripts/assets/agent-verification/crosshair-contracts.json
+  - .github/workflows/scripts/assets/agent-verification/sonar-baseline.json
+  - .github/workflows/scripts/assets/agent-verification/sonar-dispositions.json
+  - .github/workflows/scripts/assets/agent-verification/sonar-disposition-evidence-files.txt
+  - .github/workflows/scripts/assets/agent-verification/waiver.schema.json
+  - .github/workflows/scripts/assets/agent-verification/semgrep-rules/python-invariants.yml
+exclude_paths:
+  # Generated complete complexity inventory exceeds the pinned bot's 1 MiB transport limit.
+  # Trusted CI enforces the full inventory (< 2,000,000 UTF-8 bytes), digest, and score ratchet.
+  - .github/workflows/scripts/assets/agent-verification/complexity-baseline.json

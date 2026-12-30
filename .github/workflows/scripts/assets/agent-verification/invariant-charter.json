@@ -1,0 +1,72 @@
+{
+  "allowed_source_roots": [
+    "src/weierstrass"
+  ],
+  "generated_candidate_paths": [
+    ".github/workflows/scripts/assets/agent-verification/complexity-baseline.json",
+    ".github/workflows/scripts/assets/agent-verification/asymptotic-complexity-baseline.json"
+  ],
+  "layer_boundaries": [
+    {
+      "forbidden_imports": [
+        "weierstrass.interfaces",
+        "weierstrass.adapters",
+        "weierstrass.charter",
+        "weierstrass.minter",
+        "weierstrass.scaffolder",
+        "weierstrass.cli"
+      ],
+      "module_prefix": "src/weierstrass/models.py"
+    },
+    {
+      "forbidden_imports": [
+        "weierstrass.adapters",
+        "weierstrass.minter",
+        "weierstrass.scaffolder",
+        "weierstrass.cli"
+      ],
+      "module_prefix": "src/weierstrass/interfaces.py"
+    },
+    {
+      "forbidden_imports": [
+        "weierstrass.cli",
+        "weierstrass.scaffolder",
+        "weierstrass.minter"
+      ],
+      "module_prefix": "src/weierstrass/lattice.py"
+    },
+    {
+      "forbidden_imports": [
+        "weierstrass.cli",
+        "weierstrass.scaffolder"
+      ],
+      "module_prefix": "src/weierstrass/adapters.py"
+    }
+  ],
+  "maintainer": "weierstrass-maintainers",
+  "max_changed_files": 200,
+  "non_goals": [
+    "Hosting an online agent orchestration service",
+    "Replacing deterministic static checks with LLM code review",
+    "Accepting unpinned, VCS, or unhashed third-party runtime dependencies"
+  ],
+  "problem_statement": "Provide a self-verifying meta-template and CLI that enforces trusted-base verification ratchets, Topos PLATINUM structural quality, and project goal invariants on every agentic or human contribution.",
+  "project_name": "weierstrass",
+  "protected_paths": [
+    ".github/workflows/",
+    ".github/codeql/",
+    ".github/workflows/scripts/",
+    ".prodsec.yml",
+    ".topos.toml",
+    ".mcp.json",
+    ".agents/",
+    "AGENTS.md",
+    "Dockerfile.semgrep",
+    "Dockerfile.test",
+    "proofs/",
+    "src/weierstrass/models.py",
+    "src/weierstrass/interfaces.py"
+  ],
+  "required_openspec": "docs/openspec/0001-weierstrass-charter.md",
+  "target_medal": "PLATINUM"
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approver": { "minLength": 1, "type": "string" },
+    "expires_at": { "format": "date-time", "type": "string" },
+    "gate": {
+      "enum": [
+        "dependency-admission",
+        "complexity",
+        "branch-coverage",
+        "semgrep",
+        "topos",
+        "invariants",
+        "functional",
+        "codeql",
+        "crosshair",
+        "sonar"
+      ]
+    },
+    "openspec_ref": { "minLength": 1, "type": "string" },
+    "path": { "minLength": 1, "type": "string" },
+    "reason": { "minLength": 10, "type": "string" },
+    "review_thread_url": { "format": "uri", "type": "string" },
+    "waiver_id": { "pattern": "^W-[0-9]{4,}$", "type": "string" }
+  },
+  "required": [
+    "waiver_id",
+    "gate",
+    "path",
+    "reason",
+    "approver",
+    "expires_at",
+    "openspec_ref",
+    "review_thread_url"
+  ],
+  "title": "Weierstrass Verification Waiver",
+  "type": "object"
+}
