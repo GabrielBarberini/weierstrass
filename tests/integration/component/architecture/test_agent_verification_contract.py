@@ -68,6 +68,7 @@ class AgentVerificationContractTest(unittest.TestCase):
             (_REPO_ROOT / ".agents/skills/interface-driven-development/SKILL.md").is_file()
         )
         self.assertTrue((_REPO_ROOT / ".agents/skills/testing/SKILL.md").is_file())
+        self.assertTrue((_REPO_ROOT / ".agents/skills/laconic/SKILL.md").is_file())
         self.assertFalse((_REPO_ROOT / ".agents/code-review.md").exists())
         self.assertFalse((_REPO_ROOT / ".agents/interface-driven-development.md").exists())
         self.assertTrue((_REPO_ROOT / "proofs/Weierstrass/Asymptotic.lean").is_file())

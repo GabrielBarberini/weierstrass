@@ -285,5 +285,6 @@ def render_readme(project_name: str, problem: str) -> str:
         "Review: [.agents/skills/code-review/SKILL.md](.agents/skills/code-review/SKILL.md) · "
         "Interfaces: [.agents/skills/interface-driven-development/SKILL.md]"
         "(.agents/skills/interface-driven-development/SKILL.md) · "
-        "Testing: [.agents/skills/testing/SKILL.md](.agents/skills/testing/SKILL.md)\n"
+        "Testing: [.agents/skills/testing/SKILL.md](.agents/skills/testing/SKILL.md) · "
+        "Laconic: [.agents/skills/laconic/SKILL.md](.agents/skills/laconic/SKILL.md)\n"
     )

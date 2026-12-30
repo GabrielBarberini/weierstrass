@@ -61,6 +61,7 @@ Note: `.github/workflows/scripts/` stays pure Python stdlib so the verifier runs
 - Code review skill: [.agents/skills/code-review/SKILL.md](.agents/skills/code-review/SKILL.md).
 - Interface-driven development skill: [.agents/skills/interface-driven-development/SKILL.md](.agents/skills/interface-driven-development/SKILL.md).
 - Testing skill: [.agents/skills/testing/SKILL.md](.agents/skills/testing/SKILL.md).
+- Laconic skill: [.agents/skills/laconic/SKILL.md](.agents/skills/laconic/SKILL.md).
 - Topos MCP server: `.mcp.json` (`uvx topos-mcp==0.15.0`).
 
 ## Mandatory Local Loop Before PR

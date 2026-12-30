@@ -53,6 +53,7 @@ make test
 - [.agents/skills/code-review/SKILL.md](.agents/skills/code-review/SKILL.md) — code review skill
 - [.agents/skills/interface-driven-development/SKILL.md](.agents/skills/interface-driven-development/SKILL.md) — interface-driven & Lean 4 skill
 - [.agents/skills/testing/SKILL.md](.agents/skills/testing/SKILL.md) — testing framework skill
+- [.agents/skills/laconic/SKILL.md](.agents/skills/laconic/SKILL.md) — laconic communication skill
 - [tests/README.md](tests/README.md) — test lanes and taxonomy rules
 - [CONTRIBUTING.md](CONTRIBUTING.md) — fork PR flow
 - [docs/adrs/0001-agentic-verification-ratchet.md](docs/adrs/0001-agentic-verification-ratchet.md)

@@ -115,6 +115,7 @@ class CliWorkflowsTest(unittest.TestCase):
                 ".agents/skills/code-review/SKILL.md",
                 ".agents/skills/interface-driven-development/SKILL.md",
                 ".agents/skills/testing/SKILL.md",
+                ".agents/skills/laconic/SKILL.md",
                 "src/community_solver/models.py",
                 "src/community_solver/interfaces.py",
                 "proofs/Weierstrass/Asymptotic.lean",
