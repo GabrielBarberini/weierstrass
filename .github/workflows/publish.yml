@@ -56,12 +56,15 @@ jobs:
             /tmp/smoke-venv/bin/weierstrass --help >/dev/null
             rm -rf /tmp/smoke-proj /tmp/smoke-verify.json
             /tmp/smoke-venv/bin/wst init /tmp/smoke-proj --goal "Verify packaged bootstrap"
+            chmod -R a+rX /tmp/smoke-proj
+            docker build -f /tmp/smoke-proj/Dockerfile.semgrep -t weierstrass-semgrep:1.172.0 /tmp/smoke-proj
             python3 /tmp/smoke-proj/.github/workflows/scripts/verify_agent.py \
               --repo-root /tmp/smoke-proj \
               --base-rev HEAD \
               --head-rev HEAD \
               --enforce-dependency-admission \
               --enforce-complexity \
+              --enforce-semgrep \
               --enforce-topos \
               --enforce-invariants \
               --enforce-functional \
