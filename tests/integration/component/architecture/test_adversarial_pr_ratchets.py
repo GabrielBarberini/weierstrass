@@ -428,6 +428,49 @@ class AdversarialPrRatchetsTest(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertEqual(report['tools']['asymptotic']['status'], 'fail')
 
+    def test_attack_11_kolmogorov_entropy_regression_blocked(self) -> None:
+        """Block a PLATINUM edit whose entropy moves further from 0.5."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, trusted, base_sha = _prepare_cloned_repo(Path(tmp))
+            target = repo / 'src/weierstrass/audit/sonar_http.py'
+            extra = '\n\n' + '\n\n'.join(
+                f'def _status_label_{i}(value: int) -> str:\n'
+                f'    """Return status label {i}."""\n'
+                f'    return "status-{i}" if value >= 0 else "error-{i}"'
+                for i in range(4)
+            )
+            target.write_text(
+                target.read_text(encoding='utf-8') + extra + '\n',
+                encoding='utf-8',
+            )
+            _write_regen_complexity(repo, base_sha)
+            o1_bound = {
+                'time': 'O1',
+                'space': 'O1',
+                'time_threshold': 'O1',
+                'space_threshold': 'O1',
+                'rationale': 'Constant-time label selection.',
+            }
+            prefix = 'src/weierstrass/audit/sonar_http.py::_status_label_'
+            _write_regen_asymptotic(
+                repo,
+                base_sha,
+                {f'{prefix}{i}': o1_bound for i in range(4)},
+            )
+            rc, report = _run_trusted_verifier(
+                repo, trusted, base_sha, Path(tmp) / 'out.json'
+            )
+            self.assertEqual(rc, 1)
+            self.assertEqual(report['tools']['topos']['medal'], 'PLATINUM')
+            self.assertEqual(report['tools']['topos']['status'], 'fail')
+            self.assertTrue(
+                any(
+                    f['path'] == 'src/weierstrass/audit/sonar_http.py'
+                    and 'entropy regressed' in f['message']
+                    for f in report['findings']
+                )
+            )
+
     def test_control_clean_platinum_feature_pr_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo, trusted, base_sha = _prepare_cloned_repo(Path(tmp))

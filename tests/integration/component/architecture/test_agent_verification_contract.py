@@ -243,3 +243,9 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('SECURITY.md', charter['protected_paths'])
         df_test = (_REPO_ROOT / 'Dockerfile.test').read_text(encoding='utf-8')
         self.assertIn('SECURITY.md', df_test)
+        policy = json.loads(
+            (_ASSET_DIR / 'scope-policy.json').read_text(encoding='utf-8')
+        )
+        self.assertEqual(policy['topos']['entropy_target'], 0.5)
+        readme = (_REPO_ROOT / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('| Kolmogorov |', readme)

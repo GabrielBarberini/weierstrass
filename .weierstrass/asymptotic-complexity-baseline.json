@@ -1945,6 +1945,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/topos_gate.py::_check_entropy_regression": {
+      "rationale": "Constant-time distance comparison of ast.entropy from target 0.5.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/topos_gate.py::_check_file_regressions": {
       "rationale": "Nested iteration over repository items and policy/rule collections.",
       "space": "ON2",
@@ -1968,6 +1975,13 @@
     },
     "src/weierstrass/audit/topos_gate.py::_evaluate_single_file": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/topos_gate.py::_extract_entropy": {
+      "rationale": "Constant-time dictionary lookups extracting numeric ast.entropy.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -2821,6 +2835,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "1c83c18b2195aa9191f73074b913fb146e6ee60503091c89083a21d773782b3c",
-  "source_revision": "0000000000000000000000000000000000000000"
+  "source_digest": "62d1936b3acdeb069060c1eedeaf572477ab09be597b1a7184ca7fb53fcb5cb6",
+  "source_revision": "8396daed9e495e48f196d25e23b03b4c51b4b740"
 }

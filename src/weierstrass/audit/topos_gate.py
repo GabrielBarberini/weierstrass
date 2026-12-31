@@ -113,11 +113,48 @@ def _build_report(
     }
 
 
+def _extract_entropy(entry: dict[str, Any]) -> float | None:
+    raw = entry.get('raw')
+    ast_m = raw.get('ast') if isinstance(raw, dict) else None
+    entropy = ast_m.get('entropy') if isinstance(ast_m, dict) else None
+    if isinstance(entropy, bool) or not isinstance(entropy, int | float):
+        return None
+    return float(entropy)
+
+
+def _check_entropy_regression(
+    repo_root: Path,
+    rel: str,
+    current: dict[str, Any],
+    prev: dict[str, Any],
+    target: float,
+) -> list[dict[str, str]]:
+    cur_e = _extract_entropy(current)
+    prev_e = _extract_entropy(prev)
+    if cur_e is None or prev_e is None:
+        return []
+    cur_dist = round(abs(cur_e - target), 6)
+    prev_dist = round(abs(prev_e - target), 6)
+    if cur_dist <= prev_dist:
+        return []
+    return [
+        evidence.make_finding(
+            'topos',
+            rel,
+            f'entropy regressed from {prev_e:.6f} '
+            f'(|e-{target:.2f}|={prev_dist:.6f}) to {cur_e:.6f} '
+            f'(|e-{target:.2f}|={cur_dist:.6f})',
+            repo_root,
+        )
+    ]
+
+
 def _check_file_regressions(
     repo_root: Path,
     report: dict[str, Any],
     base_files: dict[str, Any],
     required_medal: str,
+    entropy_target: float = 0.5,
 ) -> list[dict[str, str]]:
     findings: list[dict[str, str]] = []
     min_rank = lattice.MEDAL_RANK.get(required_medal, 4)
@@ -148,6 +185,11 @@ def _check_file_regressions(
                     repo_root,
                 )
             )
+        findings.extend(
+            _check_entropy_regression(
+                repo_root, rel, current, prev, entropy_target
+            )
+        )
     return findings
 
 
@@ -247,9 +289,10 @@ def verify_topos_ratchet(
     policy: dict[str, Any],
     base_rev: str,
 ) -> io.IOResult[tuple[str, list[dict[str, str]], dict[str, Any]], str]:
-    """Enforce Topos PLATINUM/IDEAL medal, non-regression, and drift."""
+    """Enforce Topos PLATINUM/IDEAL, entropy ratchet, and drift."""
     required_medal = str(policy.get('required_medal', 'PLATINUM'))
     max_drift = float(policy.get('max_topological_drift', 1.0))
+    entropy_target = float(policy.get('entropy_target', 0.5))
 
     def _run_checks(
         report: dict[str, Any],
@@ -274,7 +317,7 @@ def verify_topos_ratchet(
                 )
             base_files = parsed.unwrap().get('files', {})
         reg_findings = _check_file_regressions(
-            repo_root, report, base_files, required_medal
+            repo_root, report, base_files, required_medal, entropy_target
         )
         src_paths = [
             p

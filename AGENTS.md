@@ -31,7 +31,7 @@ Every rule below is machine-enforced from the **PR trusted base** (`git archive 
    - Candidate `.weierstrass/complexity-baseline.json` (`< 2,000,000` UTF-8 bytes, compact sorted JSON + newline) must match `HEAD` digest, `policy_mode`, `limits`, and `methods`.
    - Every method in `complexity-baseline.json` must declare symbolic `(time, space, time_threshold, space_threshold, rationale)` in `.weierstrass/asymptotic-complexity-baseline.json`, verified monotonically by the pure Lean `4.16.0` kernel (`proofs/TimeSpace/Asymptotic.lean`, zero `sorry`/`axiom`).
 5. **Topos structural lattice** (`PLATINUM` / `IDEAL`):
-   - `SIMPLE`: `max_func <= 10` and `ast.entropy` in `[0.20, 0.80]` (`>= 0.40`).
+   - `SIMPLE`: `max_func <= 10` and `ast.entropy` in `[0.20, 0.80]` (`>= 0.40`); monotonic `abs(e - 0.5)` ratchet against PR-base `topos-baseline.json`.
    - `COMPOSABLE`: `mdg.fan_out <= 10` (`>= 0.80`).
    - `SECURE`: `0` dangerous calls, `0` taint flows (`1.00`).
    - `NAVIGABLE`: `SCD(f) <= 10.0` (`>= 0.40`, cap `12.0`).

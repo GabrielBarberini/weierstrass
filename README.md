@@ -25,6 +25,7 @@ It defines a strict, deterministic contract for building Python software from th
 | Functional | `src/`: zero `raise`, `try`, `global`, `nonlocal`; `returns` (`Result`, `IOResult`, `Maybe`); `unsafe_perform_io` CLI-only; `returns_plugin` |
 | Complexity | Cyclomatic `<= 10`; cognitive `<= 15`; frozen ratchet; stale-digest remint |
 | Time & space | `asymptotic-complexity-baseline.json` proven via Lean `4.16.0` ([Asymptotic.lean](https://github.com/GabrielBarberini/weierstrass/blob/main/proofs/TimeSpace/Asymptotic.lean), zero `sorry`/`axiom`) |
+| Kolmogorov | `ast.entropy` (DEFLATE proxy) in `[0.20, 0.80]`; monotonic `abs(e - 0.5)` ratchet against PR base |
 | Topos | `PLATINUM` (`IDEAL`) across `SIMPLE`, `COMPOSABLE`, `SECURE`, `NAVIGABLE`; `topos 0.18.0` |
 | Charter | `.weierstrass/invariant-charter.json`: roots, layer boundaries, protected paths, `<= 200` files |
 | Coverage | Installed-wheel `pytest --cov-branch`: `100%` branches; Codecov |

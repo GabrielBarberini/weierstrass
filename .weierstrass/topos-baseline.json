@@ -1289,9 +1289,9 @@
       },
       "raw": {
         "ast": {
-          "cfg_cyclomatic": 20,
+          "cfg_cyclomatic": 27,
           "cfg_nesting_depth": 2,
-          "entropy": 0.262485,
+          "entropy": 0.259937,
           "max_func": 6,
           "max_function_divergence": 2.484907,
           "parse_ok": true
@@ -1758,5 +1758,5 @@
   "project_medal": "PLATINUM",
   "project_verdict": "IDEAL",
   "schema_version": "1.0.0",
-  "source_revision": "0000000000000000000000000000000000000000"
+  "source_revision": "8396daed9e495e48f196d25e23b03b4c51b4b740"
 }

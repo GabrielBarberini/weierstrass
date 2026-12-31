@@ -118,3 +118,112 @@ class ToposEngineTest(unittest.TestCase):
             )
             self.assertEqual(report['project_medal'], 'PLATINUM')
             self.assertEqual(report['project_verdict'], 'IDEAL')
+
+    def test_entropy_extraction_edge_cases(self) -> None:
+        """Return float entropy only when raw.ast.entropy is numeric."""
+        self.assertIsNone(topos_gate._extract_entropy({}))
+        self.assertIsNone(topos_gate._extract_entropy({'raw': 'bad'}))
+        self.assertIsNone(topos_gate._extract_entropy({'raw': {'ast': 'bad'}}))
+        self.assertIsNone(
+            topos_gate._extract_entropy({'raw': {'ast': {'entropy': True}}})
+        )
+        self.assertIsNone(
+            topos_gate._extract_entropy({'raw': {'ast': {'entropy': '0.5'}}})
+        )
+        self.assertEqual(
+            topos_gate._extract_entropy({'raw': {'ast': {'entropy': 0.42}}}),
+            0.42,
+        )
+
+    def test_kolmogorov_entropy_ratchet_monotonic_to_half(self) -> None:
+        """Enforce non-regression of abs(e - 0.5) inside the valid band."""
+
+        def _entry(val: float) -> dict[str, object]:
+            return {'medal': 'PLATINUM', 'raw': {'ast': {'entropy': val}}}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(
+                topos_gate._check_entropy_regression(
+                    root, 'a.py', _entry(0.40), {}, 0.5
+                ),
+                [],
+            )
+            self.assertEqual(
+                topos_gate._check_entropy_regression(
+                    root, 'a.py', {}, _entry(0.40), 0.5
+                ),
+                [],
+            )
+            for prev_e, cur_e in (
+                (0.40, 0.40),
+                (0.30, 0.42),
+                (0.72, 0.58),
+                (0.35, 0.60),
+            ):
+                self.assertEqual(
+                    topos_gate._check_entropy_regression(
+                        root, 'a.py', _entry(cur_e), _entry(prev_e), 0.5
+                    ),
+                    [],
+                )
+            for prev_e, cur_e in (
+                (0.45, 0.30),
+                (0.55, 0.70),
+                (0.45, 0.60),
+            ):
+                hits = topos_gate._check_entropy_regression(
+                    root, 'a.py', _entry(cur_e), _entry(prev_e), 0.5
+                )
+                self.assertEqual(len(hits), 1)
+                self.assertIn('entropy regressed', hits[0]['message'])
+            (root / 'src').mkdir()
+            (root / 'tests').mkdir()
+            (root / 'src/ok.py').write_text(
+                'def f(x: int) -> int:\n'
+                '    if x > 0:\n'
+                '        return x + 1\n'
+                '    return x - 1\n',
+                encoding='utf-8',
+            )
+            (root / 'tests/t.py').write_text('f(1)\n', encoding='utf-8')
+            base_tight = b'{"files":{"src/ok.py":{"medal":"PLATINUM",'
+            base_tight += b'"raw":{"ast":{"entropy":0.5}}}}}'
+            res_tight = unsafe_perform_io(
+                topos_gate.verify_topos_ratchet(
+                    root,
+                    ['src/ok.py'],
+                    ['src/ok.py'],
+                    base_tight,
+                    {'entropy_target': 0.5},
+                    'HEAD',
+                ).unwrap()
+            )
+            self.assertEqual(res_tight[0], 'fail')
+            self.assertTrue(
+                any('entropy regressed' in f['message'] for f in res_tight[1])
+            )
+            res_custom = unsafe_perform_io(
+                topos_gate.verify_topos_ratchet(
+                    root,
+                    ['src/ok.py'],
+                    ['src/ok.py'],
+                    base_tight,
+                    {'entropy_target': 0.74},
+                    'HEAD',
+                ).unwrap()
+            )
+            self.assertEqual(res_custom[0], 'pass')
+            base_loose = b'{"files":{"src/ok.py":{"medal":"PLATINUM",'
+            base_loose += b'"raw":{"ast":{"entropy":0.21}}}}}'
+            res_loose = unsafe_perform_io(
+                topos_gate.verify_topos_ratchet(
+                    root,
+                    ['src/ok.py'],
+                    ['src/ok.py'],
+                    base_loose,
+                    {'entropy_target': 0.5},
+                    'HEAD',
+                ).unwrap()
+            )
+            self.assertEqual(res_loose[0], 'pass')

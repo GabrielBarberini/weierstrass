@@ -11,6 +11,18 @@
 | `SECURE` | `1.00` | `cpg.dangerous_calls == 0` AND `cpg.taint_flows == 0` | finding locations |
 | `NAVIGABLE` | `0.40` | `max_function_divergence <= 10.0` (cap `12.0`) | per-function SCD |
 
+### Kolmogorov Entropy Ratchet
+
+`ast.entropy` proxies Kolmogorov complexity via raw DEFLATE compression ratio (`zlib`, `level=6`, `wbits=-15`) for files `>= 256` UTF-8 bytes, and normalized AST-kind Shannon entropy below `256` bytes (`0.5` for marker-only modules).
+
+Beyond the hard `[0.20, 0.80]` band required by `SIMPLE`, `verify_topos_ratchet` enforces monotonic distance from `0.5` (`scope-policy.json` `topos.entropy_target`) against PR-base `.weierstrass/topos-baseline.json`:
+
+$$
+|e - 0.5| \le |e_{\mathrm{base}} - 0.5|
+$$
+
+Existing files therefore cannot drift further from `0.5` in either direction, even while remaining inside `[0.20, 0.80]`.
+
 ## Exact `NAVIGABLE` Formula
 
 $$

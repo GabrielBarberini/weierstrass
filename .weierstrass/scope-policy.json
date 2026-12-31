@@ -39,6 +39,7 @@
     "topos": "platinum-ideal-ratchet"
   },
   "topos": {
+    "entropy_target": 0.5,
     "max_topological_drift": 0.85,
     "min_bipartite_coverage": 0.5,
     "required_medal": "PLATINUM",
