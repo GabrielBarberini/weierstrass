@@ -6,7 +6,7 @@ RUN apt-get update \
     && useradd --create-home --shell /bin/sh appuser
 
 WORKDIR /contract
-COPY pyproject.toml uv.lock LICENSE README.md AGENTS.md CONTRIBUTING.md Makefile Dockerfile.semgrep Dockerfile.test .prodsec.yml .topos.toml .mcp.json .gitignore .dockerignore ./
+COPY pyproject.toml uv.lock LICENSE README.md AGENTS.md CONTRIBUTING.md Makefile Dockerfile.semgrep Dockerfile.test .prodsec.yml .topos.toml .mcp.json .gitignore .dockerignore codecov.yml ./
 COPY .github ./.github
 COPY .agents ./.agents
 COPY docs ./docs
@@ -25,4 +25,4 @@ ENV COVERAGE_FILE=/tmp/.coverage
 ENV HOME=/tmp
 USER appuser
 
-CMD ["sh", "-c", "mkdir -p /coverage-out && python3 -c \"import weierstrass; assert 'site-packages' in weierstrass.__file__, weierstrass.__file__\" && pytest -o cache_dir=/tmp/.pytest_cache --cov=weierstrass --cov-branch --cov-report=json:/coverage-out/coverage.json tests"]
+CMD ["sh", "-c", "mkdir -p /coverage-out && python3 -c \"import weierstrass; assert 'site-packages' in weierstrass.__file__, weierstrass.__file__\" && pytest -o cache_dir=/tmp/.pytest_cache --cov=weierstrass --cov-branch --cov-report=json:/coverage-out/coverage.json --cov-report=xml:/coverage-out/coverage.xml tests"]

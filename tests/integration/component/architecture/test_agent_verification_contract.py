@@ -57,6 +57,8 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('enforce_codeql_quality.py', wf)
         self.assertIn('flake8', wf)
         self.assertIn('pylint', wf)
+        self.assertIn('codecov/codecov-action@', wf)
+        self.assertIn('CODECOV_TOKEN', wf)
         self.assertIn(
             '/tmp/trusted-base/.github/workflows/scripts/verify_agent.py', wf
         )
@@ -84,6 +86,8 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertNotIn('ENTRYPOINT ["semgrep"]', df_semgrep)
         df_test = (_REPO_ROOT / 'Dockerfile.test').read_text(encoding='utf-8')
         self.assertIn('site-packages', df_test)
+        self.assertIn('coverage.xml', df_test)
+        self.assertTrue((_REPO_ROOT / 'codecov.yml').is_file())
         self.assertIn('USER appuser', df_test)
         self.assertIn('--only-binary :all:', df_test)
         self.assertNotIn('COPY . .', df_test)

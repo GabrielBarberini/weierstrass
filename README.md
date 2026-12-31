@@ -25,7 +25,7 @@ It defines a strict, deterministic contract for building Python software from th
 | Time & space | `asymptotic-complexity-baseline.json` proven via Lean `4.16.0` ([Asymptotic.lean](proofs/TimeSpace/Asymptotic.lean), zero `sorry`/`axiom`) |
 | Topos | `PLATINUM` (`IDEAL`) across `SIMPLE`, `COMPOSABLE`, `SECURE`, `NAVIGABLE`; `topos 0.18.0` |
 | Charter | `invariant-charter.json`: roots, layer boundaries, protected paths, `<= 200` files |
-| Coverage | Installed-wheel `pytest --cov-branch`: `100%` branches |
+| Coverage | Installed-wheel `pytest --cov-branch`: `100%` branches; Codecov |
 | Semgrep | `semgrep==1.172.0` container; vendored rules |
 | Tests | Scopes, intents, capabilities; hermetic network guard (`test_taxonomy_audit.py`) |
 | CrossHair | Sealed inventory digest; module SHA-256; Z3 contracts |

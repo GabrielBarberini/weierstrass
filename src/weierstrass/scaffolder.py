@@ -26,6 +26,7 @@ _COPY_ITEMS = (
     '.mcp.json',
     '.gitignore',
     '.dockerignore',
+    'codecov.yml',
     'LICENSE',
     'AGENTS.md',
     'CONTRIBUTING.md',

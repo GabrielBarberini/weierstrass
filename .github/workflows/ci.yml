@@ -186,6 +186,33 @@ jobs:
             --baseline /tmp/trusted-base/.github/workflows/scripts/assets/agent-verification/branch-coverage-baseline.json \
             --export .coverage-out/coverage.json
 
+      - name: Normalize installed-wheel paths for Codecov
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          xml_path = Path(".coverage-out/coverage.xml")
+          if xml_path.is_file():
+              text = xml_path.read_text(encoding="utf-8")
+              text = re.sub(
+                  r'filename="[^"]*site-packages/([^/"]+/)',
+                  r'filename="src/\1',
+                  text,
+              )
+              xml_path.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Upload coverage reports to Codecov
+        if: always()
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: .coverage-out/coverage.xml
+          disable_search: true
+          fail_ci_if_error: ${{ github.event_name == 'push' }}
+
       - name: Upload coverage export
         if: always()
         uses: actions/upload-artifact@v4
