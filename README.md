@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.svg" />
+    <img alt="weierstrass" src="assets/logo.svg" width="128" />
+  </picture>
+</p>
+
 # weierstrass
 
 - An agent-first python development harness;
