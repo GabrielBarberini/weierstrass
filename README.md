@@ -6,6 +6,8 @@
   </picture>
 </p>
 
+[![codecov](https://codecov.io/github/GabrielBarberini/weierstrass/graph/badge.svg?token=LSDSH2AF5I)](https://codecov.io/github/GabrielBarberini/weierstrass)
+
 # weierstrass
 
 - An agent-first python development harness;
