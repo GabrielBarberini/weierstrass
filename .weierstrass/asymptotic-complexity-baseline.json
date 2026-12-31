@@ -461,6 +461,13 @@
       "time": "ON",
       "time_threshold": "ON"
     },
+    "src/weierstrass/audit/commands.py::dispatch_command": {
+      "rationale": "Constant-time dict dispatch to command handler.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/commands.py::run_audit_cmd": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
@@ -468,28 +475,7 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/commands.py::run_codeql_bind_cmd": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/commands.py::run_codeql_enforce_cmd": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
     "src/weierstrass/audit/commands.py::run_coverage_cmd": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/commands.py::run_sonar_fetch_cmd": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
@@ -643,6 +629,27 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/contract_gates.py::AsymptoticGate.run": {
+      "rationale": "Linear scan of candidate bounds and Python tree digest.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contract_gates.py::InvariantsGate.run": {
+      "rationale": "Linear validation of changed files and charter rules.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contract_gates.py::ToposGate.run": {
+      "rationale": "Delegates to repository Topos evaluation linear in files.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/contract_gates.py::_none_bytes": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
@@ -650,22 +657,8 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/contract_gates.py::_rec": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/contract_gates.py::_run_asymptotic": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/contract_gates.py::_run_topos": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+    "src/weierstrass/audit/contract_gates.py::_topos_summary": {
+      "rationale": "Constant-time dictionary projection of Topos summary.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -678,12 +671,117 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/contract_gates.py::run_contract_gates": {
-      "rationale": "Single-pass iteration or filesystem walk over inputs.",
+    "src/weierstrass/audit/contracts.py::AuditContext.status_of": {
+      "rationale": "Builds dict over prior_statuses tuple and looks up tool.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::AuditContext.with_status": {
+      "rationale": "Copies prior_statuses tuple appending one status pair.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::BaseGate.accepts_status": {
+      "rationale": "Membership check over small pass_statuses tuple.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::BaseGate.default_enabled": {
+      "rationale": "Constant-time phase equality comparison.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/contracts.py::BaseGate.enforce_attr": {
+      "rationale": "Linear character replacement over short gate name.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::BaseGate.enforce_flag": {
+      "rationale": "Linear string formatting over short gate name.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::GateOutcome.finding_dicts": {
+      "rationale": "Linear serialization of findings tuple to dicts.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::GateOutcome.tool_payload": {
+      "rationale": "Allocates a new dictionary copying status and every summary entry.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::GatePort.accepts_status": {
+      "rationale": "Protocol method stub.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/contracts.py::GatePort.default_enabled": {
+      "rationale": "Protocol property stub.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/contracts.py::GatePort.enforce_attr": {
+      "rationale": "Protocol property stub.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/contracts.py::GatePort.enforce_flag": {
+      "rationale": "Protocol property stub.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/contracts.py::GatePort.run": {
+      "rationale": "Protocol method stub.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/contracts.py::build_outcome": {
+      "rationale": "Linear Pydantic validation across emitted findings.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::parse_scope_policy": {
+      "rationale": "Linear Pydantic validation of scope-policy JSON.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/contracts.py::run_audit_joint": {
+      "rationale": "Constructs TraceContext and delegates to joint.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
     },
     "src/weierstrass/audit/coverage_gate.py::compare_branch_coverage": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -776,6 +874,20 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/deep_gates.py::CrossHairGate.run": {
+      "rationale": "Loads sealed inventory and delegates to CrossHair gate.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/deep_gates.py::SonarGate.run": {
+      "rationale": "Loads floor/dispositions/issues and runs Sonar verifier.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/deep_gates.py::_extract_issues_list": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
@@ -792,34 +904,6 @@
     },
     "src/weierstrass/audit/deep_gates.py::_load_sonar_issues": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/deep_gates.py::_record": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/deep_gates.py::_run_crosshair": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/deep_gates.py::_run_sonar": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/deep_gates.py::run_deep_gates": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -1006,6 +1090,27 @@
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/external_commands.py::run_codeql_bind_cmd": {
+      "rationale": "Delegates to SARIF root binding over file bytes.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/external_commands.py::run_codeql_enforce_cmd": {
+      "rationale": "Delegates to CodeQL fixture enforcement over SARIF.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/external_commands.py::run_sonar_fetch_cmd": {
+      "rationale": "Polls SonarCloud API and serializes issue summary.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/functional_gate.py::_accumulate_functional": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
@@ -1476,19 +1581,75 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/runner.py::_after_contracts": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+    "src/weierstrass/audit/paradigm_gates.py::FunctionalGate.run": {
+      "rationale": "Filters src/ files and delegates to functional gate.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/paradigm_gates.py::InterfacesGate.run": {
+      "rationale": "Filters src/ files and delegates to interface gate.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/paradigm_gates.py::_src_files": {
+      "rationale": "Linear prefix filter over Python file paths.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/registry.py::_record_outcome": {
+      "rationale": "Records outcome summary, findings, and updated status.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/registry.py::discover_gates": {
+      "rationale": "Instantiates BaseGate subclasses and sorts by order.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/registry.py::fold_gates": {
+      "rationale": "Sequential IOResult fold over registered gates.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/registry.py::gate_by_name": {
+      "rationale": "Linear lookup over small registered gate tuple.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/runner.py::_AuditOperation.__init__": {
+      "rationale": "Stores mutable audit accumulator reference.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/runner.py::_after_deep": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/runner.py::_AuditOperation.execute": {
+      "rationale": "Delegates AuditRequest execution to pipeline fold.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/runner.py::_build_request": {
+      "rationale": "Resolves tools and constructs frozen AuditRequest.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/runner.py::_compute_exit_code": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -1511,12 +1672,19 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
-    "src/weierstrass/audit/runner.py::_merge_and_continue": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/runner.py::_load_scope_policy": {
+      "rationale": "Fetches and validates scope-policy.json from base.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/runner.py::_resolve_enforced_tools": {
+      "rationale": "Linear scan over registered gates reading enforce flags.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/runner.py::_resolve_selected_tools": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -1532,12 +1700,12 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/runner.py::_run_pipeline._with_policy": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/runner.py::_run_pipeline._exec_gates": {
+      "rationale": "Filters selected gates and executes sequential fold.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/runner.py::add_audit_arguments": {
       "rationale": "Single-pass iteration or linear processing over inputs.",
@@ -1777,57 +1945,29 @@
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/static_gates.py::_run_complexity": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/static_gates.py::ComplexityGate.run": {
+      "rationale": "Reads complexity baselines and delegates to gate.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
-    "src/weierstrass/audit/static_gates.py::_run_dep": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/static_gates.py::DependencyAdmissionGate.run": {
+      "rationale": "Loads manifest and delegates to dependency gate.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
-    "src/weierstrass/audit/static_gates.py::_run_semgrep": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/static_gates.py::SemgrepGate.run": {
+      "rationale": "Delegates scoped Python files to Semgrep verifier.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/static_gates.py::load_asset": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/static_gates.py::run_static_gates": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/static_gates.py::run_static_gates._record_cmp": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/static_gates.py::run_static_gates._record_dep": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/static_gates.py::run_static_gates._record_sem": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -2835,6 +2975,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "5048cec905eb7bc5dbf94b64ddca1c8d184bc7a7212c696ac4330a9044b0a84e",
-  "source_revision": "303711f65c78500d29c9e08bd75b8d6905d1aea5"
+  "source_digest": "a3dcd492079868826c23711f799f8892353e26efa6cb30abf4983c26ffceb6d0",
+  "source_revision": "3e27bbf5524f5c4d47de642dda25d9dab4be8fcc"
 }
