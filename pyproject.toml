@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "weierstrass"
 version = "0.1.0"
-description = "Self-verifying meta software factory with trusted-base ratchets, Topos PLATINUM gates, Pydantic interface invariants, and Lean 4 symbolic complexity bounds."
+description = "An agent-first python development harness."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
