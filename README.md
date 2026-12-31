@@ -30,11 +30,11 @@ It defines a strict, deterministic contract for building Python software from th
 | Tests | Scopes, intents, capabilities; hermetic network guard (`test_taxonomy_audit.py`) |
 | CrossHair | Sealed inventory digest; module SHA-256; Z3 contracts |
 | CodeQL | `2.27.3` trusted + candidate; `upload: never`; `%SRCROOT%` bind; closed fixtures |
-| Sonar | SonarCloud Automatic Analysis + public REST export; zero secrets; floor v2 |
+| Sonar | SonarCloud Automatic Analysis + public REST export; floor v2 |
 
 CI loads verifiers and baselines from PR base via `git archive`. Policy edits apply next PR.
 
-MIT licensed. `GitNexus` excluded; `COMPOSABLE` runs on stdlib `ast`. Private forks need GHAS for CodeQL and paid Sonar past free tier.
+MIT licensed.
 
 ## Commands
 

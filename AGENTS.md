@@ -45,7 +45,7 @@ Every rule below is machine-enforced from the **PR trusted base** (`git archive 
    - Dual CodeQL `2.27.3` (`trusted`/`candidate`, `upload: never`, `%SRCROOT%` bind, closed fixture manifest) pass (`valid: true, blocking: false`).
    - Sealed CrossHair inventory (`crosshair-contracts.json` + `SEALED_INVENTORY_DIGEST`) passes Z3 checks.
    - Installed-wheel `pytest --cov-branch` covers `100%` of measured branches (`covered_branches == num_branches`).
-   - Unconditional SonarCloud floor (`sonar-audit`, zero-secret public REST export) enforces counted `(path, message)` floor + Disposition Schema v2 on every push and fork PR.
+   - Unconditional SonarCloud floor (`sonar-audit`, public REST export) enforces counted `(path, message)` floor + Disposition Schema v2 on every push and fork PR.
 
 7. **Test taxonomy & hermetic guard**:
    - Path-derived scopes: `tests/unit/`, `tests/integration/component/`, `tests/integration/system/`, `tests/end_to_end/`; shared pure helpers in `tests/support/`.
