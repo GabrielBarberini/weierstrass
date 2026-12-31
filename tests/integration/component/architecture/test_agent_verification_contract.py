@@ -267,7 +267,8 @@ class AgentVerificationContractTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location(
             'no_negative_enum_check', checker_path
         )
-        assert spec is not None and spec.loader is not None
+        assert spec is not None
+        assert spec.loader is not None
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         self.assertEqual(mod.self_test(), 0)
