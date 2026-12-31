@@ -34,7 +34,7 @@ It defines a strict, deterministic contract for building Python software from th
 
 CI loads verifiers and baselines from PR base via `git archive`. Policy edits apply next PR.
 
-MIT licensed.
+MIT licensed. Private forks need GHAS for CodeQL and paid SonarCloud or self-hosted SonarQube Community Build past the free tier.
 
 ## Commands
 
