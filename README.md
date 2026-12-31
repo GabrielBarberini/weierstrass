@@ -48,9 +48,3 @@ make format   # black, ruff --fix
 make lint     # black, ruff, flake8, pylint, mypy, vulture
 make test     # Docker wheel branch coverage
 ```
-
-## Docs
-
-- Governance: [AGENTS.md](https://github.com/GabrielBarberini/weierstrass/blob/main/AGENTS.md), [CONTRIBUTING.md](https://github.com/GabrielBarberini/weierstrass/blob/main/CONTRIBUTING.md), [LICENSE](https://github.com/GabrielBarberini/weierstrass/blob/main/LICENSE)
-- Reference: [architecture.md](https://github.com/GabrielBarberini/weierstrass/blob/main/docs/architecture.md), [tests/README.md](https://github.com/GabrielBarberini/weierstrass/blob/main/tests/README.md), [topos-measures.md](https://github.com/GabrielBarberini/weierstrass/blob/main/docs/topos-measures.md), [verification-floor-promotion.md](https://github.com/GabrielBarberini/weierstrass/blob/main/docs/verification-floor-promotion.md)
-- Skills: [code-review](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/code-review/SKILL.md), [interface-driven-development](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/interface-driven-development/SKILL.md), [testing](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/testing/SKILL.md), [laconic](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/laconic/SKILL.md)
