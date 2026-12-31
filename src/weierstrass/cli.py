@@ -69,7 +69,7 @@ def _add_aux_parsers(
     cov.add_argument('--export', default='.coverage-out/coverage.json')
 
     cb = sub.add_parser(
-        'codeql-bind', help='Bind CodeQL %SRCROOT% provenance.'
+        'codeql-bind', help='Bind CodeQL %%SRCROOT%% provenance.'
     )
     cb.add_argument('--sarif', required=True)
     cb.add_argument('--resolve-json', required=True)

@@ -43,6 +43,8 @@ class CliWorkflowsTest(unittest.TestCase):
     def test_cli_mint_topos_audit_and_error_exits(self) -> None:
         """Exercise topos, mint, verify, and failure exits through cli.main."""
         self.assertIsInstance(cli._default_template_root(), Path)
+        help_text = cli._build_parser().format_help()
+        self.assertIn('%SRCROOT%', help_text)
         with tempfile.TemporaryDirectory() as tmp:
             copy_root = Path(tmp) / 'repo'
             shutil.copytree(

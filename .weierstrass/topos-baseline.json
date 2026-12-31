@@ -1436,7 +1436,7 @@
         "ast": {
           "cfg_cyclomatic": 13,
           "cfg_nesting_depth": 2,
-          "entropy": 0.290939,
+          "entropy": 0.290997,
           "max_func": 4,
           "max_function_divergence": 0.693147,
           "parse_ok": true
@@ -1758,5 +1758,5 @@
   "project_medal": "PLATINUM",
   "project_verdict": "IDEAL",
   "schema_version": "1.0.0",
-  "source_revision": "8396daed9e495e48f196d25e23b03b4c51b4b740"
+  "source_revision": "ca251cb657fb050faa0549518ce9ba62af3567ad"
 }
