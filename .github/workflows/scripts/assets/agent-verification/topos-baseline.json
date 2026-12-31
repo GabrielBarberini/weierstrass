@@ -599,7 +599,7 @@
         },
         "NAVIGABLE": {
           "passed": true,
-          "score": 0.7677
+          "score": 0.9341
         },
         "SECURE": {
           "passed": true,
@@ -613,10 +613,10 @@
       "raw": {
         "ast": {
           "cfg_cyclomatic": 35,
-          "cfg_nesting_depth": 3,
-          "entropy": 0.251049,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.251043,
           "max_func": 9,
-          "max_function_divergence": 3.871201,
+          "max_function_divergence": 1.098612,
           "parse_ok": true
         },
         "cpg": {
@@ -713,7 +713,7 @@
         "ast": {
           "cfg_cyclomatic": 51,
           "cfg_nesting_depth": 3,
-          "entropy": 0.246821,
+          "entropy": 0.246282,
           "max_func": 8,
           "max_function_divergence": 3.583519,
           "parse_ok": true
@@ -1150,7 +1150,7 @@
         "ast": {
           "cfg_cyclomatic": 36,
           "cfg_nesting_depth": 3,
-          "entropy": 0.339136,
+          "entropy": 0.339813,
           "max_func": 5,
           "max_function_divergence": 2.772589,
           "parse_ok": true

@@ -21,15 +21,19 @@ def _is_io_boundary(rel_path: str, suffixes: list[str]) -> bool:
 
 def _uses_returns(tree: ast.Module) -> bool:
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            if any(
-                a.name == 'returns' or a.name.startswith('returns.')
-                for a in node.names
-            ):
-                return True
-        if isinstance(node, ast.ImportFrom) and node.module:
-            if node.module == 'returns' or node.module.startswith('returns.'):
-                return True
+        if isinstance(node, ast.Import) and any(
+            a.name == 'returns' or a.name.startswith('returns.')
+            for a in node.names
+        ):
+            return True
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module
+            and (
+                node.module == 'returns' or node.module.startswith('returns.')
+            )
+        ):
+            return True
     return False
 
 

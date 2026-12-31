@@ -169,9 +169,8 @@ def _public_declarations(source_text: str) -> set[str]:
     for node in tree.body:
         if isinstance(
             node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
-        ):
-            if not node.name.startswith('_'):
-                decls.add(node.name)
+        ) and not node.name.startswith('_'):
+            decls.add(node.name)
     return decls
 
 

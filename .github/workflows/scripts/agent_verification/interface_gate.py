@@ -194,11 +194,13 @@ def _check_models_module(
         (repo_root / rel).read_text(encoding='utf-8'), filename=rel
     )
     for node in tree.body:
-        if isinstance(node, ast.ClassDef) and node.name == 'InvariantModel':
-            if _inherits_name(node, 'BaseModel') and _is_frozen_extra_forbid(
-                node
-            ):
-                return []
+        if (
+            isinstance(node, ast.ClassDef)
+            and node.name == 'InvariantModel'
+            and _inherits_name(node, 'BaseModel')
+            and _is_frozen_extra_forbid(node)
+        ):
+            return []
     return [
         evidence.make_finding(
             'interfaces',
