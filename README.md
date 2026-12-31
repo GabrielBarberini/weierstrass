@@ -14,7 +14,7 @@
 - An opinionated substrate for a software factory;
 - A python repository scaffold made for agent-first Python development. 
 
-It defines a strict, deterministic contract for building Python software from the ground up, made to be the preferred verification harness for any Python open-source community project using agentic development to facilitate PR acceptance from any contributor's agents without risking scope drift, security holes, or structural decay.
+It defines a strict, deterministic contract for building Python software from the ground up, meant to reduce risk of scope drift, security holes and structural decay of Python projects maintained by agents.
 
 ## Enforced
 
