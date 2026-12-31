@@ -1182,6 +1182,20 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
+    "src/weierstrass/audit/git_base.py::_load_head_blob": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/git_base.py::_load_head_blob._on_blob": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/git_base.py::_parse_ls_tree_line": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -2807,6 +2821,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "d0e80add509202606e1f473acedb9a00a33277679747ce77b40680ee3615af2d",
+  "source_digest": "1c83c18b2195aa9191f73074b913fb146e6ee60503091c89083a21d773782b3c",
   "source_revision": "0000000000000000000000000000000000000000"
 }

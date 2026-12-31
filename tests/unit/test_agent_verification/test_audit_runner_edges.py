@@ -550,8 +550,8 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                     ast.parse('request.args').body[0].value, set()  # type: ignore[attr-defined]
                 )
             )
-            self.assertEqual(
-                topos_graph._dotted_name(ast.parse('1').body[0].value), None  # type: ignore[attr-defined]
+            self.assertIsNone(
+                topos_graph._dotted_name(ast.parse('1').body[0].value)  # type: ignore[attr-defined]
             )
             self.assertEqual(
                 topos_graph._is_taint_sink(
@@ -559,11 +559,10 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                 ),
                 'db.execute',
             )
-            self.assertEqual(
+            self.assertIsNone(
                 topos_graph._is_taint_sink(
                     ast.parse('safe_fn(q)').body[0].value  # type: ignore[attr-defined]
-                ),
-                None,
+                )
             )
             topos_graph._record_taint_assign(
                 ast.parse('a[0] = input()').body[0], set()  # type: ignore[arg-type]
@@ -822,6 +821,7 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
         self.assertIsInstance(
             asymptotic_gate.parse_complexity_expr('(OAdd bad O1)'), Failure
         )
+        self.assertFalse(asymptotic_gate._interpret_lean_result(1, b'err')[0])
         self.assertEqual(
             codeql_enforcer._collect_run_errors(
                 {

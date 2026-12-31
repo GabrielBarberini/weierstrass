@@ -375,6 +375,22 @@ def _read_index_meta(
     ).bind_result(_parse)
 
 
+def _load_head_blob(
+    repo_root: Path, rel_path: str, meta: tuple[str, str, str]
+) -> io.IOResult[tuple[str, str, bytes], str]:
+    if meta[1] != 'blob':
+        return io.IOFailure(f'HEAD entry is not a blob for {rel_path}')
+
+    def _on_blob(
+        blob: subprocess.CompletedProcess[bytes],
+    ) -> io.IOResult[tuple[str, str, bytes], str]:
+        if blob.returncode != 0:
+            return io.IOFailure(f'cannot read HEAD blob for {rel_path}')
+        return io.IOSuccess((meta[0], meta[2], blob.stdout))
+
+    return run_git(repo_root, ['show', meta[2]]).bind(_on_blob)
+
+
 def _read_head_state(
     repo_root: Path, rel_path: str
 ) -> io.IOResult[tuple[str, str, bytes], str]:
@@ -385,21 +401,7 @@ def _read_head_state(
             return io.IOFailure(f'HEAD blob unavailable for {rel_path}')
         return io.IOResult.from_result(
             _parse_ls_tree_line(ls_head.stdout, rel_path)
-        ).bind(
-            lambda meta: (
-                io.IOFailure(f'HEAD entry is not a blob for {rel_path}')
-                if meta[1] != 'blob'
-                else run_git(repo_root, ['show', meta[2]]).bind(
-                    lambda blob: (
-                        io.IOSuccess((meta[0], meta[2], blob.stdout))
-                        if blob.returncode == 0
-                        else io.IOFailure(
-                            f'cannot read HEAD blob for {rel_path}'
-                        )
-                    )
-                )
-            )
-        )
+        ).bind(lambda meta: _load_head_blob(repo_root, rel_path, meta))
 
     return run_git(repo_root, ['ls-tree', '-z', 'HEAD', '--', rel_path]).bind(
         _after_ls

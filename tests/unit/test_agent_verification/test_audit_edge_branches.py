@@ -232,11 +232,10 @@ class GateValidationEdgesTest(unittest.TestCase):
                     codeql_enforcer.enforce_codeql_quality(root, b'{bad', None)
                 )['blocking']
             )
-            self.assertEqual(
+            self.assertIsNone(
                 _io_val(
                     codeql_enforcer._read_optional_safe('/etc/passwd', root)
-                ),
-                None,
+                )
             )
 
     def test_dependency_functional_and_interface_edges(self) -> None:
