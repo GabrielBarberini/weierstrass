@@ -1,4 +1,4 @@
-# Contributing (Humans & Community Agents)
+# Contributing
 
 `weierstrass` is designed so anyone can plug in their own coding agent via standard GitHub fork pull requests and contribute — without risking project scope or structural quality.
 
