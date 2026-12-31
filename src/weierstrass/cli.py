@@ -29,33 +29,10 @@ def _add_audit_parser(
     sub: argparse._SubParsersAction[argparse.ArgumentParser],
 ) -> None:
     for name in ('audit', 'verify'):
-        p = sub.add_parser(
+        parser = sub.add_parser(
             name, help='Run trusted-base offline verification ratchets.'
         )
-        p.add_argument('--repo-root', default='.')
-        p.add_argument('--base-rev', default='HEAD')
-        p.add_argument('--head-rev', default='HEAD')
-        p.add_argument('--only-tools', default='')
-        p.add_argument('--output', default='agent-verification.json')
-        p.add_argument('--sonar-issues', default='')
-        p.add_argument(
-            '--sonar-candidate', default='sonar-baseline-candidate.json'
-        )
-        p.add_argument('--allow-protected-edits', action='store_true')
-        p.add_argument('--require-lean', action='store_true')
-        for flag in (
-            '--enforce-dependency-admission',
-            '--enforce-complexity',
-            '--enforce-semgrep',
-            '--enforce-topos',
-            '--enforce-invariants',
-            '--enforce-functional',
-            '--enforce-interfaces',
-            '--enforce-asymptotic',
-            '--enforce-crosshair',
-            '--enforce-sonar',
-        ):
-            p.add_argument(flag, action='store_true')
+        commands.add_audit_arguments(parser)
 
 
 def _add_aux_parsers(
@@ -199,13 +176,4 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_init(args)
     if args.command == 'mint':
         return _cmd_mint(args)
-    dispatch = {
-        'topos': commands.run_topos_cmd,
-        'audit': commands.run_audit_cmd,
-        'verify': commands.run_audit_cmd,
-        'coverage': commands.run_coverage_cmd,
-        'codeql-bind': commands.run_codeql_bind_cmd,
-        'codeql-enforce': commands.run_codeql_enforce_cmd,
-        'sonar-fetch': commands.run_sonar_fetch_cmd,
-    }
-    return _emit_io_tuple(dispatch[args.command](args))
+    return _emit_io_tuple(commands.dispatch_command(args))

@@ -1,4 +1,4 @@
-"""Dispatch helpers for CrossHair symbolic and Sonar deep gates."""
+"""BaseGate plugins for CrossHair symbolic and SonarCloud floor gates."""
 
 from __future__ import annotations
 
@@ -7,7 +7,14 @@ from typing import Any
 
 from returns import io, result
 
-from . import ASSET_DIR, crosshair_gate, evidence, git_base, sonar_gate
+from . import (
+    ASSET_DIR,
+    contracts,
+    crosshair_gate,
+    evidence,
+    git_base,
+    sonar_gate,
+)
 
 
 def _load_asset(
@@ -47,83 +54,70 @@ def _load_sonar_issues(
     )
 
 
-def _run_crosshair(
-    repo_root: Path, base_rev: str
-) -> io.IOResult[tuple[str, list[dict[str, str]]], str]:
-    return _load_asset(repo_root, base_rev, 'crosshair-contracts.json').bind(
-        lambda contracts: _load_asset(
-            repo_root, base_rev, 'crosshair-seal.json'
-        )
-        .lash(lambda _: io.IOSuccess(b''))
-        .bind(
-            lambda seal: crosshair_gate.verify_crosshair(
-                repo_root, contracts, seal
-            )
-        )
-    )
+class CrossHairGate(contracts.BaseGate):
+    """Opt-in gate plugin verifying sealed CrossHair Z3 contracts."""
 
+    name = 'crosshair'
+    phase = 'deep'
+    order = 90
 
-def _run_sonar(
-    repo_root: Path,
-    base_rev: str,
-    sonar_issues_path: Path | None,
-    sonar_candidate_path: Path | None,
-) -> io.IOResult[tuple[str, list[dict[str, str]]], str]:
-    return _load_asset(repo_root, base_rev, 'sonar-baseline.json').bind(
-        lambda floor: _load_asset(
-            repo_root, base_rev, 'sonar-dispositions.json'
-        ).bind(
-            lambda disp: _load_asset(
-                repo_root, base_rev, 'sonar-disposition-evidence-files.txt'
-            ).bind(
-                lambda ev_files: _load_sonar_issues(
-                    repo_root, sonar_issues_path
-                ).bind(
-                    lambda issues: sonar_gate.verify_sonar(
-                        repo_root,
-                        floor,
-                        disp,
-                        ev_files,
-                        issues,
-                        sonar_candidate_path,
+    def run(
+        self, ctx: contracts.AuditContext
+    ) -> io.IOResult[contracts.GateOutcome, str]:
+        """Run verify_crosshair against PR-base inventory and seal."""
+        root = ctx.request.repo_root
+        base_rev = ctx.request.base_rev
+        return _load_asset(root, base_rev, 'crosshair-contracts.json').bind(
+            lambda inv: _load_asset(root, base_rev, 'crosshair-seal.json')
+            .lash(lambda _: io.IOSuccess(b''))
+            .bind(
+                lambda seal: crosshair_gate.verify_crosshair(
+                    root, inv, seal
+                ).map(
+                    lambda res: contracts.build_outcome(
+                        self.name, res[0], res[1]
                     )
                 )
             )
         )
-    )
 
 
-def run_deep_gates(
-    repo_root: Path,
-    base_rev: str,
-    selected: set[str],
-    sonar_issues_path: Path | None = None,
-    sonar_candidate_path: Path | None = None,
-) -> io.IOResult[tuple[dict[str, Any], list[dict[str, str]]], str]:
-    """Run requested CrossHair and Sonar gates and return (tools, findings)."""
-    tools: dict[str, Any] = {}
-    findings: list[dict[str, str]] = []
-    acc: io.IOResult[None, str] = io.IOSuccess(None)
-    if 'crosshair' in selected:
-        acc = acc.bind(
-            lambda _: _run_crosshair(repo_root, base_rev).map(
-                lambda res: _record(tools, findings, 'crosshair', res)
+class SonarGate(contracts.BaseGate):
+    """Opt-in gate plugin enforcing SonarCloud issue floor and schema v2."""
+
+    name = 'sonar'
+    phase = 'deep'
+    order = 100
+
+    def run(
+        self, ctx: contracts.AuditContext
+    ) -> io.IOResult[contracts.GateOutcome, str]:
+        """Run verify_sonar against PR-base floor and dispositions."""
+        root = ctx.request.repo_root
+        base_rev = ctx.request.base_rev
+        return _load_asset(root, base_rev, 'sonar-baseline.json').bind(
+            lambda floor: _load_asset(
+                root, base_rev, 'sonar-dispositions.json'
+            ).bind(
+                lambda disp: _load_asset(
+                    root, base_rev, 'sonar-disposition-evidence-files.txt'
+                ).bind(
+                    lambda ev_files: _load_sonar_issues(
+                        root, ctx.request.sonar_issues
+                    ).bind(
+                        lambda issues: sonar_gate.verify_sonar(
+                            root,
+                            floor,
+                            disp,
+                            ev_files,
+                            issues,
+                            ctx.request.sonar_candidate,
+                        ).map(
+                            lambda res: contracts.build_outcome(
+                                self.name, res[0], res[1]
+                            )
+                        )
+                    )
+                )
             )
         )
-    if 'sonar' in selected:
-        acc = acc.bind(
-            lambda _: _run_sonar(
-                repo_root, base_rev, sonar_issues_path, sonar_candidate_path
-            ).map(lambda res: _record(tools, findings, 'sonar', res))
-        )
-    return acc.map(lambda _: (tools, findings))
-
-
-def _record(
-    tools: dict[str, Any],
-    findings: list[dict[str, str]],
-    name: str,
-    res: tuple[str, list[dict[str, str]]],
-) -> None:
-    tools[name] = {'status': res[0]}
-    findings.extend(res[1])
