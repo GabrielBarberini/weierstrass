@@ -40,10 +40,13 @@ _CFG_DEPTH_NODES = (
 
 
 def _is_marker_only_module(tree: ast.Module) -> bool:
-    """Return True for empty or docstring/import/constant-only marker modules."""
+    """Return True for empty or docstring/import/constant-only marker
+    modules."""
     substantive = 0
     for stmt in tree.body:
-        if isinstance(stmt, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+        if isinstance(
+            stmt, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
+        ):
             return False
         if isinstance(stmt, ast.Import | ast.ImportFrom):
             continue
@@ -53,9 +56,12 @@ def _is_marker_only_module(tree: ast.Module) -> bool:
     return substantive <= 2
 
 
-def compute_ast_entropy(source_text: str, tree: ast.Module | None = None) -> float:
-    """Compute Topos ast.entropy as a Kolmogorov-complexity compression proxy."""
-    raw = source_text.encode("utf-8")
+def compute_ast_entropy(
+    source_text: str, tree: ast.Module | None = None
+) -> float:
+    """Compute Topos ast.entropy as a Kolmogorov-complexity compression
+    proxy."""
+    raw = source_text.encode('utf-8')
     if len(raw) >= 256:
         compressor = zlib.compressobj(level=6, wbits=-15)
         compressed = compressor.compress(raw) + compressor.flush()
@@ -73,7 +79,8 @@ def compute_ast_entropy(source_text: str, tree: ast.Module | None = None) -> flo
 
 
 def _direct_child_scopes(node: ast.AST) -> list[ast.AST]:
-    """Return immediate scope-opening descendant nodes without crossing nested scopes."""
+    """Return immediate scope-opening descendant nodes without crossing nested
+    scopes."""
     found: list[ast.AST] = []
     stack = list(ast.iter_child_nodes(node))
     while stack:
@@ -85,8 +92,11 @@ def _direct_child_scopes(node: ast.AST) -> list[ast.AST]:
     return found
 
 
-def compute_function_scd(func_node: ast.FunctionDef | ast.AsyncFunctionDef) -> float:
-    """Compute Semantic Compositional Divergence: sum(depth(u) * ln(1 + fanout(u)))."""
+def compute_function_scd(
+    func_node: ast.FunctionDef | ast.AsyncFunctionDef,
+) -> float:
+    """Compute Semantic Compositional Divergence: sum(depth(u) * ln(1 +
+    fanout(u)))."""
     total = 0.0
     stack: list[tuple[ast.AST, int]] = [(func_node, 0)]
     while stack:
@@ -102,10 +112,11 @@ def compute_function_scd(func_node: ast.FunctionDef | ast.AsyncFunctionDef) -> f
 def _nesting_depth_of(node: ast.AST, depth: int) -> int:
     best = depth
     for child in ast.iter_child_nodes(node):
-        next_depth = depth + 1 if isinstance(child, _CFG_DEPTH_NODES) else depth
+        next_depth = (
+            depth + 1 if isinstance(child, _CFG_DEPTH_NODES) else depth
+        )
         sub = _nesting_depth_of(child, next_depth)
-        if sub > best:
-            best = sub
+        best = max(best, sub)
     return best
 
 
@@ -120,22 +131,26 @@ def extract_ast_nav_metrics(source_text: str) -> dict[str, Any]:
         tree = ast.parse(source_text)
     except SyntaxError as exc:
         return {
-            "parse_ok": False,
-            "parse_error": str(exc),
-            "max_func": 999,
-            "entropy": 1.0,
-            "cfg_cyclomatic": 999,
-            "cfg_nesting_depth": 999,
-            "max_function_divergence": 999.0,
+            'parse_ok': False,
+            'parse_error': str(exc),
+            'max_func': 999,
+            'entropy': 1.0,
+            'cfg_cyclomatic': 999,
+            'cfg_nesting_depth': 999,
+            'max_function_divergence': 999.0,
         }
-    funcs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)]
+    funcs = [
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)
+    ]
     max_func = max((cyclomatic_complexity(f) for f in funcs), default=1)
     max_scd = max((compute_function_scd(f) for f in funcs), default=0.0)
     return {
-        "parse_ok": True,
-        "max_func": max_func,
-        "entropy": compute_ast_entropy(source_text, tree),
-        "cfg_cyclomatic": cyclomatic_complexity(tree),
-        "cfg_nesting_depth": compute_max_nesting_depth(tree),
-        "max_function_divergence": max_scd,
+        'parse_ok': True,
+        'max_func': max_func,
+        'entropy': compute_ast_entropy(source_text, tree),
+        'cfg_cyclomatic': cyclomatic_complexity(tree),
+        'cfg_nesting_depth': compute_max_nesting_depth(tree),
+        'max_function_divergence': max_scd,
     }

@@ -1,4 +1,4 @@
-.PHONY: test test-local test-unit test-component test-system test-acceptance test-audit test-fast test-hermetic verify topos mint lint
+.PHONY: test test-local test-unit test-component test-system test-acceptance test-audit test-fast test-hermetic verify topos mint format lint
 
 PYTEST ?= python3 -m pytest
 
@@ -52,9 +52,16 @@ topos:
 mint:
 	PYTHONPATH=src python3 -m weierstrass mint --repo-root .
 
+format:
+	black src tests .github/workflows/scripts
+	ruff check --fix src tests .github/workflows/scripts
+
 lint:
 	black --check src tests .github/workflows/scripts
 	ruff check src tests .github/workflows/scripts
+	flake8 --ignore E203,E741,E501,E402,F401,W503,C0414 src .github/workflows/scripts
+	flake8 --ignore E203,E501,E402,F401,W503,C0414 tests
+	PYTHONPATH=src:.github/workflows/scripts pylint src/weierstrass .github/workflows/scripts tests
 	mypy --strict src/weierstrass
 	mypy --strict .github/workflows/scripts/agent_verification
 	vulture src tests .github/workflows/scripts --min-confidence 80

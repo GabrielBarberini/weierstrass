@@ -14,43 +14,62 @@ pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 
 
 class SemgrepGateTest(unittest.TestCase):
-    """Verify no-eligible, pass, finding failure, and malformed JSON fail-closed behavior."""
+    """
+    Verify no-eligible, pass, finding failure, and malformed JSON fail-closed
+    behavior.
+    """
 
     def test_no_eligible_when_no_python_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            status, findings = semgrep_gate.verify_semgrep(Path(tmp), ["README.md"], Path(tmp))
-            self.assertEqual(status, "no-eligible")
+            status, findings = semgrep_gate.verify_semgrep(
+                Path(tmp), ['README.md'], Path(tmp)
+            )
+            self.assertEqual(status, 'no-eligible')
             self.assertEqual(findings, [])
 
     def test_pass_fail_and_malformed_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "a.py").write_text("x = 1\n", encoding="utf-8")
+            (root / 'a.py').write_text('x = 1\n', encoding='utf-8')
 
-            def ok_runner(_r: Path, _f: list[str], _d: Path) -> tuple[int, str, str]:
-                return 0, json.dumps({"results": [], "errors": []}), ""
+            def ok_runner(
+                _r: Path, _f: list[str], _d: Path
+            ) -> tuple[int, str, str]:
+                return 0, json.dumps({'results': [], 'errors': []}), ''
 
             status, findings = semgrep_gate.verify_semgrep(
-                root, ["a.py"], root, runner_fn=ok_runner
+                root, ['a.py'], root, runner_fn=ok_runner
             )
-            self.assertEqual((status, findings), ("pass", []))
+            self.assertEqual((status, findings), ('pass', []))
 
             hit = {
-                "results": [{"check_id": "rule.x", "path": "a.py", "extra": {"message": "bad"}}],
-                "errors": [],
+                'results': [
+                    {
+                        'check_id': 'rule.x',
+                        'path': 'a.py',
+                        'extra': {'message': 'bad'},
+                    }
+                ],
+                'errors': [],
             }
 
-            def bad_runner(_r: Path, _f: list[str], _d: Path) -> tuple[int, str, str]:
-                return 1, json.dumps(hit), ""
+            def bad_runner(
+                _r: Path, _f: list[str], _d: Path
+            ) -> tuple[int, str, str]:
+                return 1, json.dumps(hit), ''
 
             status, findings = semgrep_gate.verify_semgrep(
-                root, ["a.py"], root, runner_fn=bad_runner
+                root, ['a.py'], root, runner_fn=bad_runner
             )
-            self.assertEqual(status, "fail")
-            self.assertIn("rule.x", findings[0]["message"])
+            self.assertEqual(status, 'fail')
+            self.assertIn('rule.x', findings[0]['message'])
 
-            def corrupt_runner(_r: Path, _f: list[str], _d: Path) -> tuple[int, str, str]:
-                return 0, "{not-json", ""
+            def corrupt_runner(
+                _r: Path, _f: list[str], _d: Path
+            ) -> tuple[int, str, str]:
+                return 0, '{not-json', ''
 
-            status, _ = semgrep_gate.verify_semgrep(root, ["a.py"], root, runner_fn=corrupt_runner)
-            self.assertEqual(status, "fail")
+            status, _ = semgrep_gate.verify_semgrep(
+                root, ['a.py'], root, runner_fn=corrupt_runner
+            )
+            self.assertEqual(status, 'fail')

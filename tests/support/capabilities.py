@@ -7,9 +7,9 @@ from typing import Any, TypeVar
 
 from tests.support.architecture import CAPABILITIES
 
-CAPABILITY_ATTRIBUTE = "__test_capabilities__"
+CAPABILITY_ATTRIBUTE = '__test_capabilities__'
 
-F = TypeVar("F", bound=Callable[..., Any])
+F = TypeVar('F', bound=Callable[..., Any])
 
 
 def declares(*capabilities: str) -> Callable[[F], F]:
@@ -23,7 +23,11 @@ def declares(*capabilities: str) -> Callable[[F], F]:
 
     def decorate(fixture: F) -> F:
         existing = getattr(fixture, CAPABILITY_ATTRIBUTE, frozenset())
-        setattr(fixture, CAPABILITY_ATTRIBUTE, frozenset(existing) | frozenset(capabilities))
+        setattr(
+            fixture,
+            CAPABILITY_ATTRIBUTE,
+            frozenset(existing) | frozenset(capabilities),
+        )
         return fixture
 
     return decorate
@@ -31,7 +35,7 @@ def declares(*capabilities: str) -> Callable[[F], F]:
 
 def capabilities_of(fixture: object) -> frozenset[str]:
     """Return the capabilities declared on a fixture callable, if any."""
-    target = getattr(fixture, "__wrapped__", fixture)
+    target = getattr(fixture, '__wrapped__', fixture)
     return frozenset(
         getattr(target, CAPABILITY_ATTRIBUTE, None)
         or getattr(fixture, CAPABILITY_ATTRIBUTE, None)
@@ -64,10 +68,13 @@ def _collect_fixture_caps(
 
 
 def capabilities_for_item(item: Any) -> frozenset[str]:
-    """Return capabilities declared transitively by fixtures requested by item."""
-    fixture_defs = getattr(getattr(item, "_fixtureinfo", None), "name2fixturedefs", {})
+    """Return capabilities declared transitively by fixtures requested by
+    item."""
+    fixture_defs = getattr(
+        getattr(item, '_fixtureinfo', None), 'name2fixturedefs', {}
+    )
     declared: set[str] = set()
     visiting: set[tuple[str, int]] = set()
-    for name in getattr(item, "fixturenames", ()):
+    for name in getattr(item, 'fixturenames', ()):
         _collect_fixture_caps(name, None, fixture_defs, visiting, declared)
     return frozenset(declared)

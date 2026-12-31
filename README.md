@@ -43,7 +43,8 @@ PYTHONPATH=src python3 -m weierstrass init ../proj --name proj --goal "Solve X" 
 make topos    # Heyting medals
 make verify   # ratchets and CrossHair
 make mint     # baselines and CrossHair seal
-make lint     # black, ruff, mypy, vulture
+make format   # black, ruff --fix
+make lint     # black, ruff, flake8, pylint, mypy, vulture
 make test     # Docker wheel branch coverage
 ```
 

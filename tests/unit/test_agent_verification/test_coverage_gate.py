@@ -15,30 +15,42 @@ pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 class CoverageGateTest(unittest.TestCase):
     """Verify complete-branch requirement and fail-closed validation."""
 
-    def test_complete_branch_passes_even_when_branch_count_changes(self) -> None:
+    def test_complete_branch_passes_even_when_branch_count_changes(
+        self,
+    ) -> None:
         base = json.dumps(
             {
-                "policy_mode": "approved-linux-complete-branch",
-                "num_branches": 10,
-                "covered_branches": 10,
+                'policy_mode': 'approved-linux-complete-branch',
+                'num_branches': 10,
+                'covered_branches': 10,
             }
         ).encode()
-        exp = json.dumps({"totals": {"num_branches": 14, "covered_branches": 14}}).encode()
-        status, findings = coverage_gate.compare_branch_coverage(Path("."), base, exp)
-        self.assertEqual((status, findings), ("pass", []))
+        exp = json.dumps(
+            {'totals': {'num_branches': 14, 'covered_branches': 14}}
+        ).encode()
+        status, findings = coverage_gate.compare_branch_coverage(
+            Path('.'), base, exp
+        )
+        self.assertEqual((status, findings), ('pass', []))
 
     def test_incomplete_zero_and_wrong_mode_fail(self) -> None:
-        base = json.dumps({"policy_mode": "approved-linux-complete-branch"}).encode()
+        base = json.dumps(
+            {'policy_mode': 'approved-linux-complete-branch'}
+        ).encode()
         for exp in (
-            {"totals": {"num_branches": 10, "covered_branches": 9}},
-            {"totals": {"num_branches": 0, "covered_branches": 0}},
-            {"missing": True},
+            {'totals': {'num_branches': 10, 'covered_branches': 9}},
+            {'totals': {'num_branches': 0, 'covered_branches': 0}},
+            {'missing': True},
         ):
             status, _ = coverage_gate.compare_branch_coverage(
-                Path("."), base, json.dumps(exp).encode()
+                Path('.'), base, json.dumps(exp).encode()
             )
-            self.assertEqual(status, "fail")
-        bad_base = json.dumps({"policy_mode": "partial"}).encode()
-        good_exp = json.dumps({"totals": {"num_branches": 5, "covered_branches": 5}}).encode()
-        status, _ = coverage_gate.compare_branch_coverage(Path("."), bad_base, good_exp)
-        self.assertEqual(status, "fail")
+            self.assertEqual(status, 'fail')
+        bad_base = json.dumps({'policy_mode': 'partial'}).encode()
+        good_exp = json.dumps(
+            {'totals': {'num_branches': 5, 'covered_branches': 5}}
+        ).encode()
+        status, _ = coverage_gate.compare_branch_coverage(
+            Path('.'), bad_base, good_exp
+        )
+        self.assertEqual(status, 'fail')

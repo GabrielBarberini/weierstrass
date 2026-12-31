@@ -18,20 +18,77 @@ weierstrass = "weierstrass.cli:main"
 where = ["src"]
 
 [tool.black]
-line-length = 100
+line-length = 79
+include = '\.py$'
+skip-string-normalization = true
 target-version = ["py312"]
 
 [tool.ruff]
-line-length = 100
+line-length = 79
+indent-width = 4
 target-version = "py312"
 
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "S"]
+select = ["E", "F", "I", "UP", "B", "S", "Q"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+docstring-quotes = "double"
+multiline-quotes = "double"
 
 [tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
 ".github/workflows/scripts/**" = ["S603", "S607"]
 "src/weierstrass/scaffolder.py" = ["S603", "S607"]
 "tests/**" = ["S101", "S108", "S603", "S607"]
+
+[tool.pylint.main]
+source-roots = ["src", ".github/workflows/scripts"]
+
+[tool.pylint.format]
+max-line-length = 79
+
+[tool.pylint.messages_control]
+disable = [
+    "use-dict-literal",
+    "abstract-method",
+    "missing-function-docstring",
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "cyclic-import",
+    "duplicate-code",
+    "import-outside-toplevel",
+    "invalid-name",
+    "too-few-public-methods",
+    "too-many-public-methods",
+    "too-many-instance-attributes",
+    "no-value-for-parameter",
+    "too-many-positional-arguments",
+    "too-many-arguments",
+    "too-many-locals",
+    "line-too-long",
+    "logging-fstring-interpolation",
+    "protected-access",
+    "pointless-string-statement",
+    "unused-argument",
+    "unused-variable",
+    "unspecified-encoding",
+    "no-member",
+    "attribute-defined-outside-init",
+    "arguments-differ",
+    "redefined-outer-name",
+    "pointless-statement",
+    "no-self-argument",
+    "broad-exception-caught",
+    "unnecessary-lambda",
+    "dangerous-default-value",
+]
 
 [tool.mypy]
 python_version = "3.12"
@@ -72,6 +129,6 @@ source = ["weierstrass"]
 
 [tool.coverage.report]
 exclude_also = [
-    'if __name__ == "__main__":',
+    "if __name__ == ['\"]__main__['\"]:",
     'class .*\bProtocol\):',
 ]

@@ -55,6 +55,8 @@ Every rule below is machine-enforced from the **PR trusted base** (`git archive 
 
 Note: `.github/workflows/scripts/` stays pure Python stdlib so the verifier runs before installing application dependencies.
 
+Python style: 4-space indent, 79-char line limit, single quotes by default (double quotes for docstrings and strings containing `'`), `snake_case` for modules/files/functions/variables, `PascalCase` for classes.
+
 ## Skills & MCP
 
 - Code review skill: [.agents/skills/code-review/SKILL.md](.agents/skills/code-review/SKILL.md).
@@ -68,6 +70,9 @@ Note: `.github/workflows/scripts/` stays pure Python stdlib so the verifier runs
 ```bash
 black --check src tests .github/workflows/scripts
 ruff check src tests .github/workflows/scripts
+flake8 --ignore E203,E741,E501,E402,F401,W503,C0414 src .github/workflows/scripts
+flake8 --ignore E203,E501,E402,F401,W503,C0414 tests
+PYTHONPATH=src:.github/workflows/scripts pylint src/weierstrass .github/workflows/scripts tests
 mypy --strict src/weierstrass
 mypy --strict .github/workflows/scripts/agent_verification
 vulture src tests .github/workflows/scripts --min-confidence 80

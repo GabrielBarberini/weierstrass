@@ -1,4 +1,5 @@
-"""Unit tests for SonarCloud client, safe path containment, and command/rev guards."""
+"""Unit tests for SonarCloud client, safe path containment, and command/rev
+guards."""
 
 from __future__ import annotations
 
@@ -15,33 +16,38 @@ from agent_verification import evidence, git_base, sonarcloud_client
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
-_SHA = "a" * 40
+_SHA = 'a' * 40
 
 
 class SonarCloudAndGuardsTest(unittest.TestCase):
-    """Verify SonarCloud polling/export, path traversal guards, and git arg guards."""
+    """Verify SonarCloud polling/export, path traversal guards, and git arg
+    guards."""
 
     def test_resolve_safe_path_rejects_escape(self) -> None:
-        """Accept paths inside cwd/temp/extra roots and reject escaping paths."""
+        """Accept paths inside cwd/temp/extra roots and reject escaping
+        paths."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
-            inside = root / "nested/file.json"
-            self.assertEqual(evidence.resolve_safe_path(inside, (root,)), inside)
+            inside = root / 'nested/file.json'
+            self.assertEqual(
+                evidence.resolve_safe_path(inside, (root,)), inside
+            )
             with self.assertRaises(ValueError):
-                evidence.resolve_safe_path(Path("/etc/passwd"))
+                evidence.resolve_safe_path(Path('/etc/passwd'))
 
     def test_git_base_rejects_disallowed_exe_and_option_revs(self) -> None:
-        """Block non-allowlisted executables, NUL bytes, option roots, and bad revisions."""
-        self.assertEqual(git_base._validate_git_rev("HEAD"), "HEAD")
+        """Block non-allowlisted executables, NUL bytes, option roots, and bad
+        revisions."""
+        self.assertEqual(git_base._validate_git_rev('HEAD'), 'HEAD')
         self.assertEqual(git_base._validate_git_rev(_SHA), _SHA)
-        for bad_rev in ("", "--exec=id", "bad rev", "-n"):
+        for bad_rev in ('', '--exec=id', 'bad rev', '-n'):
             with self.assertRaises(git_base.TrustedBaseError):
                 git_base._validate_git_rev(bad_rev)
         for bad_args in (
             [],
-            ["sh", "-c", "echo hi"],
-            ["git", "-C", "--upload-pack=x", "status"],
-            ["git", "status\x00bad"],
+            ['sh', '-c', 'echo hi'],
+            ['git', '-C', '--upload-pack=x', 'status'],
+            ['git', 'status\x00bad'],
         ):
             with self.assertRaises(git_base.TrustedBaseError):
                 git_base._validate_command_args(bad_args)
@@ -49,70 +55,79 @@ class SonarCloudAndGuardsTest(unittest.TestCase):
     def test_sonarcloud_validation_errors(self) -> None:
         """Reject malformed keys, SHAs, scopes, and non-list API payloads."""
         with self.assertRaises(sonarcloud_client.SonarCloudError):
-            sonarcloud_client._validate_project_key("bad key!")
+            sonarcloud_client._validate_project_key('bad key!')
         with self.assertRaises(sonarcloud_client.SonarCloudError):
-            sonarcloud_client._validate_commit_sha("not-a-sha")
+            sonarcloud_client._validate_commit_sha('not-a-sha')
         with self.assertRaises(sonarcloud_client.SonarCloudError):
-            sonarcloud_client._validate_scope("main", "12")
+            sonarcloud_client._validate_scope('main', '12')
         with self.assertRaises(sonarcloud_client.SonarCloudError):
-            sonarcloud_client._validate_scope(None, "abc")
+            sonarcloud_client._validate_scope(None, 'abc')
         with self.assertRaises(sonarcloud_client.SonarCloudError):
-            sonarcloud_client._validate_scope("bad branch", None)
+            sonarcloud_client._validate_scope('bad branch', None)
 
     def test_wait_fetch_and_export_branch_and_pr(self) -> None:
-        """Poll until commit matches, paginate issues, and write schema v2 JSON atomically."""
+        """Poll until commit matches, paginate issues, and write schema v2 JSON
+        atomically."""
         calls: list[str] = []
         now = [0.0]
 
         def fake_fetcher(url: str) -> dict[str, Any]:
             calls.append(url)
-            if "project_branches/list" in url:
-                sha = _SHA if len(calls) >= 2 else "b" * 40
-                return {"branches": [{"name": "main", "commit": {"sha": sha}}]}
-            if "project_pull_requests/list" in url:
-                return {"pullRequests": [{"key": "7", "commit": {"sha": _SHA}}]}
-            if "p=1" in url:
+            if 'project_branches/list' in url:
+                sha = _SHA if len(calls) >= 2 else 'b' * 40
+                return {'branches': [{'name': 'main', 'commit': {'sha': sha}}]}
+            if 'project_pull_requests/list' in url:
                 return {
-                    "issues": [
+                    'pullRequests': [{'key': '7', 'commit': {'sha': _SHA}}]
+                }
+            if 'p=1' in url:
+                return {
+                    'issues': [
                         {
-                            "component": "org_repo:src/a.py",
-                            "rule": "python:S1",
-                            "message": "bad",
+                            'component': 'org_repo:src/a.py',
+                            'rule': 'python:S1',
+                            'message': 'bad',
                         }
                     ],
-                    "paging": {"total": 501},
+                    'paging': {'total': 501},
                 }
             return {
-                "issues": [{"component": "org_repo:src/b.py", "rule": "", "message": "raw"}],
-                "paging": {"total": 501},
+                'issues': [
+                    {
+                        'component': 'org_repo:src/b.py',
+                        'rule': '',
+                        'message': 'raw',
+                    }
+                ],
+                'paging': {'total': 501},
             }
 
         def fake_sleep(seconds: float) -> None:
             now[0] += seconds
 
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "sonar-issues.json"
+            out = Path(tmp) / 'sonar-issues.json'
             payload = sonarcloud_client.export_sonarcloud_issues(
-                "org_repo",
+                'org_repo',
                 _SHA,
                 out,
-                branch="main",
+                branch='main',
                 timeout_seconds=30,
                 poll_interval=1,
                 fetcher=fake_fetcher,
                 sleeper=fake_sleep,
                 clock=lambda: now[0],
             )
-            self.assertEqual(len(payload["issues"]), 2)
-            self.assertEqual(payload["issues"][0]["message"], "python:S1: bad")
-            written = json.loads(out.read_text(encoding="utf-8"))
-            self.assertEqual(written["schema_version"], 2)
-            self.assertEqual(written["commit_sha"], _SHA)
+            self.assertEqual(len(payload['issues']), 2)
+            self.assertEqual(payload['issues'][0]['message'], 'python:S1: bad')
+            written = json.loads(out.read_text(encoding='utf-8'))
+            self.assertEqual(written['schema_version'], 2)
+            self.assertEqual(written['commit_sha'], _SHA)
 
             sonarcloud_client.wait_for_analysis(
-                "org_repo",
+                'org_repo',
                 _SHA,
-                pull_request="7",
+                pull_request='7',
                 timeout_seconds=5,
                 poll_interval=1,
                 fetcher=fake_fetcher,
@@ -121,44 +136,51 @@ class SonarCloudAndGuardsTest(unittest.TestCase):
             )
 
     def test_timeout_and_cli_wrapper(self) -> None:
-        """Fail closed on timeout and exercise fetch_sonarcloud_issues CLI success/error."""
+        """Fail closed on timeout and exercise fetch_sonarcloud_issues CLI
+        success/error."""
         with self.assertRaises(sonarcloud_client.SonarCloudError):
             sonarcloud_client.wait_for_analysis(
-                "org_repo",
+                'org_repo',
                 _SHA,
-                branch="main",
+                branch='main',
                 timeout_seconds=0,
-                fetcher=lambda _url: {"branches": []},
+                fetcher=lambda _url: {'branches': []},
                 clock=lambda: 0.0,
             )
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "cli-sonar.json"
-            fake_payload = {"project_key": "org_repo", "commit_sha": _SHA, "issues": []}
+            out = Path(tmp) / 'cli-sonar.json'
+            fake_payload = {
+                'project_key': 'org_repo',
+                'commit_sha': _SHA,
+                'issues': [],
+            }
             with unittest.mock.patch.object(
-                sonarcloud_client, "export_sonarcloud_issues", return_value=fake_payload
+                sonarcloud_client,
+                'export_sonarcloud_issues',
+                return_value=fake_payload,
             ):
                 rc_ok = fetch_sonarcloud_issues.main(
                     [
-                        "--project-key",
-                        "org_repo",
-                        "--commit-sha",
+                        '--project-key',
+                        'org_repo',
+                        '--commit-sha',
                         _SHA,
-                        "--branch",
-                        "main",
-                        "--output",
+                        '--branch',
+                        'main',
+                        '--output',
                         str(out),
                     ]
                 )
             self.assertEqual(rc_ok, 0)
             rc_bad = fetch_sonarcloud_issues.main(
                 [
-                    "--project-key",
-                    "bad key!",
-                    "--commit-sha",
+                    '--project-key',
+                    'bad key!',
+                    '--commit-sha',
                     _SHA,
-                    "--branch",
-                    "main",
-                    "--output",
+                    '--branch',
+                    'main',
+                    '--output',
                     str(out),
                 ]
             )

@@ -1,4 +1,5 @@
-"""Frozen Pydantic BaseModel invariants shared across all weierstrass interfaces."""
+"""Frozen Pydantic BaseModel invariants shared across all weierstrass
+interfaces."""
 
 from __future__ import annotations
 
@@ -8,15 +9,15 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 from returns.result import Result, safe
 
-MedalName = Literal["PLATINUM", "GOLD", "SILVER", "BRONZE", "SLOP"]
-LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
-GateStatus = Literal["pass", "fail", "partial", "no-eligible", "skipped-local"]
+MedalName = Literal['PLATINUM', 'GOLD', 'SILVER', 'BRONZE', 'SLOP']
+LogLevel = Literal['DEBUG', 'INFO', 'WARNING', 'ERROR']
+GateStatus = Literal['pass', 'fail', 'partial', 'no-eligible', 'skipped-local']
 
 
 class InvariantModel(BaseModel):
     """Base contract for every domain value crossing an interface seam."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra='forbid')
 
 
 class LayerBoundary(InvariantModel):
@@ -33,17 +34,17 @@ class CharterSpec(InvariantModel):
     problem_statement: str = Field(min_length=1)
     non_goals: tuple[str, ...] = Field(min_length=1)
     maintainer: str = Field(min_length=1)
-    target_medal: Literal["PLATINUM"] = "PLATINUM"
+    target_medal: Literal['PLATINUM'] = 'PLATINUM'
     allowed_source_roots: tuple[str, ...]
     protected_paths: tuple[str, ...]
     layer_boundaries: tuple[LayerBoundary, ...] = ()
     max_changed_files: int = Field(ge=1, le=200)
-    required_openspec: str = ""
+    required_openspec: str = ''
     generated_candidate_paths: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dictionary representation."""
-        return self.model_dump(mode="json")
+        return self.model_dump(mode='json')
 
 
 class LatticeVerdict(InvariantModel):
@@ -60,7 +61,7 @@ class TraceContext(InvariantModel):
     trace_id: str = Field(min_length=1)
     span_name: str = Field(min_length=1)
     operation: str = Field(min_length=1)
-    actor: str = Field(default="agent", min_length=1)
+    actor: str = Field(default='agent', min_length=1)
 
 
 class LogEvent(InvariantModel):
@@ -69,7 +70,7 @@ class LogEvent(InvariantModel):
     level: LogLevel
     event: str = Field(min_length=1)
     trace_id: str = Field(min_length=1)
-    detail: str = ""
+    detail: str = ''
 
 
 class ControlDecision(InvariantModel):
@@ -122,13 +123,19 @@ class AsymptoticBound(InvariantModel):
 
 
 @safe
-def parse_invariant_model(model_cls: type[BaseModel], payload: dict[str, Any]) -> BaseModel:
+def parse_invariant_model(
+    model_cls: type[BaseModel], payload: dict[str, Any]
+) -> BaseModel:
     """Validate raw mapping data against a Pydantic model without raising."""
     return model_cls.model_validate(payload)
 
 
-def validate_asymptotic_bound(payload: dict[str, Any]) -> Result[AsymptoticBound, str]:
+def validate_asymptotic_bound(
+    payload: dict[str, Any],
+) -> Result[AsymptoticBound, str]:
     """Validate a symbolic asymptotic bound dictionary as a Result."""
     return (
-        parse_invariant_model(AsymptoticBound, payload).alt(str).map(AsymptoticBound.model_validate)
+        parse_invariant_model(AsymptoticBound, payload)
+        .alt(str)
+        .map(AsymptoticBound.model_validate)
     )

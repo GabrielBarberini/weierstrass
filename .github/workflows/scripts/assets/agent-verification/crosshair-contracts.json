@@ -9,7 +9,7 @@
         "classify_mask"
       ],
       "module": "weierstrass.lattice",
-      "module_sha256": "a209ee7afe334fcec886a8c7ca74a0d431bc21dd4157e004f5ad2150ba52ddc1",
+      "module_sha256": "a833e450b470079081c94afed56ff6d388a91c9ad5193d9077315a7edb9547a0",
       "path": "src/weierstrass/lattice.py"
     }
   ],

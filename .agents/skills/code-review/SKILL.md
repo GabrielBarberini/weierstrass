@@ -58,7 +58,8 @@ Be laconic. No filler. Every finding cites `file:line`, rule violated, and exact
 - Zero assembly/process/socket boundaries under `tests/unit/`.
 - Two-phase hermetic network guard in `tests/conftest.py` stays intact; `test_taxonomy_audit.py`, `test_taxonomy_checker.py`, and `test_collection_network_guard.py` pass.
 - Installed wheel tests pass with `covered_branches == num_branches` (`100%`).
-- Verify `black --check`, `ruff check`, `mypy --strict` (both `src/weierstrass` and `agent_verification`), `vulture --min-confidence 80`, `weierstrass topos .`, and `verify_agent.py` exit `0` with `"action": "pass"`.
+- Follow Python style: 4-space indent, 79-char line limit, single quotes by default (double quotes for docstrings and strings containing `'`), `snake_case` for modules/files/functions/variables, `PascalCase` for classes.
+- Verify `black --check`, `ruff check`, `flake8`, `pylint`, `mypy --strict` (both `src/weierstrass` and `agent_verification`), `vulture --min-confidence 80`, `weierstrass topos .`, and `verify_agent.py` exit `0` with `"action": "pass"`.
 
 ## Output Format
 

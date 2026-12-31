@@ -13,11 +13,11 @@ from typing import Any
 
 from . import evidence
 
-_SONAR_HOST = "sonarcloud.io"
-_PROJECT_KEY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,200}$")
-_SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
-_BRANCH_RE = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
-_PR_RE = re.compile(r"^\d+$", re.ASCII)
+_SONAR_HOST = 'sonarcloud.io'
+_PROJECT_KEY_RE = re.compile(r'^[A-Za-z0-9._:-]{1,200}$')
+_SHA_RE = re.compile(r'^[0-9a-fA-F]{40}$')
+_BRANCH_RE = re.compile(r'^[A-Za-z0-9._/-]{1,200}$')
+_PR_RE = re.compile(r'^\d+$', re.ASCII)
 _PAGE_SIZE = 500
 _MAX_PAGES = 20
 
@@ -28,52 +28,70 @@ class SonarCloudError(RuntimeError):
 
 def _validate_project_key(project_key: str) -> str:
     if not _PROJECT_KEY_RE.fullmatch(project_key):
-        raise SonarCloudError(f"invalid SonarCloud project key: {project_key!r}")
+        raise SonarCloudError(
+            f'invalid SonarCloud project key: {project_key!r}'
+        )
     return project_key
 
 
 def _validate_commit_sha(commit_sha: str) -> str:
     if not _SHA_RE.fullmatch(commit_sha):
-        raise SonarCloudError(f"invalid commit SHA: {commit_sha!r}")
+        raise SonarCloudError(f'invalid commit SHA: {commit_sha!r}')
     return commit_sha.lower()
 
 
-def _validate_scope(branch: str | None, pull_request: str | None) -> tuple[str, str]:
+def _validate_scope(
+    branch: str | None, pull_request: str | None
+) -> tuple[str, str]:
     if bool(branch) == bool(pull_request):
-        raise SonarCloudError("provide exactly one of branch or pull_request")
+        raise SonarCloudError('provide exactly one of branch or pull_request')
     if pull_request is not None:
         if not _PR_RE.fullmatch(pull_request):
-            raise SonarCloudError(f"invalid pull request number: {pull_request!r}")
-        return "pullRequest", pull_request
+            raise SonarCloudError(
+                f'invalid pull request number: {pull_request!r}'
+            )
+        return 'pullRequest', pull_request
     if not branch or not _BRANCH_RE.fullmatch(branch):
-        raise SonarCloudError(f"invalid branch name: {branch!r}")
-    return "branch", branch
+        raise SonarCloudError(f'invalid branch name: {branch!r}')
+    return 'branch', branch
 
 
 def _default_https_get(api_path: str) -> dict[str, Any]:
     conn = http.client.HTTPSConnection(_SONAR_HOST, timeout=30)
     try:
-        conn.request("GET", api_path, headers={"Accept": "application/json"})
+        conn.request('GET', api_path, headers={'Accept': 'application/json'})
         resp = conn.getresponse()
-        body = resp.read().decode("utf-8", errors="replace")
+        body = resp.read().decode('utf-8', errors='replace')
         if resp.status != 200:
-            raise SonarCloudError(f"SonarCloud API HTTP {resp.status} for {api_path}")
+            raise SonarCloudError(
+                f'SonarCloud API HTTP {resp.status} for {api_path}'
+            )
         parsed = json.loads(body)
         if not isinstance(parsed, dict):
-            raise SonarCloudError(f"unexpected SonarCloud response shape for {api_path}")
+            raise SonarCloudError(
+                f'unexpected SonarCloud response shape for {api_path}'
+            )
         return parsed
     except (OSError, ValueError, http.client.HTTPException) as exc:
-        raise SonarCloudError(f"SonarCloud request failed: {exc}") from exc
+        raise SonarCloudError(f'SonarCloud request failed: {exc}') from exc
     finally:
         conn.close()
 
 
-def _matches_commit(entries: list[Any], key_field: str, expected_key: str, commit_sha: str) -> bool:
+def _matches_commit(
+    entries: list[Any], key_field: str, expected_key: str, commit_sha: str
+) -> bool:
     for item in entries:
-        if not isinstance(item, dict) or str(item.get(key_field, "")) != expected_key:
+        if (
+            not isinstance(item, dict)
+            or str(item.get(key_field, '')) != expected_key
+        ):
             continue
-        commit = item.get("commit")
-        if isinstance(commit, dict) and str(commit.get("sha", "")).lower() == commit_sha:
+        commit = item.get('commit')
+        if (
+            isinstance(commit, dict)
+            and str(commit.get('sha', '')).lower() == commit_sha
+        ):
             return True
     return False
 
@@ -94,20 +112,27 @@ def wait_for_analysis(
     proj = _validate_project_key(project_key)
     sha = _validate_commit_sha(commit_sha)
     scope_key, scope_val = _validate_scope(branch, pull_request)
-    is_pr = scope_key == "pullRequest"
-    endpoint = "/api/project_pull_requests/list" if is_pr else "/api/project_branches/list"
-    list_field = "pullRequests" if is_pr else "branches"
-    key_field = "key" if is_pr else "name"
-    query = urllib.parse.urlencode({"project": proj})
+    is_pr = scope_key == 'pullRequest'
+    endpoint = (
+        '/api/project_pull_requests/list'
+        if is_pr
+        else '/api/project_branches/list'
+    )
+    list_field = 'pullRequests' if is_pr else 'branches'
+    key_field = 'key' if is_pr else 'name'
+    query = urllib.parse.urlencode({'project': proj})
     deadline = clock() + max(0, timeout_seconds)
     while True:
-        payload = fetcher(f"{endpoint}?{query}")
+        payload = fetcher(f'{endpoint}?{query}')
         entries = payload.get(list_field, [])
-        if isinstance(entries, list) and _matches_commit(entries, key_field, scope_val, sha):
+        if isinstance(entries, list) and _matches_commit(
+            entries, key_field, scope_val, sha
+        ):
             return
         if clock() >= deadline:
             raise SonarCloudError(
-                f"timed out waiting for SonarCloud analysis of {scope_key}={scope_val} at {sha}"
+                'timed out waiting for SonarCloud analysis of '
+                f'{scope_key}={scope_val} at {sha}'
             )
         sleeper(max(1, poll_interval))
 
@@ -117,12 +142,12 @@ def _extract_issue_rows(raw_issues: list[Any]) -> list[dict[str, Any]]:
     for item in raw_issues:
         if not isinstance(item, dict):
             continue
-        component = str(item.get("component", ""))
-        rel_path = component.split(":", 1)[-1]
-        rule = str(item.get("rule", ""))
-        msg = str(item.get("message", ""))
-        identity = f"{rule}: {msg}" if rule else msg
-        rows.append({"path": rel_path, "message": identity, "count": 1})
+        component = str(item.get('component', ''))
+        rel_path = component.split(':', 1)[-1]
+        rule = str(item.get('rule', ''))
+        msg = str(item.get('message', ''))
+        identity = f'{rule}: {msg}' if rule else msg
+        rows.append({'path': rel_path, 'message': identity, 'count': 1})
     return rows
 
 
@@ -140,20 +165,24 @@ def fetch_open_issues(
     for page in range(1, _MAX_PAGES + 1):
         params = urllib.parse.urlencode(
             {
-                "componentKeys": proj,
+                'componentKeys': proj,
                 scope_key: scope_val,
-                "issueStatuses": "OPEN,CONFIRMED",
-                "ps": _PAGE_SIZE,
-                "p": page,
+                'issueStatuses': 'OPEN,CONFIRMED',
+                'ps': _PAGE_SIZE,
+                'p': page,
             }
         )
-        payload = fetcher(f"/api/issues/search?{params}")
-        raw_issues = payload.get("issues", [])
+        payload = fetcher(f'/api/issues/search?{params}')
+        raw_issues = payload.get('issues', [])
         if not isinstance(raw_issues, list):
-            raise SonarCloudError("SonarCloud issues field must be a list")
+            raise SonarCloudError('SonarCloud issues field must be a list')
         issues.extend(_extract_issue_rows(raw_issues))
-        paging = payload.get("paging", {})
-        total = int(paging.get("total", len(issues))) if isinstance(paging, dict) else len(issues)
+        paging = payload.get('paging', {})
+        total = (
+            int(paging.get('total', len(issues)))
+            if isinstance(paging, dict)
+            else len(issues)
+        )
         if not raw_issues or page * _PAGE_SIZE >= total:
             break
     return issues
@@ -186,12 +215,14 @@ def export_sonarcloud_issues(
         sleeper=sleeper,
         clock=clock,
     )
-    issues = fetch_open_issues(proj, branch=branch, pull_request=pull_request, fetcher=fetcher)
+    issues = fetch_open_issues(
+        proj, branch=branch, pull_request=pull_request, fetcher=fetcher
+    )
     payload: dict[str, Any] = {
-        "schema_version": 2,
-        "project_key": proj,
-        "commit_sha": sha,
-        "issues": issues,
+        'schema_version': 2,
+        'project_key': proj,
+        'commit_sha': sha,
+        'issues': issues,
     }
     evidence.write_atomic_json(output_path, payload)
     return payload

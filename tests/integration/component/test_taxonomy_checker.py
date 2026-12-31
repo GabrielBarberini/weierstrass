@@ -19,18 +19,20 @@ pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 def _write(root: Path, relative: str, source: str) -> Path:
     path = root / relative
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(dedent(source), encoding="utf-8")
+    path.write_text(dedent(source), encoding='utf-8')
     return path
 
 
 class TestDeclarationScope:
     """A capability declaration applies strictly to its target scope."""
 
-    def test_a_marker_on_one_callable_does_not_cover_its_sibling(self, tmp_path: Path) -> None:
+    def test_a_marker_on_one_callable_does_not_cover_its_sibling(
+        self, tmp_path: Path
+    ) -> None:
         """The undeclared sibling fails even when its neighbor is marked."""
         module = _write(
             tmp_path,
-            "unit/test_siblings.py",
+            'unit/test_siblings.py',
             '''
             """Two tests reach the filesystem; one declares it."""
 
@@ -51,17 +53,21 @@ class TestDeclarationScope:
 
         violations = audit_test_tree(tmp_path)
         line_no = (
-            module.read_text(encoding="utf-8")
+            module.read_text(encoding='utf-8')
             .splitlines()
-            .index("def test_undeclared_case(tmp_path):")
+            .index('def test_undeclared_case(tmp_path):')
         )
-        assert violations == [f"{module}:{line_no + 1}: filesystem must be declared for tmp_path"]
+        assert violations == [
+            f'{module}:{line_no + 1}: filesystem must be declared for tmp_path'
+        ]
 
-    def test_a_module_marker_covers_every_callable_beneath_it(self, tmp_path: Path) -> None:
+    def test_a_module_marker_covers_every_callable_beneath_it(
+        self, tmp_path: Path
+    ) -> None:
         """A module-level pytestmark covers sibling test callables."""
         _write(
             tmp_path,
-            "unit/test_module_marker.py",
+            'unit/test_module_marker.py',
             '''
             """Both tests inherit the module declaration."""
 
@@ -81,13 +87,16 @@ class TestDeclarationScope:
             ''',
         )
 
-        assert audit_test_tree(tmp_path) == []
+        assert not audit_test_tree(tmp_path)
 
-    def test_a_helper_outside_the_tests_is_charged_to_the_module(self, tmp_path: Path) -> None:
-        """Boundaries opened by module helpers require module-level declaration."""
+    def test_a_helper_outside_the_tests_is_charged_to_the_module(
+        self, tmp_path: Path
+    ) -> None:
+        """Boundaries opened by module helpers require module-level
+        declaration."""
         module = _write(
             tmp_path,
-            "unit/test_helper_boundary.py",
+            'unit/test_helper_boundary.py',
             '''
             """A helper opens the filesystem without declaring it."""
 
@@ -103,17 +112,21 @@ class TestDeclarationScope:
             ''',
         )
 
-        assert audit_test_tree(tmp_path) == [f"{module}: filesystem must be declared for read_text"]
+        assert audit_test_tree(tmp_path) == [
+            f'{module}: filesystem must be declared for read_text'
+        ]
 
 
 class TestScopeCoverage:
     """No test module escapes auditing by sitting outside scope paths."""
 
-    def test_a_module_outside_every_scope_directory_is_reported(self, tmp_path: Path) -> None:
+    def test_a_module_outside_every_scope_directory_is_reported(
+        self, tmp_path: Path
+    ) -> None:
         """Stray test modules under support/ are rejected explicitly."""
         module = _write(
             tmp_path,
-            "support/test_stray.py",
+            'support/test_stray.py',
             '''
             """A test placed outside every scope directory."""
 
@@ -125,19 +138,21 @@ class TestScopeCoverage:
         )
 
         assert audit_test_tree(tmp_path) == [
-            f"{module}: test module declares no technical scope; move it "
-            "under end_to_end, integration/component, integration/system, unit"
+            f'{module}: test module declares no technical scope; move it '
+            'under end_to_end, integration/component, integration/system, unit'
         ]
 
 
 class TestFixtureDeclarations:
     """Fixtures declare every runtime boundary they open."""
 
-    def test_a_declaring_fixture_satisfies_the_test_that_requests_it(self, tmp_path: Path) -> None:
+    def test_a_declaring_fixture_satisfies_the_test_that_requests_it(
+        self, tmp_path: Path
+    ) -> None:
         """Consumers inherit declared capabilities from fixture providers."""
         _write(
             tmp_path,
-            "unit/conftest.py",
+            'unit/conftest.py',
             '''
             """Fixture module declaring its boundary."""
 
@@ -155,7 +170,7 @@ class TestFixtureDeclarations:
         )
         _write(
             tmp_path,
-            "unit/test_consumer.py",
+            'unit/test_consumer.py',
             '''
             """Consumer inheriting filesystem from workspace fixture."""
 
@@ -166,13 +181,15 @@ class TestFixtureDeclarations:
             ''',
         )
 
-        assert audit_test_tree(tmp_path) == []
+        assert not audit_test_tree(tmp_path)
 
-    def test_a_fixture_that_opens_a_boundary_silently_is_reported(self, tmp_path: Path) -> None:
+    def test_a_fixture_that_opens_a_boundary_silently_is_reported(
+        self, tmp_path: Path
+    ) -> None:
         """Undeclared boundaries opened by fixtures fail the audit."""
         conftest = _write(
             tmp_path,
-            "unit/conftest.py",
+            'unit/conftest.py',
             '''
             """Fixture module missing capability declaration."""
 
@@ -188,13 +205,16 @@ class TestFixtureDeclarations:
 
         violations = audit_test_tree(tmp_path)
         assert any(
-            v.startswith(str(conftest)) and "opens filesystem without declaring it" in v
+            v.startswith(str(conftest))
+            and 'opens filesystem without declaring it' in v
             for v in violations
         )
 
 
 class _FixtureDefinition:
-    def __init__(self, func: Callable[..., Any], argnames: tuple[str, ...] | None = None) -> None:
+    def __init__(
+        self, func: Callable[..., Any], argnames: tuple[str, ...] | None = None
+    ) -> None:
         self.func = func
         self.argnames = (
             argnames
@@ -218,18 +238,20 @@ class _Item:
         self,
         root: Path,
         relative_path: str,
-        fixture_definitions: dict[str, tuple[Callable[..., Any], ...]] | None = None,
+        fixture_definitions: (
+            dict[str, tuple[Callable[..., Any], ...]] | None
+        ) = None,
         markers: tuple[str, ...] = (),
     ) -> None:
         defs = fixture_definitions or {}
-        self.fspath = root / "tests" / relative_path
+        self.fspath = root / 'tests' / relative_path
         self.nodeid = relative_path
         self.fixturenames = tuple(defs)
         self._fixtureinfo = type(
-            "FixtureInfo",
+            'FixtureInfo',
             (),
             {
-                "name2fixturedefs": {
+                'name2fixturedefs': {
                     name: tuple(_FixtureDefinition(func) for func in funcs)
                     for name, funcs in defs.items()
                 }
@@ -245,75 +267,104 @@ class _Item:
 
 
 class TestCapabilityCollectionHook:
-    """Collection turns path scope and fixture declarations into selectable markers."""
+    """Collection turns path scope and fixture declarations into selectable
+    markers."""
 
-    def test_a_declared_capability_becomes_a_marker_on_the_consumer(self, tmp_path: Path) -> None:
+    def test_a_declared_capability_becomes_a_marker_on_the_consumer(
+        self, tmp_path: Path
+    ) -> None:
         """Consumers receive inherited capability markers during collection."""
 
-        @declares("filesystem", "git")
+        @declares('filesystem', 'git')
         def workspace() -> None:
             """Fixture opening two boundaries."""
 
-        item = _Item(tmp_path, "unit/test_case.py", {"workspace": (workspace,)})
+        item = _Item(
+            tmp_path, 'unit/test_case.py', {'workspace': (workspace,)}
+        )
         pytest_collection_modifyitems(_Config(tmp_path), [item])
-        assert item.markers == ["unit", "filesystem", "git"]
+        assert item.markers == ['unit', 'filesystem', 'git']
 
-    def test_a_fixture_declaring_nothing_adds_only_scope_marker(self, tmp_path: Path) -> None:
+    def test_a_fixture_declaring_nothing_adds_only_scope_marker(
+        self, tmp_path: Path
+    ) -> None:
         """Plain fixtures add no capability markers."""
 
         def plain() -> None:
             """Fixture opening nothing."""
 
-        item = _Item(tmp_path, "unit/test_case.py", {"plain": (plain,)})
+        item = _Item(tmp_path, 'unit/test_case.py', {'plain': (plain,)})
         pytest_collection_modifyitems(_Config(tmp_path), [item])
-        assert item.markers == ["unit"]
+        assert item.markers == ['unit']
 
-    def test_a_path_derived_scope_marker_is_added(self, tmp_path: Path) -> None:
-        """Component directory items automatically receive the component marker."""
-        item = _Item(tmp_path, "integration/component/test_case.py")
+    def test_a_path_derived_scope_marker_is_added(
+        self, tmp_path: Path
+    ) -> None:
+        """Component directory items automatically receive the component
+        marker."""
+        item = _Item(tmp_path, 'integration/component/test_case.py')
         pytest_collection_modifyitems(_Config(tmp_path), [item])
-        assert item.markers == ["component"]
+        assert item.markers == ['component']
 
-    def test_a_conflicting_scope_marker_is_rejected(self, tmp_path: Path) -> None:
-        """Explicit scope markers contradicting the file path fail collection."""
-        item = _Item(tmp_path, "unit/test_case.py", markers=("system",))
+    def test_a_conflicting_scope_marker_is_rejected(
+        self, tmp_path: Path
+    ) -> None:
+        """Explicit scope markers contradicting the file path fail
+        collection."""
+        item = _Item(tmp_path, 'unit/test_case.py', markers=('system',))
         config = _Config(tmp_path)
-        with pytest.raises(pytest.UsageError, match="scope marker must match unit path"):
+        with pytest.raises(
+            pytest.UsageError, match='scope marker must match unit path'
+        ):
             pytest_collection_modifyitems(config, [item])
 
-    def test_conflicting_operating_modes_are_rejected(self, tmp_path: Path) -> None:
+    def test_conflicting_operating_modes_are_rejected(
+        self, tmp_path: Path
+    ) -> None:
         """Multiple mutually exclusive operating modes fail collection."""
-        item = _Item(tmp_path, "unit/test_case.py", markers=("live", "deployed"))
+        item = _Item(
+            tmp_path, 'unit/test_case.py', markers=('live', 'deployed')
+        )
         config = _Config(tmp_path)
-        with pytest.raises(pytest.UsageError, match="conflicting operating modes"):
+        with pytest.raises(
+            pytest.UsageError, match='conflicting operating modes'
+        ):
             pytest_collection_modifyitems(config, [item])
 
 
 class TestCapabilityFixtureGraph:
-    """Capability propagation follows active and transitive fixture definitions."""
+    """Capability propagation follows active and transitive fixture
+    definitions."""
 
     def test_invalid_declaration_names_are_rejected(self) -> None:
         """Modes and unknown labels cannot be passed to declares()."""
-        with pytest.raises(ValueError, match="got live, mystery"):
-            declares("live", "mystery")
+        with pytest.raises(ValueError, match='got live, mystery'):
+            declares('live', 'mystery')
 
-    def test_only_the_active_fixture_override_authorizes_the_test(self, tmp_path: Path) -> None:
-        """Shadowed fixture declarations do not leak to overriding definitions."""
+    def test_only_the_active_fixture_override_authorizes_the_test(
+        self, tmp_path: Path
+    ) -> None:
+        """Shadowed fixture declarations do not leak to overriding
+        definitions."""
 
-        @declares("filesystem")
+        @declares('filesystem')
         def parent() -> None:
             """Shadowed fixture."""
 
         def override() -> None:
             """Active override."""
 
-        item = _Item(tmp_path, "unit/test_case.py", {"workspace": (parent, override)})
+        item = _Item(
+            tmp_path, 'unit/test_case.py', {'workspace': (parent, override)}
+        )
         assert capabilities_for_item(item) == frozenset()
 
-    def test_transitive_fixture_dependencies_propagate_capabilities(self, tmp_path: Path) -> None:
+    def test_transitive_fixture_dependencies_propagate_capabilities(
+        self, tmp_path: Path
+    ) -> None:
         """Capabilities propagate across nested fixture dependencies."""
 
-        @declares("filesystem")
+        @declares('filesystem')
         def directory() -> None:
             """Nested provider."""
 
@@ -323,15 +374,17 @@ class TestCapabilityFixtureGraph:
 
         item = _Item(
             tmp_path,
-            "unit/test_case.py",
-            {"directory": (directory,), "workspace": (workspace,)},
+            'unit/test_case.py',
+            {'directory': (directory,), 'workspace': (workspace,)},
         )
-        assert capabilities_for_item(item) == frozenset({"filesystem"})
+        assert capabilities_for_item(item) == frozenset({'filesystem'})
 
-    def test_optional_parameter_does_not_activate_a_fixture(self, tmp_path: Path) -> None:
+    def test_optional_parameter_does_not_activate_a_fixture(
+        self, tmp_path: Path
+    ) -> None:
         """Defaulted parameters not injected by pytest propagate nothing."""
 
-        @declares("filesystem")
+        @declares('filesystem')
         def directory() -> None:
             """Unrequested fixture."""
 
@@ -341,24 +394,28 @@ class TestCapabilityFixtureGraph:
 
         item = _Item(
             tmp_path,
-            "unit/test_case.py",
-            {"directory": (directory,), "workspace": (workspace,)},
+            'unit/test_case.py',
+            {'directory': (directory,), 'workspace': (workspace,)},
         )
-        item.fixturenames = ("workspace",)
-        item._fixtureinfo.name2fixturedefs["workspace"][-1].argnames = ()
+        item.fixturenames = ('workspace',)
+        item._fixtureinfo.name2fixturedefs['workspace'][-1].argnames = ()
         assert capabilities_for_item(item) == frozenset()
 
-    def test_same_name_override_inherits_its_parent_declaration(self, tmp_path: Path) -> None:
+    def test_same_name_override_inherits_its_parent_declaration(
+        self, tmp_path: Path
+    ) -> None:
         """Self-requesting overrides compose with their parent declaration."""
 
-        @declares("filesystem")
+        @declares('filesystem')
         def parent() -> None:
             """Parent provider."""
 
-        @declares("git")
+        @declares('git')
         def workspace(workspace: Any) -> None:
             """Composing override."""
             _ = workspace
 
-        item = _Item(tmp_path, "unit/test_case.py", {"workspace": (parent, workspace)})
-        assert capabilities_for_item(item) == frozenset({"filesystem", "git"})
+        item = _Item(
+            tmp_path, 'unit/test_case.py', {'workspace': (parent, workspace)}
+        )
+        assert capabilities_for_item(item) == frozenset({'filesystem', 'git'})

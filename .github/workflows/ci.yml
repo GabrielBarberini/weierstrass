@@ -130,9 +130,12 @@ jobs:
 
       - name: Run formatting, lint, strict mypy, and Vulture
         run: |
-          python3 -m pip install --no-cache-dir --only-binary :all: returns==0.31.0 pydantic==2.14.4 black==25.1.0 ruff==0.9.9 mypy==2.5.0 vulture==2.14
+          python3 -m pip install --no-cache-dir --only-binary :all: black==25.1.0 flake8==7.5.0 mypy==2.5.0 pydantic==2.14.4 pylint==4.2.1 pytest==8.3.5 returns==0.31.0 ruff==0.9.9 vulture==2.14
           black --check src tests .github/workflows/scripts
           ruff check src tests .github/workflows/scripts
+          flake8 --ignore E203,E741,E501,E402,F401,W503,C0414 src .github/workflows/scripts
+          flake8 --ignore E203,E501,E402,F401,W503,C0414 tests
+          PYTHONPATH=src:.github/workflows/scripts pylint src/weierstrass .github/workflows/scripts tests
           mypy --strict src/weierstrass
           mypy --strict .github/workflows/scripts/agent_verification
           vulture src tests .github/workflows/scripts --min-confidence 80

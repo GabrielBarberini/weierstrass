@@ -10,13 +10,13 @@ _SCRIPT_DIR = str(Path(__file__).resolve().parent)
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
 
-from agent_verification import runner  # noqa: E402
-
 
 def main(argv: list[str] | None = None) -> int:
     """Delegate CLI execution to agent_verification.runner.run_cli."""
+    from agent_verification import runner
+
     return runner.run_cli(argv)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

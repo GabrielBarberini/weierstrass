@@ -1,4 +1,4 @@
-"""Root pytest configuration: verifier import path, taxonomy hooks, and network guard.
+"""Root pytest configuration: import path, taxonomy hooks, and network guard.
 
 Remote network access is refused unconditionally during collection and during
 hermetic test execution. Only ``live`` tests are exempt; ``deployed`` tests
@@ -21,48 +21,54 @@ from tests.support.architecture import MODES, SCOPES, scope_for_path
 from tests.support.capabilities import capabilities_for_item
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_CONTRACT_ROOT = Path(os.environ.get("WEIERSTRASS_CONTRACT_ROOT", _REPO_ROOT))
-_SCRIPTS_DIR = _CONTRACT_ROOT / ".github" / "workflows" / "scripts"
+_CONTRACT_ROOT = Path(
+    os.environ.get('WEIERSTRASS_CONTRACT_ROOT', str(_REPO_ROOT))
+)
+_SCRIPTS_DIR = _CONTRACT_ROOT / '.github' / 'workflows' / 'scripts'
 if _SCRIPTS_DIR.is_dir() and str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-_OUTBOUND_OPERATIONS = ("connect", "connect_ex", "sendto", "sendmsg")
+_OUTBOUND_OPERATIONS = ('connect', 'connect_ex', 'sendto', 'sendmsg')
 _ADDRESS_POSITIONS = {
-    "connect": 0,
-    "connect_ex": 0,
-    "bind": 0,
-    "sendto": 1,
-    "sendmsg": 3,
+    'connect': 0,
+    'connect_ex': 0,
+    'bind': 0,
+    'sendto': 1,
+    'sendmsg': 3,
 }
-_LIVE_MODE = "live"
-_DEPLOYED_MODE = "deployed"
-_DEPLOYED_ENDPOINTS_VAR = "WEIERSTRASS_DEPLOYED_ENDPOINTS"
+_LIVE_MODE = 'live'
+_DEPLOYED_MODE = 'deployed'
+_DEPLOYED_ENDPOINTS_VAR = 'WEIERSTRASS_DEPLOYED_ENDPOINTS'
 _RESOLVERS = (
-    "getaddrinfo",
-    "gethostbyname",
-    "gethostbyname_ex",
-    "gethostbyaddr",
-    "getnameinfo",
-    "create_connection",
+    'getaddrinfo',
+    'gethostbyname',
+    'gethostbyname_ex',
+    'gethostbyaddr',
+    'getnameinfo',
+    'create_connection',
 )
-_HOST_KEYWORDS = ("host", "address", "sockaddr")
+_HOST_KEYWORDS = ('host', 'address', 'sockaddr')
 _COLLECTION_PATCHES: list[tuple[object, str, object]] = []
 
 
 def _is_loopback(address: Any) -> bool:
-    """Return whether address refers to loopback or an unspecified local bind address."""
+    """Return whether address refers to loopback or an unspecified local bind
+    address."""
     if not isinstance(address, tuple) or not address:
         return False
     try:
         parsed = ipaddress.ip_address(address[0])
     except ValueError:
-        return address[0] in {"localhost", ""}
+        return address[0] in {'localhost', ''}
     return parsed.is_loopback or parsed.is_unspecified
 
 
-def _destination_of(name: str, args: tuple[Any, ...]) -> tuple[Any, ...] | None:
-    """Return the destination tuple from an outbound socket call, if present."""
-    if name == "sendto":
+def _destination_of(
+    name: str, args: tuple[Any, ...]
+) -> tuple[Any, ...] | None:
+    """Return the destination tuple from an outbound socket call, if
+    present."""
+    if name == 'sendto':
         tail = args[-1] if args else None
         return tail if isinstance(tail, tuple) else None
     index = _ADDRESS_POSITIONS[name]
@@ -86,14 +92,15 @@ def _host_of(args: tuple[Any, ...], kwargs: dict[str, Any]) -> Any:
 
 
 def _deployed_hosts() -> set[str]:
-    """Return hosts authorized explicitly via WEIERSTRASS_DEPLOYED_ENDPOINTS."""
-    raw = os.environ.get(_DEPLOYED_ENDPOINTS_VAR, "")
+    """Return hosts authorized explicitly via
+    WEIERSTRASS_DEPLOYED_ENDPOINTS."""
+    raw = os.environ.get(_DEPLOYED_ENDPOINTS_VAR, '')
     hosts: set[str] = set()
-    for item in raw.split(","):
+    for item in raw.split(','):
         value = item.strip()
         if not value:
             continue
-        parsed = urlparse(value if "//" in value else f"//{value}")
+        parsed = urlparse(value if '//' in value else f'//{value}')
         if parsed.hostname:
             hosts.add(parsed.hostname)
     return hosts
@@ -102,11 +109,11 @@ def _deployed_hosts() -> set[str]:
 def _resolved_addresses(name: str, answer: Any) -> set[str]:
     """Extract literal IP strings returned by an authorized resolver call."""
     try:
-        if name == "gethostbyname":
+        if name == 'gethostbyname':
             return {answer} if isinstance(answer, str) else set()
-        if name in ("gethostbyname_ex", "gethostbyaddr"):
+        if name in ('gethostbyname_ex', 'gethostbyaddr'):
             return set(answer[2])
-        if name == "getaddrinfo":
+        if name == 'getaddrinfo':
             return {entry[4][0] for entry in answer if entry[4]}
     except (IndexError, TypeError):
         return set()
@@ -114,13 +121,15 @@ def _resolved_addresses(name: str, answer: Any) -> set[str]:
 
 
 def _validate_outbound(address: tuple[Any, ...], permitted: set[str]) -> None:
-    """Reject outbound connections outside loopback and authorized deployed hosts."""
+    """Reject outbound connections outside loopback and authorized deployed
+    hosts."""
     if _is_loopback(address) or address[0] in permitted:
         return
     raise AssertionError(
-        "remote network connections are forbidden in hermetic tests; "
-        "declare live mode, or deployed mode with WEIERSTRASS_DEPLOYED_ENDPOINTS, "
-        "if the call is intended"
+        'remote network connections are forbidden in hermetic tests; '
+        'declare live mode, or deployed mode with '
+        'WEIERSTRASS_DEPLOYED_ENDPOINTS, '
+        'if the call is intended'
     )
 
 
@@ -133,7 +142,8 @@ def _install_guard(target: object, name: str, guarded: Any) -> None:
 
 
 def pytest_collection(session: Any) -> None:
-    """Refuse remote socket and DNS access unconditionally while importing test modules."""
+    """Refuse remote socket and DNS access unconditionally while importing test
+    modules."""
     _ = session
 
     def outbound(name: str) -> Any:
@@ -142,7 +152,8 @@ def pytest_collection(session: Any) -> None:
                 destination = _destination_of(name, args)
                 if destination is not None and not _is_loopback(destination):
                     raise AssertionError(
-                        "remote network connections are forbidden while collecting tests"
+                        'remote network connections are forbidden '
+                        'while collecting tests'
                     )
                 return original(sock, *args, **kwargs)
 
@@ -153,9 +164,12 @@ def pytest_collection(session: Any) -> None:
     def resolution(original: Any) -> Any:
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             host = _host_of(args, kwargs)
-            if host not in (None, "", "localhost") and not _is_loopback((host, 0)):
+            if host not in (None, '', 'localhost') and not _is_loopback(
+                (host, 0)
+            ):
                 raise AssertionError(
-                    "remote network name resolution is forbidden while collecting tests"
+                    'remote network name resolution is forbidden '
+                    'while collecting tests'
                 )
             return original(*args, **kwargs)
 
@@ -176,18 +190,27 @@ def pytest_collection_finish(session: Any) -> None:
 
 
 def pytest_collection_modifyitems(config: Any, items: list[Any]) -> None:
-    """Attach path-derived scope markers and fixture-inherited capability markers."""
-    tests_root = Path(config.rootpath) / "tests"
+    """Attach path-derived scope markers and fixture-inherited capability
+    markers."""
+    tests_root = Path(config.rootpath) / 'tests'
     for item in items:
         scope = scope_for_path(Path(str(item.fspath)), tests_root)
         if scope is None:
-            raise pytest.UsageError(f"{item.nodeid}: test path is outside the taxonomy")
+            raise pytest.UsageError(
+                f'{item.nodeid}: test path is outside the taxonomy'
+            )
         modes = {mark.name for mark in item.iter_markers()} & MODES
         if len(modes) > 1:
-            raise pytest.UsageError(f"{item.nodeid}: conflicting operating modes {sorted(modes)}")
-        conflicting = ({mark.name for mark in item.iter_markers()} & SCOPES) - {scope}
+            raise pytest.UsageError(
+                f'{item.nodeid}: conflicting operating modes {sorted(modes)}'
+            )
+        conflicting = (
+            {mark.name for mark in item.iter_markers()} & SCOPES
+        ) - {scope}
         if conflicting:
-            raise pytest.UsageError(f"{item.nodeid}: scope marker must match {scope} path")
+            raise pytest.UsageError(
+                f'{item.nodeid}: scope marker must match {scope} path'
+            )
         item.add_marker(scope)
         for capability in sorted(capabilities_for_item(item)):
             item.add_marker(capability)
@@ -207,11 +230,17 @@ def _make_resolver_guard(original: Any, name: str, permitted: set[str]) -> Any:
     def guarded(*args: Any, **kwargs: Any) -> Any:
         host = _host_of(args, kwargs)
         authorized = host in permitted
-        if host not in (None, "", "localhost") and not authorized and not _is_loopback((host, 0)):
+        if (
+            host not in (None, '', 'localhost')
+            and not authorized
+            and not _is_loopback((host, 0))
+        ):
             raise AssertionError(
-                "remote network name resolution is forbidden in hermetic tests; "
-                "declare live mode, or deployed mode with WEIERSTRASS_DEPLOYED_ENDPOINTS, "
-                "if the call is intended"
+                'remote network name resolution is forbidden in hermetic '
+                'tests; '
+                'declare live mode, or deployed mode with '
+                'WEIERSTRASS_DEPLOYED_ENDPOINTS, '
+                'if the call is intended'
             )
         answer = original(*args, **kwargs)
         if authorized:
@@ -223,7 +252,8 @@ def _make_resolver_guard(original: Any, name: str, permitted: set[str]) -> Any:
 
 @pytest.fixture(autouse=True)
 def deny_remote_network(request: Any, monkeypatch: Any) -> None:
-    """Refuse outbound sockets and DNS outside loopback and authorized deployed hosts."""
+    """Refuse outbound sockets and DNS outside loopback and authorized deployed
+    hosts."""
     modes = {mark.name for mark in request.node.iter_markers()}
     if _LIVE_MODE in modes:
         return
@@ -232,11 +262,15 @@ def deny_remote_network(request: Any, monkeypatch: Any) -> None:
         original = getattr(socket, resolver, None)
         if original is not None:
             monkeypatch.setattr(
-                socket, resolver, _make_resolver_guard(original, resolver, permitted)
+                socket,
+                resolver,
+                _make_resolver_guard(original, resolver, permitted),
             )
     for name in _OUTBOUND_OPERATIONS:
         original = getattr(socket.socket, name, None)
         if original is not None:
             monkeypatch.setattr(
-                socket.socket, name, _make_outbound_guard(original, name, permitted)
+                socket.socket,
+                name,
+                _make_outbound_guard(original, name, permitted),
             )

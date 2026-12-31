@@ -10,9 +10,12 @@ from returns.io import IOFailure, IOResult, IOSuccess
 
 from . import models
 
-ReqT = TypeVar("ReqT", bound=models.InvariantModel, contravariant=True)
-ResT = TypeVar("ResT", covariant=True)
-OutT = TypeVar("OutT")
+ReqT_contra = TypeVar(
+    'ReqT_contra', bound=models.InvariantModel, contravariant=True
+)
+ResT_co = TypeVar('ResT_co', covariant=True)
+OpReqT = TypeVar('OpReqT', bound=models.InvariantModel)
+OutT = TypeVar('OutT')
 
 
 @runtime_checkable
@@ -25,7 +28,9 @@ class LanguageAdapter(Protocol):
     def discover_files(self, repo_root: Path) -> IOResult[list[str], str]:
         """Return sorted repo-relative source files handled by this adapter."""
 
-    def verify_file(self, rel_path: str, repo_root: Path) -> IOResult[str, str]:
+    def verify_file(
+        self, rel_path: str, repo_root: Path
+    ) -> IOResult[str, str]:
         """Return IOSuccess(rel_path) or IOFailure(error) for a single file."""
 
 
@@ -33,7 +38,9 @@ class LanguageAdapter(Protocol):
 class VerificationPort(Protocol):
     """Cross-sectional invariant verification seam."""
 
-    def verify(self, subject: models.InvariantModel) -> IOResult[models.VerificationOutcome, str]:
+    def verify(
+        self, subject: models.InvariantModel
+    ) -> IOResult[models.VerificationOutcome, str]:
         """Validate a domain payload before entering an operation."""
 
 
@@ -49,10 +56,14 @@ class LoggerPort(Protocol):
 class TracerPort(Protocol):
     """Cross-sectional distributed tracing seam."""
 
-    def start_span(self, ctx: models.TraceContext) -> IOResult[models.TraceContext, str]:
+    def start_span(
+        self, ctx: models.TraceContext
+    ) -> IOResult[models.TraceContext, str]:
         """Open a tracing span for the current interface invocation."""
 
-    def finish_span(self, ctx: models.TraceContext, status: str) -> IOResult[None, str]:
+    def finish_span(
+        self, ctx: models.TraceContext, status: str
+    ) -> IOResult[None, str]:
         """Close the active tracing span with a terminal status label."""
 
 
@@ -67,17 +78,19 @@ class ControlPort(Protocol):
 
 
 @runtime_checkable
-class OperationPort(Protocol[ReqT, ResT]):
-    """Generic business operation plugged into the fixed cross-sectional joint."""
+class OperationPort(Protocol[ReqT_contra, ResT_co]):
+    """Generic business operation plugged into the cross-sectional joint."""
 
-    def execute(self, request: ReqT) -> IOResult[ResT, str]:
+    def execute(self, request: ReqT_contra) -> IOResult[ResT_co, str]:
         """Execute the domain operation using validated input contracts."""
 
 
 class CrossCuttingHooks(BaseModel):
     """Immutable bundle of cross-sectional ports attached to a joint."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid", arbitrary_types_allowed=True)
+    model_config = ConfigDict(
+        frozen=True, extra='forbid', arbitrary_types_allowed=True
+    )
 
     control: ControlPort
     tracer: TracerPort
@@ -95,8 +108,10 @@ class AllowAllControl:
         return IOSuccess(
             models.ControlDecision(
                 allowed=True,
-                control_name="allow-all",
-                reason=f"authorized {ctx.operation} ({type(payload).__name__})",
+                control_name='allow-all',
+                reason=(
+                    f'authorized {ctx.operation} ({type(payload).__name__})'
+                ),
             )
         )
 
@@ -104,11 +119,15 @@ class AllowAllControl:
 class NullTracer:
     """Default TracerPort adapter that performs no external export."""
 
-    def start_span(self, ctx: models.TraceContext) -> IOResult[models.TraceContext, str]:
+    def start_span(
+        self, ctx: models.TraceContext
+    ) -> IOResult[models.TraceContext, str]:
         """Return the active trace context unchanged."""
         return IOSuccess(ctx)
 
-    def finish_span(self, ctx: models.TraceContext, status: str) -> IOResult[None, str]:
+    def finish_span(
+        self, ctx: models.TraceContext, status: str
+    ) -> IOResult[None, str]:
         """Close a span with no external side effect."""
         _ = (ctx, status)
         return IOSuccess(None)
@@ -126,10 +145,14 @@ class NullLogger:
 class PassThroughVerifier:
     """Default VerificationPort adapter accepting already-validated models."""
 
-    def verify(self, subject: models.InvariantModel) -> IOResult[models.VerificationOutcome, str]:
+    def verify(
+        self, subject: models.InvariantModel
+    ) -> IOResult[models.VerificationOutcome, str]:
         """Return a pass VerificationOutcome for the validated payload."""
         return IOSuccess(
-            models.VerificationOutcome(gate=type(subject).__name__, status="pass", findings=())
+            models.VerificationOutcome(
+                gate=type(subject).__name__, status='pass', findings=()
+            )
         )
 
 
@@ -148,21 +171,27 @@ def _emit(
     ctx: models.TraceContext,
     level: models.LogLevel,
     event: str,
-    detail: str = "",
+    detail: str = '',
 ) -> IOResult[None, str]:
     return logger.emit(
-        models.LogEvent(level=level, event=event, trace_id=ctx.trace_id, detail=detail)
+        models.LogEvent(
+            level=level, event=event, trace_id=ctx.trace_id, detail=detail
+        )
     )
 
 
 def _check_control(
-    ctx: models.TraceContext, request: models.InvariantModel, control: ControlPort
+    ctx: models.TraceContext,
+    request: models.InvariantModel,
+    control: ControlPort,
 ) -> IOResult[None, str]:
     return control.authorize(ctx, request).bind(
         lambda decision: (
             IOSuccess(None)
             if decision.allowed
-            else IOFailure(f"control denied ({decision.control_name}): {decision.reason}")
+            else IOFailure(
+                f'control denied ({decision.control_name}): {decision.reason}'
+            )
         )
     )
 
@@ -173,11 +202,15 @@ def _check_verifier(
     hooks: CrossCuttingHooks,
 ) -> IOResult[None, str]:
     def _inspect(outcome: models.VerificationOutcome) -> IOResult[None, str]:
-        if outcome.status != "fail":
+        if outcome.status != 'fail':
             return IOSuccess(None)
-        detail = "; ".join(outcome.findings) or f"gate {outcome.gate} failed"
-        return _emit(hooks.logger, ctx, "ERROR", "joint.verify_failed", detail).bind(
-            lambda _: hooks.tracer.finish_span(ctx, "failed").bind(lambda _: IOFailure(detail))
+        detail = '; '.join(outcome.findings) or f'gate {outcome.gate} failed'
+        return _emit(
+            hooks.logger, ctx, 'ERROR', 'joint.verify_failed', detail
+        ).bind(
+            lambda _: hooks.tracer.finish_span(ctx, 'failed').bind(
+                lambda _: IOFailure(detail)
+            )
         )
 
     return hooks.verifier.verify(request).bind(_inspect)
@@ -186,29 +219,33 @@ def _check_verifier(
 def _complete_ok(
     ctx: models.TraceContext, hooks: CrossCuttingHooks, result: OutT
 ) -> IOResult[OutT, str]:
-    return _emit(hooks.logger, ctx, "INFO", "joint.ok").bind(
-        lambda _: hooks.tracer.finish_span(ctx, "ok").map(lambda _: result)
+    return _emit(hooks.logger, ctx, 'INFO', 'joint.ok').bind(
+        lambda _: hooks.tracer.finish_span(ctx, 'ok').map(lambda _: result)
     )
 
 
 def _complete_err(
     ctx: models.TraceContext, hooks: CrossCuttingHooks, err: str
 ) -> IOResult[OutT, str]:
-    return _emit(hooks.logger, ctx, "ERROR", "joint.error", err).bind(
-        lambda _: hooks.tracer.finish_span(ctx, "error").bind(lambda _: IOFailure(err))
+    return _emit(hooks.logger, ctx, 'ERROR', 'joint.error', err).bind(
+        lambda _: hooks.tracer.finish_span(ctx, 'error').bind(
+            lambda _: IOFailure(err)
+        )
     )
 
 
 def run_through_joint(
     ctx: models.TraceContext,
-    request: ReqT,
-    operation: OperationPort[ReqT, OutT],
+    request: OpReqT,
+    operation: OperationPort[OpReqT, OutT],
     hooks: CrossCuttingHooks,
 ) -> IOResult[OutT, str]:
-    """Execute an OperationPort through control, tracing, logging, and verification seams."""
+    """Execute OperationPort through control, tracing, and logging seams."""
     return _check_control(ctx, request, hooks.control).bind(
         lambda _: hooks.tracer.start_span(ctx).bind(
-            lambda span_ctx: _emit(hooks.logger, span_ctx, "INFO", "joint.start").bind(
+            lambda span_ctx: _emit(
+                hooks.logger, span_ctx, 'INFO', 'joint.start'
+            ).bind(
                 lambda _: _check_verifier(span_ctx, request, hooks).bind(
                     lambda _: operation.execute(request)
                     .bind(lambda res: _complete_ok(span_ctx, hooks, res))
