@@ -34,7 +34,7 @@ def _build_parser() -> argparse.ArgumentParser:
     init_p = sub.add_parser("init", help="Scaffold a new self-verifying community project.")
     init_p.add_argument("target_dir")
     init_p.add_argument("--name", required=True)
-    init_p.add_argument("--problem", required=True)
+    init_p.add_argument("--goal", required=True)
     init_p.add_argument("--non-goal", action="append", default=[])
     init_p.add_argument("--maintainer", default="community-maintainer")
     init_p.add_argument("--template-root", default="")
@@ -62,7 +62,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
     outcome = scaffolder.run_scaffold_joint(
         Path(args.target_dir),
         args.name,
-        args.problem,
+        args.goal,
         list(args.non_goal),
         args.maintainer,
         tpl,

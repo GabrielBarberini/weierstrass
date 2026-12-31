@@ -39,7 +39,7 @@ MIT licensed. Private forks need GHAS for CodeQL and paid SonarCloud or self-hos
 ## Commands
 
 ```bash
-PYTHONPATH=src python3 -m weierstrass init ../proj --name proj --problem "Solve X" --non-goal "No UI"
+PYTHONPATH=src python3 -m weierstrass init ../proj --name proj --goal "Solve X" --non-goal "No UI"
 make topos    # Heyting medals
 make verify   # ratchets and CrossHair
 make mint     # baselines and CrossHair seal

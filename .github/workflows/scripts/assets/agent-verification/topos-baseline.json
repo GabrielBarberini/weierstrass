@@ -1683,7 +1683,7 @@
         "ast": {
           "cfg_cyclomatic": 14,
           "cfg_nesting_depth": 2,
-          "entropy": 0.33415,
+          "entropy": 0.333963,
           "max_func": 7,
           "max_function_divergence": 1.386294,
           "parse_ok": true

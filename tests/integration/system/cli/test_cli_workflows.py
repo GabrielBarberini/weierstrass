@@ -83,7 +83,7 @@ class CliWorkflowsTest(unittest.TestCase):
                         str(Path(tmp) / "bad-init"),
                         "--name",
                         "123-bad",
-                        "--problem",
+                        "--goal",
                         "No",
                         "--no-git",
                     ]
@@ -102,7 +102,7 @@ class CliWorkflowsTest(unittest.TestCase):
                     str(target),
                     "--name",
                     "community-solver",
-                    "--problem",
+                    "--goal",
                     "Solve scheduling constraints deterministically",
                     "--non-goal",
                     "No web UI",
