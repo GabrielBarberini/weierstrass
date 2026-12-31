@@ -721,11 +721,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/contracts.py::GateOutcome.tool_payload": {
-      "rationale": "Merges status key with summary dictionary.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+      "rationale": "Allocates a new dictionary copying status and every summary entry.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/contracts.py::GatePort.accepts_status": {
       "rationale": "Protocol method stub.",
@@ -1674,13 +1674,6 @@
     },
     "src/weierstrass/audit/runner.py::_load_scope_policy": {
       "rationale": "Fetches and validates scope-policy.json from base.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/runner.py::_record_and_exit": {
-      "rationale": "Updates tools/findings state and computes exit code.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
@@ -2982,6 +2975,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "62686c9a1e60afc6658dac9d4b76ca52dd4934c609e8da67295e1afb7014e007",
-  "source_revision": "e41055c5f32c9e22b6103bb735f18ad53caf1e31"
+  "source_digest": "a3dcd492079868826c23711f799f8892353e26efa6cb30abf4983c26ffceb6d0",
+  "source_revision": "3e27bbf5524f5c4d47de642dda25d9dab4be8fcc"
 }

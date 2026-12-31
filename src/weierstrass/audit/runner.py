@@ -156,8 +156,10 @@ def _run_pipeline(
         gates = tuple(
             gate for gate in registry.discover_gates() if gate.name in selected
         )
-        return registry.fold_gates(gates, ctx).map(
-            lambda pair: _record_and_exit(state, pair, request.enforced_tools)
+        return registry.fold_gates(gates, ctx, sink=state).map(
+            lambda _: _compute_exit_code(
+                request.enforced_tools, state['tools']
+            )
         )
 
     return git_base.list_changed_python_files(
@@ -171,16 +173,6 @@ def _run_pipeline(
             )
         )
     )
-
-
-def _record_and_exit(
-    state: dict[str, Any],
-    pair: tuple[dict[str, Any], list[dict[str, str]]],
-    enforced: tuple[str, ...],
-) -> int:
-    state['tools'].update(pair[0])
-    state['findings'].extend(pair[1])
-    return _compute_exit_code(enforced, state['tools'])
 
 
 class _AuditOperation:

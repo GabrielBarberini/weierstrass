@@ -110,7 +110,7 @@ class GateOutcome(models.InvariantModel):
     """Canonical result envelope returned by every GatePort adapter."""
 
     tool: str = Field(min_length=1)
-    status: models.GateStatus
+    status: models.GateStatus | Literal['skipped']
     summary: dict[str, Any] = Field(default_factory=dict)
     findings: tuple[models.AuditFinding, ...] = ()
 

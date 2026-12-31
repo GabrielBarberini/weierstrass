@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -53,6 +57,38 @@ class _StubConsumerGate(contracts.BaseGate):
         prior = ctx.status_of('stub-producer', 'fail')
         status = 'pass' if prior == 'pass' else 'fail'
         return io.IOSuccess(contracts.build_outcome(self.name, status, []))
+
+
+class _StubFailingGate(contracts.BaseGate):
+    name = 'stub-failing'
+    phase = 'deep'
+    order = 3
+
+    def run(
+        self, ctx: contracts.AuditContext
+    ) -> io.IOResult[contracts.GateOutcome, str]:
+        _ = ctx
+        return io.IOFailure('boom')
+
+
+def _fake_sonar_blob(
+    _root: Path,
+    _rev: str,
+    rel_path: str,
+    allow_working_tree_fallback: bool = False,
+) -> io.IOResult[tuple[bytes, str], str]:
+    _ = allow_working_tree_fallback
+    blobs = {
+        '.weierstrass/scope-policy.json': b'{}',
+        '.weierstrass/sonar-baseline.json': (
+            b'{"schema_version":2,"issues":[]}'
+        ),
+        '.weierstrass/sonar-dispositions.json': (
+            b'{"schema_version":2,"dispositions":[]}'
+        ),
+        '.weierstrass/sonar-disposition-evidence-files.txt': b'',
+    }
+    return io.IOSuccess((blobs[rel_path], 'blob'))
 
 
 class AuditContractsAndRegistryTest(unittest.TestCase):
@@ -154,3 +190,101 @@ class AuditContractsAndRegistryTest(unittest.TestCase):
         )
         self.assertEqual(tools['stub-consumer'], {'status': 'pass'})
         self.assertEqual(len(findings), 1)
+
+    def test_sonar_skipped_without_issues_file(self) -> None:
+        """Record sonar status skipped and enforce failure when requested."""
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            unittest.mock.patch(
+                'weierstrass.audit.git_base.list_changed_python_files',
+                return_value=io.IOSuccess([]),
+            ),
+            unittest.mock.patch(
+                'weierstrass.audit.git_base.list_changed_files',
+                return_value=io.IOSuccess([]),
+            ),
+            unittest.mock.patch(
+                'weierstrass.audit.git_base.fetch_base_blob',
+                side_effect=_fake_sonar_blob,
+            ),
+        ):
+            root = Path(tmp)
+            parser = runner.build_parser()
+            for enforce, expected_code in ((False, 0), (True, 1)):
+                out_path = root / f'report-{enforce}.json'
+                argv = [
+                    '--repo-root',
+                    str(root),
+                    '--only-tools',
+                    'sonar',
+                    '--output',
+                    str(out_path),
+                ]
+                if enforce:
+                    argv.append('--enforce-sonar')
+                exit_code = unsafe_perform_io(
+                    runner.run_audit(parser.parse_args(argv)).unwrap()
+                )
+                self.assertEqual(exit_code, expected_code)
+                report = json.loads(out_path.read_text(encoding='utf-8'))
+                self.assertEqual(report['tools']['sonar']['status'], 'skipped')
+                self.assertEqual(report['findings'], [])
+
+    def test_fold_gates_and_runner_preserve_completed_evidence(self) -> None:
+        """Keep earlier gate tools and findings when a later gate fails."""
+        ctx = contracts.AuditContext(
+            request=contracts.AuditRequest(repo_root=Path('.')),
+            policy=contracts.ScopePolicy(),
+        )
+        sink: dict[str, Any] = {'tools': {}, 'findings': []}
+        gates: tuple[contracts.GatePort, ...] = (
+            _StubProducerGate(),
+            _StubFailingGate(),
+        )
+        outcome = registry.fold_gates(gates, ctx, sink=sink)
+        self.assertIsInstance(outcome, io.IOFailure)
+        self.assertEqual(
+            sink['tools']['stub-producer'], {'status': 'pass', 'extra': 1}
+        )
+        self.assertEqual(len(sink['findings']), 1)
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            unittest.mock.patch(
+                'weierstrass.audit.git_base.list_changed_python_files',
+                return_value=io.IOSuccess([]),
+            ),
+            unittest.mock.patch(
+                'weierstrass.audit.git_base.list_changed_files',
+                return_value=io.IOSuccess([]),
+            ),
+            unittest.mock.patch(
+                'weierstrass.audit.git_base.fetch_base_blob',
+                side_effect=_fake_sonar_blob,
+            ),
+            unittest.mock.patch(
+                'weierstrass.audit.runner.registry.discover_gates',
+                return_value=gates,
+            ),
+        ):
+            out_path = Path(tmp) / 'report.json'
+            args = runner.build_parser().parse_args(
+                [
+                    '--repo-root',
+                    tmp,
+                    '--only-tools',
+                    'stub-producer,stub-failing',
+                    '--output',
+                    str(out_path),
+                ]
+            )
+            exit_code = unsafe_perform_io(runner.run_audit(args).unwrap())
+            self.assertEqual(exit_code, 1)
+            report = json.loads(out_path.read_text(encoding='utf-8'))
+            self.assertEqual(
+                report['tools']['stub-producer'],
+                {'status': 'pass', 'extra': 1},
+            )
+            tools_seen = [item['tool'] for item in report['findings']]
+            self.assertEqual(tools_seen, ['runner', 'stub-producer'])
+            self.assertIn('boom', report['findings'][0]['message'])

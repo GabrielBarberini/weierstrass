@@ -48,9 +48,15 @@ def _record_outcome(
 def fold_gates(
     gates: tuple[contracts.GatePort, ...],
     ctx: contracts.AuditContext,
+    sink: dict[str, Any] | None = None,
 ) -> io.IOResult[tuple[dict[str, Any], list[dict[str, str]]], str]:
-    """Run gates sequentially, threading prior_statuses via IOResult."""
-    state: dict[str, Any] = {'tools': {}, 'findings': [], 'ctx': ctx}
+    """Run gates sequentially, preserving completed outcomes on failure."""
+    target = sink if sink is not None else {'tools': {}, 'findings': []}
+    state: dict[str, Any] = {
+        'tools': target['tools'],
+        'findings': target['findings'],
+        'ctx': ctx,
+    }
     acc: io.IOResult[None, str] = io.IOSuccess(None)
     for gate in gates:
 
