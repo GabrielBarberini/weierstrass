@@ -39,7 +39,7 @@ Every rule below is machine-enforced from the **PR trusted base** (`git archive 
 6. **Charter & scope** (`.weierstrass/invariant-charter.json`):
    - Python files only inside `allowed_source_roots` and `tests/`.
    - Respect `layer_boundaries` imports and `<= 200` changed files.
-   - Never edit `protected_paths` (`.github/workflows/`, `.github/codeql/`, `.prodsec.yml`, `.weierstrass/`, `.topos.toml`, `.mcp.json`, `.agents/`, `AGENTS.md`, `Dockerfile.*`, `proofs/`, `src/weierstrass/models.py`, `src/weierstrass/interfaces.py`) except exact `generated_candidate_paths` (`.weierstrass/complexity-baseline.json`, `.weierstrass/asymptotic-complexity-baseline.json`).
+   - Never edit `protected_paths` (`.github/workflows/`, `.github/codeql/`, `.github/dependabot.yml`, `.prodsec.yml`, `.weierstrass/`, `.topos.toml`, `.mcp.json`, `.agents/`, `AGENTS.md`, `SECURITY.md`, `Dockerfile.*`, `proofs/`, `src/weierstrass/models.py`, `src/weierstrass/interfaces.py`) except exact `generated_candidate_paths` (`.weierstrass/complexity-baseline.json`, `.weierstrass/asymptotic-complexity-baseline.json`).
 7. **Security, contracts, & coverage**:
    - `semgrep==1.172.0` vendored rules (`.weierstrass/semgrep-rules/python-invariants.yml`) pass (`0` findings).
    - Dual CodeQL `2.27.3` (`trusted`/`candidate`, `upload: never`, `wst codeql-bind`, `wst codeql-enforce`, closed fixture manifest) pass (`valid: true, blocking: false`).

@@ -214,3 +214,32 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('wst init', pub_wf)
         self.assertIn('! -e /tmp/smoke-proj/.github', pub_wf)
         self.assertIn('! -e /tmp/smoke-proj/.prodsec.yml', pub_wf)
+
+    def test_dependabot_and_security_policy_contract(self) -> None:
+        """Enforce Dependabot config, SECURITY.md, charter, and Dockerfile."""
+        dep_path = _REPO_ROOT / '.github/dependabot.yml'
+        self.assertTrue(dep_path.is_file())
+        dep_text = dep_path.read_text(encoding='utf-8')
+        for expected in (
+            'version: 2',
+            'package-ecosystem: "uv"',
+            'package-ecosystem: "github-actions"',
+            'package-ecosystem: "docker"',
+        ):
+            self.assertIn(expected, dep_text)
+        sec_path = _REPO_ROOT / 'SECURITY.md'
+        self.assertTrue(sec_path.is_file())
+        sec_text = sec_path.read_text(encoding='utf-8')
+        self.assertIn('0.2.x', sec_text)
+        self.assertIn(
+            'https://github.com/GabrielBarberini/weierstrass/'
+            'security/advisories/new',
+            sec_text,
+        )
+        charter = json.loads(
+            (_ASSET_DIR / 'invariant-charter.json').read_text(encoding='utf-8')
+        )
+        self.assertIn('.github/dependabot.yml', charter['protected_paths'])
+        self.assertIn('SECURITY.md', charter['protected_paths'])
+        df_test = (_REPO_ROOT / 'Dockerfile.test').read_text(encoding='utf-8')
+        self.assertIn('SECURITY.md', df_test)

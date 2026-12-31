@@ -6,7 +6,7 @@ RUN apt-get update \
     && useradd --create-home --shell /bin/sh appuser
 
 WORKDIR /contract
-COPY pyproject.toml uv.lock LICENSE README.md AGENTS.md CONTRIBUTING.md Makefile Dockerfile.semgrep Dockerfile.test .prodsec.yml .topos.toml .mcp.json .gitignore .dockerignore codecov.yml ./
+COPY pyproject.toml uv.lock LICENSE README.md AGENTS.md CONTRIBUTING.md SECURITY.md Makefile Dockerfile.semgrep Dockerfile.test .prodsec.yml .topos.toml .mcp.json .gitignore .dockerignore codecov.yml ./
 COPY .github ./.github
 COPY .weierstrass ./.weierstrass
 COPY .agents ./.agents
