@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-[![codecov](https://codecov.io/github/GabrielBarberini/weierstrass/graph/badge.svg?token=LSDSH2AF5I)](https://codecov.io/github/GabrielBarberini/weierstrass)
+[![codecov](https://codecov.io/github/GabrielBarberini/weierstrass/graph/badge.svg?token=LSDSH2AF5I)](https://codecov.io/github/GabrielBarberini/weierstrass) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/GabrielBarberini/weierstrass/1.1-getting-started-and-local-workflow)
 
 # weierstrass
 
