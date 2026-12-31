@@ -15,8 +15,15 @@ from returns.unsafe import unsafe_perform_io
 from . import minter, scaffolder
 
 
+def _resolve_template_root(package_dir: Path) -> Path:
+    bundled = package_dir / '_template'
+    if (bundled / '.github').is_dir():
+        return bundled
+    return package_dir.parents[1]
+
+
 def _default_template_root() -> Path:
-    return Path(__file__).resolve().parents[2]
+    return _resolve_template_root(Path(__file__).resolve().parent)
 
 
 def _load_verifier(repo_root: Path) -> tuple[Any, Any]:
@@ -32,17 +39,15 @@ def _load_verifier(repo_root: Path) -> tuple[Any, Any]:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog='weierstrass', description='Meta software factory CLI.'
-    )
+    parser = argparse.ArgumentParser(description='Meta software factory CLI.')
     sub = parser.add_subparsers(dest='command', required=True)
 
     init_p = sub.add_parser(
         'init', help='Scaffold a new self-verifying community project.'
     )
-    init_p.add_argument('target_dir')
-    init_p.add_argument('--name', required=True)
-    init_p.add_argument('--goal', required=True)
+    init_p.add_argument('target_dir', nargs='?', default='.')
+    init_p.add_argument('--name', default='')
+    init_p.add_argument('--goal', default='')
     init_p.add_argument('--non-goal', action='append', default=[])
     init_p.add_argument('--maintainer', default='community-maintainer')
     init_p.add_argument('--template-root', default='')
@@ -71,16 +76,26 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _cmd_init(args: argparse.Namespace) -> int:
+def _resolve_init_inputs(
+    args: argparse.Namespace,
+) -> tuple[Path, str, str, Path]:
+    target = Path(args.target_dir)
+    name = args.name or target.resolve().name
+    goal = args.goal or f'Build {name} within enforced weierstrass invariants.'
     tpl = (
         Path(args.template_root)
         if args.template_root
         else _default_template_root()
     )
+    return target, name, goal, tpl
+
+
+def _cmd_init(args: argparse.Namespace) -> int:
+    target, name, goal, tpl = _resolve_init_inputs(args)
     outcome = scaffolder.run_scaffold_joint(
-        Path(args.target_dir),
-        args.name,
-        args.goal,
+        target,
+        name,
+        goal,
         list(args.non_goal),
         args.maintainer,
         tpl,
@@ -88,7 +103,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
     )
     if isinstance(outcome, IOSuccess):
         created = unsafe_perform_io(outcome.unwrap())
-        print(f'Scaffolded {args.name} at {created}')
+        print(f'Scaffolded {name} at {created}')
         return 0
     err = unsafe_perform_io(outcome.failure())
     print(f'Error: {err}', file=sys.stderr)

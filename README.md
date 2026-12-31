@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.svg" />
-    <img alt="weierstrass" src="assets/logo.svg" width="128" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GabrielBarberini/weierstrass/main/assets/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/GabrielBarberini/weierstrass/main/assets/logo-light.svg" />
+    <img alt="weierstrass" src="https://raw.githubusercontent.com/GabrielBarberini/weierstrass/main/assets/logo.svg" width="128" />
   </picture>
 </p>
 
@@ -24,7 +24,7 @@ It defines a strict, deterministic contract for building Python software from th
 | Interfaces | Frozen Pydantic `InvariantModel` (`extra="forbid"`); zero `@dataclass`; `Protocol` ports; `pydantic.mypy` |
 | Functional | `src/`: zero `raise`, `try`, `global`, `nonlocal`; `returns` (`Result`, `IOResult`, `Maybe`); `unsafe_perform_io` CLI-only; `returns_plugin` |
 | Complexity | Cyclomatic `<= 10`; cognitive `<= 15`; frozen ratchet; stale-digest remint |
-| Time & space | `asymptotic-complexity-baseline.json` proven via Lean `4.16.0` ([Asymptotic.lean](proofs/TimeSpace/Asymptotic.lean), zero `sorry`/`axiom`) |
+| Time & space | `asymptotic-complexity-baseline.json` proven via Lean `4.16.0` ([Asymptotic.lean](https://github.com/GabrielBarberini/weierstrass/blob/main/proofs/TimeSpace/Asymptotic.lean), zero `sorry`/`axiom`) |
 | Topos | `PLATINUM` (`IDEAL`) across `SIMPLE`, `COMPOSABLE`, `SECURE`, `NAVIGABLE`; `topos 0.18.0` |
 | Charter | `invariant-charter.json`: roots, layer boundaries, protected paths, `<= 200` files |
 | Coverage | Installed-wheel `pytest --cov-branch`: `100%` branches; Codecov |
@@ -41,7 +41,8 @@ MIT licensed. Private forks need GHAS for CodeQL and paid SonarCloud or self-hos
 ## Commands
 
 ```bash
-PYTHONPATH=src python3 -m weierstrass init ../proj --name proj --goal "Solve X" --non-goal "No UI"
+pip install weierstrass   # or: uvx --from weierstrass wst init ./proj
+wst init ./proj --goal "Solve X" --non-goal "No UI"
 make topos    # Heyting medals
 make verify   # ratchets and CrossHair
 make mint     # baselines and CrossHair seal
@@ -52,6 +53,6 @@ make test     # Docker wheel branch coverage
 
 ## Docs
 
-- Governance: [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [LICENSE](LICENSE)
-- Reference: [tests/README.md](tests/README.md), [topos-measures.md](docs/topos-measures.md), [verification-floor-promotion.md](docs/verification-floor-promotion.md)
-- Skills: [code-review](.agents/skills/code-review/SKILL.md), [interface-driven-development](.agents/skills/interface-driven-development/SKILL.md), [testing](.agents/skills/testing/SKILL.md), [laconic](.agents/skills/laconic/SKILL.md)
+- Governance: [AGENTS.md](https://github.com/GabrielBarberini/weierstrass/blob/main/AGENTS.md), [CONTRIBUTING.md](https://github.com/GabrielBarberini/weierstrass/blob/main/CONTRIBUTING.md), [LICENSE](https://github.com/GabrielBarberini/weierstrass/blob/main/LICENSE)
+- Reference: [tests/README.md](https://github.com/GabrielBarberini/weierstrass/blob/main/tests/README.md), [topos-measures.md](https://github.com/GabrielBarberini/weierstrass/blob/main/docs/topos-measures.md), [verification-floor-promotion.md](https://github.com/GabrielBarberini/weierstrass/blob/main/docs/verification-floor-promotion.md)
+- Skills: [code-review](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/code-review/SKILL.md), [interface-driven-development](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/interface-driven-development/SKILL.md), [testing](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/testing/SKILL.md), [laconic](https://github.com/GabrielBarberini/weierstrass/blob/main/.agents/skills/laconic/SKILL.md)

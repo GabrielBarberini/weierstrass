@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=77.0"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27.0,<2"]
+build-backend = "hatchling.build"
 
 [project]
 name = "weierstrass"
@@ -8,14 +8,104 @@ version = "0.1.0"
 description = "Self-verifying meta software factory with trusted-base ratchets, Topos PLATINUM gates, Pydantic interface invariants, and Lean 4 symbolic complexity bounds."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Gabriel Barberini" }]
+keywords = [
+    "agentic",
+    "software-factory",
+    "verification",
+    "static-analysis",
+    "topos",
+    "lean4",
+    "pydantic",
+    "returns",
+    "scaffold",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Code Generators",
+    "Typing :: Typed",
+]
 requires-python = ">=3.12"
 dependencies = ["returns>=0.31,<1", "pydantic>=2.10,<3"]
 
+[project.urls]
+Homepage = "https://github.com/GabrielBarberini/weierstrass"
+Repository = "https://github.com/GabrielBarberini/weierstrass"
+Issues = "https://github.com/GabrielBarberini/weierstrass/issues"
+Documentation = "https://deepwiki.com/GabrielBarberini/weierstrass/1.1-getting-started-and-local-workflow"
+
 [project.scripts]
 weierstrass = "weierstrass.cli:main"
+wst = "weierstrass.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build]
+ignore-vcs = true
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests/conftest.py",
+    "/tests/support",
+    "/.github",
+    "/.agents",
+    "/docs",
+    "/proofs",
+    "/Dockerfile.semgrep",
+    "/Dockerfile.test",
+    "/Makefile",
+    "/.prodsec.yml",
+    "/.topos.toml",
+    "/.mcp.json",
+    "/.gitignore",
+    "/.dockerignore",
+    "/codecov.yml",
+    "/LICENSE",
+    "/AGENTS.md",
+    "/CONTRIBUTING.md",
+    "/README.md",
+    "/pyproject.toml",
+    "/uv.lock",
+]
+exclude = [
+    "**/__pycache__",
+    "**/*.pyc",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/weierstrass"]
+exclude = [
+    "**/__pycache__",
+    "**/*.pyc",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+".github" = "weierstrass/_template/.github"
+".agents" = "weierstrass/_template/.agents"
+"docs" = "weierstrass/_template/docs"
+"proofs" = "weierstrass/_template/proofs"
+"Dockerfile.semgrep" = "weierstrass/_template/Dockerfile.semgrep"
+"Dockerfile.test" = "weierstrass/_template/Dockerfile.test"
+"Makefile" = "weierstrass/_template/Makefile"
+".prodsec.yml" = "weierstrass/_template/.prodsec.yml"
+".topos.toml" = "weierstrass/_template/.topos.toml"
+".mcp.json" = "weierstrass/_template/.mcp.json"
+".gitignore" = "weierstrass/_template/.gitignore"
+".dockerignore" = "weierstrass/_template/.dockerignore"
+"codecov.yml" = "weierstrass/_template/codecov.yml"
+"LICENSE" = "weierstrass/_template/LICENSE"
+"AGENTS.md" = "weierstrass/_template/AGENTS.md"
+"CONTRIBUTING.md" = "weierstrass/_template/CONTRIBUTING.md"
+"uv.lock" = "weierstrass/_template/uv.lock"
+"tests/conftest.py" = "weierstrass/_template/tests/conftest.py"
+"tests/support" = "weierstrass/_template/tests/support"
 
 [tool.black]
 line-length = 79
@@ -126,6 +216,7 @@ markers = [
 [tool.coverage.run]
 branch = true
 source = ["weierstrass"]
+omit = ["*/weierstrass/_template/*"]
 
 [tool.coverage.report]
 exclude_also = [

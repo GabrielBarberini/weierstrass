@@ -195,3 +195,21 @@ class AgentVerificationContractTest(unittest.TestCase):
         )
         self.assertIn('--no-composable', wf)
         self.assertIn('--enforce-topos', wf)
+
+    def test_pypi_packaging_and_publish_workflow_contract(self) -> None:
+        """Enforce Hatchling bundling, wst entrypoint, coverage omit, and
+        Trusted Publishing workflow."""
+        pyproject_text = (_REPO_ROOT / 'pyproject.toml').read_text(
+            encoding='utf-8'
+        )
+        self.assertIn('hatchling', pyproject_text)
+        self.assertIn('wst = "weierstrass.cli:main"', pyproject_text)
+        self.assertIn('omit = ["*/weierstrass/_template/*"]', pyproject_text)
+        publish_path = _REPO_ROOT / '.github/workflows/publish.yml'
+        self.assertTrue(publish_path.is_file())
+        pub_wf = publish_path.read_text(encoding='utf-8')
+        self.assertIn('permissions:\n  contents: read', pub_wf)
+        self.assertIn('id-token: write', pub_wf)
+        self.assertIn('pypa/gh-action-pypi-publish@', pub_wf)
+        self.assertIn('twine check --strict', pub_wf)
+        self.assertIn('wst init', pub_wf)

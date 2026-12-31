@@ -1567,6 +1567,20 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/cli.py::_resolve_init_inputs": {
+      "rationale": "Linear string formatting over project name and bounded path resolution.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/cli.py::_resolve_template_root": {
+      "rationale": "Single directory existence check and bounded path parent lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/cli.py::main": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -2023,6 +2037,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "f796a98b3945931d734142b6f45b53a1de7e7721bf610b5563c713319490a488",
+  "source_digest": "24f4fb2bc9232ebae97fa0a66b9e39534bfa9d39dc74b7b844538af0de55b509",
   "source_revision": "0000000000000000000000000000000000000000"
 }

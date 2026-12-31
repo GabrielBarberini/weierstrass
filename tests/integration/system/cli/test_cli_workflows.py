@@ -222,3 +222,72 @@ class CliWorkflowsTest(unittest.TestCase):
             self.assertEqual(report['tools']['functional']['status'], 'pass')
             self.assertEqual(report['tools']['interfaces']['status'], 'pass')
             self.assertEqual(report['tools']['asymptotic']['status'], 'pass')
+
+    def test_init_bare_defaults_and_template_root_resolution(self) -> None:
+        """Resolve bundled vs checkout templates and support bare wst init."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg_bundled = root / 'venv/site-packages/weierstrass'
+            (pkg_bundled / '_template/.github').mkdir(parents=True)
+            self.assertEqual(
+                cli._resolve_template_root(pkg_bundled),
+                pkg_bundled / '_template',
+            )
+            pkg_checkout = root / 'repo/src/weierstrass'
+            pkg_checkout.mkdir(parents=True)
+            self.assertEqual(
+                cli._resolve_template_root(pkg_checkout),
+                root / 'repo',
+            )
+
+            bare_target = root / 'bare_app'
+            rc = cli.main(['init', str(bare_target)])
+            self.assertEqual(rc, 0)
+            for rel in (
+                '.github/workflows/ci.yml',
+                'proofs/TimeSpace/Asymptotic.lean',
+                '.agents/skills/code-review/SKILL.md',
+                'uv.lock',
+                'src/bare_app/models.py',
+            ):
+                self.assertTrue(
+                    (bare_target / rel).is_file(),
+                    f'missing scaffolded file: {rel}',
+                )
+
+            out_json = root / 'bare-verify.json'
+            verify_proc = subprocess.run(
+                [
+                    sys.executable,
+                    '.github/workflows/scripts/verify_agent.py',
+                    '--repo-root',
+                    str(bare_target),
+                    '--base-rev',
+                    'HEAD',
+                    '--head-rev',
+                    'HEAD',
+                    '--enforce-dependency-admission',
+                    '--enforce-complexity',
+                    '--enforce-topos',
+                    '--enforce-invariants',
+                    '--enforce-functional',
+                    '--enforce-interfaces',
+                    '--enforce-asymptotic',
+                    '--enforce-crosshair',
+                    '--output',
+                    str(out_json),
+                ],
+                cwd=str(bare_target),
+                check=False,
+                capture_output=True,
+                shell=False,
+            )
+            self.assertEqual(
+                verify_proc.returncode,
+                0,
+                verify_proc.stderr.decode('utf-8', errors='replace'),
+            )
+            report = json.loads(out_json.read_text(encoding='utf-8'))
+            self.assertEqual(report['action'], 'pass', report['findings'])
+            self.assertEqual(report['tools']['topos']['medal'], 'PLATINUM')
+            self.assertEqual(report['tools']['topos']['verdict'], 'IDEAL')

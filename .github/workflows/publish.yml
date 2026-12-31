@@ -1,0 +1,108 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & Validate Distributions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+
+      - name: Verify release tag matches pyproject.toml version
+        if: github.event_name == 'release'
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          expected = f"v{data['project']['version']}"
+          actual = os.environ["GITHUB_REF_NAME"]
+          if actual != expected:
+              print(f"Release tag {actual!r} does not match {expected!r}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified release tag {actual}")
+          PY
+
+      - name: Build sdist and wheel and run twine check
+        run: |
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1 twine==7.0.0
+          python3 -m build --outdir dist
+          twine check --strict dist/*
+
+      - name: Smoke-test packaged wst init outside checkout
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/smoke-venv
+          /tmp/smoke-venv/bin/pip install --no-cache-dir --only-binary :all: dist/*.whl
+          (
+            cd /tmp
+            /tmp/smoke-venv/bin/wst --help >/dev/null
+            /tmp/smoke-venv/bin/weierstrass --help >/dev/null
+            rm -rf /tmp/smoke-proj /tmp/smoke-verify.json
+            /tmp/smoke-venv/bin/wst init /tmp/smoke-proj --goal "Verify packaged bootstrap"
+            python3 /tmp/smoke-proj/.github/workflows/scripts/verify_agent.py \
+              --repo-root /tmp/smoke-proj \
+              --base-rev HEAD \
+              --head-rev HEAD \
+              --enforce-dependency-admission \
+              --enforce-complexity \
+              --enforce-topos \
+              --enforce-invariants \
+              --enforce-functional \
+              --enforce-interfaces \
+              --enforce-asymptotic \
+              --output /tmp/smoke-verify.json
+            python3 - <<'PY'
+          import json
+          import sys
+
+          report = json.load(open("/tmp/smoke-verify.json", encoding="utf-8"))
+          print("smoke action:", report["action"], "findings:", report["findings"])
+          if report["action"] != "pass" or report["findings"]:
+              sys.exit(1)
+          PY
+          )
+          rm -rf /tmp/smoke-venv /tmp/smoke-proj /tmp/smoke-verify.json
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish-pypi:
+    name: Publish to PyPI (Trusted Publishing)
+    needs: [build]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/weierstrass
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distribution artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true
