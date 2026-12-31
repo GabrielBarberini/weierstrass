@@ -1,6 +1,6 @@
 # Architecture
 
-A 5-minute guide to how `weierstrass` keeps agentic and human contributions safe without leaking CI scripts into every project.
+A 5-minute guide to how `weierstrass` verifies agentic and human contributions via a packaged CLI and declarative repository state.
 
 ## Three-Layer Design
 
@@ -17,26 +17,26 @@ flowchart LR
 
 - **Engine (`src/weierstrass/audit/`)**: Ships inside the `weierstrass` wheel on PyPI and exposes `wst audit` (plus `wst coverage`, `wst codeql-bind`, `wst codeql-enforce`, `wst sonar-fetch`, `wst mint`, `wst topos`, `wst init`). Every module obeys the same `dry-python/returns`, Pydantic `InvariantModel`, Topos `PLATINUM`, and `100%` branch coverage rules as product code.
 - **Repository state (`.weierstrass/`)**: Pure declarative data—charter, scope policy, toolchain pins, complexity/Topos/Sonar/coverage baselines, CrossHair inventory + SHA-256 seal, and vendored Semgrep rules.
-- **CI adapter (`.github/workflows/`)**: Stays strictly inside this repository (excluded from PyPI builds and `wst init`). Any CI system or developer shell can run the exact same gates via `wst audit`.
+- **CI adapter (`.github/workflows/`)**: Invokes `wst audit` in GitHub Actions; any CI runner or developer shell runs the same gates through the same CLI.
 
 ## Trusted-Base Execution
 
-A contributor PR must never weaken the rules grading it:
+CI grades every contributor PR against the reviewed PR base:
 
 - **Downstream projects**: CI reads the pinned `weierstrass` version from `git show <BASE_REV>:.weierstrass/toolchain.json`, installs that immutable wheel from PyPI, and runs `wst audit --base-rev <BASE_REV> --head-rev <HEAD_REV>`. Policies, baselines, and `.weierstrass/crosshair-seal.json` are read from `<BASE_REV>` via native Git objects.
 - **Self-hosting (`weierstrass` itself)**: CI builds the `weierstrass` wheel from `git archive <BASE_REV>` into `/tmp/trusted-venv` and runs that PR-base `wst` against the candidate PR.
 
 Policy changes take effect only after maintainer merge, starting on the next PR.
 
-## What Lean 4 Proves (and What It Does Not)
+## What Lean 4 Proves
 
-`proofs/TimeSpace/Asymptotic.lean` does **not** infer Big-O automatically from dynamic Python ASTs (which is undecidable in general). Instead:
+`proofs/TimeSpace/Asymptotic.lean` checks declared symbolic complexity bounds:
 
-1. Contributors and agents declare symbolic `(time, space, time_threshold, space_threshold, rationale)` bounds per function in `.weierstrass/asymptotic-complexity-baseline.json`.
-2. `wst audit` checks 1-to-1 coverage against the Python tree digest and compiles generated theorems against `TimeSpace.Asymptotic` (zero `sorry`/`axiom`).
-3. Lean 4 mathematically verifies that every declared bound stays within its threshold and never regresses against the PR base.
+1. Contributors and agents declare `(time, space, time_threshold, space_threshold, rationale)` per function in `.weierstrass/asymptotic-complexity-baseline.json`.
+2. `wst audit` verifies 1-to-1 coverage against the Python tree digest and compiles generated theorems against `TimeSpace.Asymptotic` (zero `sorry`/`axiom`).
+3. Lean 4 proves every declared bound stays within its threshold and matches or improves on the PR base.
 
-Reviewers still inspect whether declared bounds match the code's actual runtime behavior.
+Reviewers verify that declared bounds match runtime behavior.
 
 ## Glossary
 

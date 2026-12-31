@@ -27,5 +27,4 @@ Include:
 
 ## Scope
 
-- **In scope**: `src/weierstrass/`, the `wst` CLI, trusted-base verification or gate bypasses, dependency admission or static/symbolic verification escapes, and CI/release workflows in this repository.
-- **Out of scope**: vulnerabilities in downstream repositories scaffolded via `wst init`, or issues in external platforms (GitHub, PyPI, SonarCloud, Codecov).
+This policy covers `src/weierstrass/`, the `wst` CLI, trusted-base verification and gate enforcement, dependency admission, static and symbolic verification contracts, and the CI and release workflows in this repository.

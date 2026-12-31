@@ -1,6 +1,6 @@
 # Contributing
 
-`weierstrass` is designed so anyone can plug in their own coding agent via standard GitHub fork pull requests and contribute — without risking project scope or structural quality.
+`weierstrass` is designed so anyone can plug in their own coding agent via standard GitHub fork pull requests and contribute while every contribution is checked against project scope and structural quality gates.
 
 ## Workflow
 

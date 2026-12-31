@@ -10,7 +10,7 @@ Be laconic. No filler. Every finding cites `file:line`, rule violated, and exact
 ## 1. Charter & Scope
 
 - Confirm the diff stays within `problem_statement` in `.weierstrass/invariant-charter.json`; flag scope creep into `non_goals`.
-- Reject edits to `protected_paths` (`.github/workflows/`, `.github/codeql/`, `.prodsec.yml`, `.weierstrass/`, `.topos.toml`, `.mcp.json`, `.agents/`, `AGENTS.md`, `Dockerfile.*`, `proofs/`, `src/weierstrass/models.py`, `src/weierstrass/interfaces.py`) unless exact match in `generated_candidate_paths` (`.weierstrass/complexity-baseline.json`, `.weierstrass/asymptotic-complexity-baseline.json`) or maintainer-promoted PR.
+- Reject edits to `protected_paths` (`.github/workflows/`, `.github/codeql/`, `.github/dependabot.yml`, `.prodsec.yml`, `.weierstrass/`, `.topos.toml`, `.mcp.json`, `.agents/`, `AGENTS.md`, `SECURITY.md`, `Dockerfile.*`, `proofs/`, `src/weierstrass/models.py`, `src/weierstrass/interfaces.py`) unless exact match in `generated_candidate_paths` (`.weierstrass/complexity-baseline.json`, `.weierstrass/asymptotic-complexity-baseline.json`) or maintainer-promoted PR.
 - Verify new `.py` files stay inside `allowed_source_roots` or `tests/`.
 - Verify `layer_boundaries` imports (including `models.py` and `interfaces.py`) and changed file count `<= 200`.
 
@@ -19,7 +19,7 @@ Be laconic. No filler. Every finding cites `file:line`, rule violated, and exact
 - Zero raw `@dataclass` imports or decorators (`weierstrass.no-dataclass-in-src`).
 - Every domain value inherits `InvariantModel(BaseModel)` with `ConfigDict(frozen=True, extra="forbid")`.
 - Required `Protocol` ports stay disclosed in `interfaces.py` (`LanguageAdapter`, `VerificationPort`, `LoggerPort`, `TracerPort`, `ControlPort`).
-- New extensions plug into existing ports and `run_through_joint` without mutating core cross-sectional seams (control, tracing, logging, verification).
+- New extensions plug into existing ports and `run_through_joint` keeping core cross-sectional seams fixed (control, tracing, logging, verification).
 - `pyproject.toml` retains `pydantic` dependency and `pydantic.mypy` plugin.
 
 ## 3. Functional Python (`dry-python/returns`) — `src/`
@@ -37,7 +37,7 @@ Be laconic. No filler. Every finding cites `file:line`, rule violated, and exact
 - Inspect loops, recursion, sorting, and allocations in every changed method against its declared `(time, space, time_threshold, space_threshold, rationale)` in `.weierstrass/asymptotic-complexity-baseline.json`.
 - Confirm `proofs/TimeSpace/Asymptotic.lean` has zero `sorry`/`axiom` and `wst audit --only-tools asymptotic --enforce-asymptotic --require-lean` exits `0` with `"lean_verified": true`.
 - Every file achieves `PLATINUM (IDEAL)`:
-  - `SIMPLE`: `max_func <= 10`, `ast.entropy` in `[0.20, 0.80]`.
+  - `SIMPLE`: `max_func <= 10`, `ast.entropy` in `[0.20, 0.80]`, monotonic `abs(e - 0.5)` ratchet.
   - `COMPOSABLE`: `mdg.fan_out <= 10`.
   - `SECURE`: `0` dangerous calls, `0` taint flows (`subprocess.run` strictly `shell=False` in reviewed adapters `src/weierstrass/audit/git_base.py` and `src/weierstrass/scaffolder.py` only).
   - `NAVIGABLE`: `SCD(f) <= 10.0`.

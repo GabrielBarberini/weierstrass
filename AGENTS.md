@@ -23,7 +23,7 @@ Every rule below is machine-enforced from the **PR trusted base** (`git archive 
    - `pyproject.toml` must depend on `returns` and enable `returns.contrib.mypy.returns_plugin`.
    - `mypy --strict src/weierstrass` must pass with the plugin active.
 3. **Dependency supply chain**:
-   - `pyproject.toml` version ranges only; no direct/VCS/file URLs.
+   - `pyproject.toml` registry version ranges only.
    - `uv.lock` registry packages require `sha256:` hashes; only root `editable = "."` is allowed.
    - `.weierstrass/dependency-lock-manifest.json` must match `pyproject.toml` and `uv.lock` SHA-256.
 4. **Complexity ratchet**:
@@ -61,6 +61,7 @@ Python style: 4-space indent, 79-char line limit, single quotes by default (doub
 - Interface-driven development skill: [.agents/skills/interface-driven-development/SKILL.md](.agents/skills/interface-driven-development/SKILL.md).
 - Testing skill: [.agents/skills/testing/SKILL.md](.agents/skills/testing/SKILL.md).
 - Laconic skill: [.agents/skills/laconic/SKILL.md](.agents/skills/laconic/SKILL.md).
+- No-negative-enum skill: [.agents/skills/no-negative-enum/SKILL.md](.agents/skills/no-negative-enum/SKILL.md).
 - Topos MCP server: `.mcp.json` (`uvx topos-mcp==0.15.0`).
 
 ## Mandatory Local Loop Before PR

@@ -5,7 +5,7 @@ description: Design and extend weierstrass (or scaffolded repos) via fixed Proto
 
 # Interface-Driven Development
 
-Put complexity in the reviewed interface joints once. Extend the system by implementing ports, never by mutating core seams.
+Put complexity in the reviewed interface joints once. Extend the system by implementing ports.
 
 ## 1. Data Invariants (`models.py`)
 
@@ -29,7 +29,7 @@ Put complexity in the reviewed interface joints once. Extend the system by imple
 
 ## 3. Symbolic Time & Space Complexity (`proofs/` + Lean 4)
 
-- Algorithmic AST metrics cannot decide asymptotic time/space bounds.
+- Declare asymptotic time and space bounds symbolically per method.
 - Every method recorded in `complexity-baseline.json` must declare an exact entry in `asymptotic-complexity-baseline.json`:
   - `time`, `space`: symbolic expression (`O1`, `OlogN`, `ON`, `ONLogN`, `ON2`, `ON3`, `OExp`, `OFact`, `poly k`, `OAdd`, `OMul`, `OMax`)
   - `time_threshold`, `space_threshold`: ceiling proven `le bound threshold = true`
@@ -40,6 +40,6 @@ Put complexity in the reviewed interface joints once. Extend the system by imple
 ## Checklist Before Opening a PR
 
 1. New data types inherit `InvariantModel` (`frozen=True, extra="forbid"`).
-2. New behavior implements an existing `Protocol` port without editing `interfaces.py` or `models.py`.
+2. New behavior implements an existing `Protocol` port.
 3. `asymptotic-complexity-baseline.json` covers 100% of methods with honest rationales and passes `WEIERSTRASS_REQUIRE_LEAN=1`.
-4. All gates pass: `mypy --strict`, `semgrep`, Topos `PLATINUM`, `verify_agent.py --enforce-interfaces --enforce-asymptotic --require-lean`, and 100% branch coverage.
+4. All gates pass: `mypy --strict`, `semgrep`, Topos `PLATINUM`, `wst audit --enforce-interfaces --enforce-asymptotic --require-lean`, and 100% branch coverage.

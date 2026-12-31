@@ -6,8 +6,7 @@ operating mode, and runtime capabilities. The canonical rules live in
 
 ## Layout — Technical Scope
 
-- `tests/unit/` — in-memory behavior. May load inert input, never assembles
-  the application or leaves the process (`subprocess`, `socket`, `git` forbidden).
+- `tests/unit/` — in-memory behavior with pure collaborators and inert input.
 - `tests/integration/component/` — one focused collaboration or boundary:
   checked-in artifact contracts, real Git repositories, subprocess gates,
   Lean 4 kernel proofs, or taxonomy self-audits.
@@ -15,13 +14,13 @@ operating mode, and runtime capabilities. The canonical rules live in
   through the supported `weierstrass` surface.
 - `tests/end_to_end/` — reserved for complete owned journeys.
 - `tests/support/` — category-neutral helpers, capability declarations, and
-  the static taxonomy checker. Production modules never import them.
+  the static taxonomy checker. Imported only by test modules.
 
 Intended proof (`behavior`, `conformance`, `acceptance`) and runtime capabilities
 (`filesystem`, `subprocess`, `git`, `socket`, `lean`) are declared as pytest
 markers (module `pytestmark`, callable decorator, or `@declares(...)` on a
-fixture provider). Hermetic is the default operating mode; `deployed` and `live`
-require explicit markers and are excluded by default.
+fixture provider). Hermetic is the default operating mode; `deployed` and `live` run only when
+selected explicitly.
 
 ## Lanes
 

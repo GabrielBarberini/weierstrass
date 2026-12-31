@@ -4,6 +4,7 @@ baselines."""
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import unittest
 from pathlib import Path
@@ -117,6 +118,14 @@ class AgentVerificationContractTest(unittest.TestCase):
         )
         self.assertTrue(
             (_REPO_ROOT / '.agents/skills/laconic/SKILL.md').is_file()
+        )
+        self.assertTrue(
+            (_REPO_ROOT / '.agents/skills/no-negative-enum/SKILL.md').is_file()
+        )
+        self.assertTrue(
+            (
+                _REPO_ROOT / '.agents/skills/no-negative-enum/scripts/check.py'
+            ).is_file()
         )
         self.assertFalse((_REPO_ROOT / '.agents/code-review.md').exists())
         self.assertFalse(
@@ -249,3 +258,42 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertEqual(policy['topos']['entropy_target'], 0.5)
         readme = (_REPO_ROOT / 'README.md').read_text(encoding='utf-8')
         self.assertIn('| Kolmogorov |', readme)
+
+    def test_no_negative_enum_docs_contract(self) -> None:
+        """Enforce no-negative-enum checker across project-authored docs."""
+        checker_path = (
+            _REPO_ROOT / '.agents/skills/no-negative-enum/scripts/check.py'
+        )
+        spec = importlib.util.spec_from_file_location(
+            'no_negative_enum_check', checker_path
+        )
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.self_test(), 0)
+        docs = [
+            _REPO_ROOT / 'README.md',
+            _REPO_ROOT / 'AGENTS.md',
+            _REPO_ROOT / 'CONTRIBUTING.md',
+            _REPO_ROOT / 'SECURITY.md',
+            _REPO_ROOT / 'tests/README.md',
+            _REPO_ROOT / '.github/PULL_REQUEST_TEMPLATE.md',
+            *sorted((_REPO_ROOT / 'docs').glob('*.md')),
+            _REPO_ROOT / '.agents/skills/code-review/SKILL.md',
+            _REPO_ROOT
+            / '.agents/skills/interface-driven-development/SKILL.md',
+        ]
+        for doc in docs:
+            hits = mod.check_text(doc.read_text(encoding='utf-8'))
+            self.assertEqual(hits, [], f'{doc}: {hits}')
+        arch = (_REPO_ROOT / 'docs/architecture.md').read_text(
+            encoding='utf-8'
+        )
+        for banned in (
+            'What It Does Not',
+            'leaking CI scripts',
+            'excluded from PyPI',
+        ):
+            self.assertNotIn(banned, arch)
+        security = (_REPO_ROOT / 'SECURITY.md').read_text(encoding='utf-8')
+        self.assertNotIn('Out of scope', security)

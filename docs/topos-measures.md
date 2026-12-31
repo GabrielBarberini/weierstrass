@@ -21,7 +21,7 @@ $$
 |e - 0.5| \le |e_{\mathrm{base}} - 0.5|
 $$
 
-Existing files therefore cannot drift further from `0.5` in either direction, even while remaining inside `[0.20, 0.80]`.
+Every existing file stays at or closer to `0.5` than its PR-base distance, within `[0.20, 0.80]`.
 
 ## Exact `NAVIGABLE` Formula
 
@@ -29,7 +29,7 @@ $$
 \mathrm{SCD}(f) = \sum_{u \in f} \mathrm{depth}(u) \cdot \ln(1 + \mathrm{fanout}(u))
 $$
 
-Computed over explicit scope-opening blocks (excluding expression-level ternaries and boolean operators). Leaf scopes contribute $\ln(1) = 0$, so flat functions always score `0.0`.
+Computed over explicit scope-opening blocks (`if`, `for`, `while`, `with`, `try`, `match`, `def`, `class`). Leaf scopes contribute $\ln(1) = 0$, so flat functions always score `0.0`.
 
 ## 16-Element Free Heyting Algebra & Quality Medals
 
