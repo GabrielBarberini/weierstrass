@@ -30,7 +30,7 @@ class CharterTest(unittest.TestCase):
         ok = charter.validate_charter_dict(spec.to_dict())
         self.assertIsInstance(ok, Success)
         self.assertIn(
-            '.github/workflows/scripts/assets/agent-verification/complexity-baseline.json',
+            '.weierstrass/complexity-baseline.json',
             spec.generated_candidate_paths,
         )
         self.assertIn('.agents/', spec.protected_paths)

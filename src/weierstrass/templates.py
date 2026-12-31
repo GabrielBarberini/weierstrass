@@ -57,10 +57,9 @@ def render_pyproject(project_name: str, slug: str, problem: str) -> str:
         'multiline-quotes = "double"\n\n'
         "[tool.ruff.lint.per-file-ignores]\n"
         '"__init__.py" = ["F401"]\n'
-        '".github/workflows/scripts/**" = ["S603", "S607"]\n'
         '"tests/**" = ["S101", "S108", "S603", "S607"]\n\n'
         "[tool.pylint.main]\n"
-        'source-roots = ["src", ".github/workflows/scripts"]\n\n'
+        'source-roots = ["src"]\n\n'
         "[tool.pylint.format]\n"
         "max-line-length = 79\n\n"
         "[tool.pylint.messages_control]\n"
@@ -138,7 +137,10 @@ def render_pyproject(project_name: str, slug: str, problem: str) -> str:
         '    "lean: invokes the Lean 4 symbolic proof kernel",\n'
         '    "quarantine: temporarily quarantined test excluded '
         'from blocking lanes",\n'
-        "]\n"
+        "]\n\n"
+        "[tool.coverage.run]\n"
+        'branch = true\n'
+        f'source = ["{slug}"]\n'
     )
 
 
@@ -357,12 +359,12 @@ def render_readme(project_name: str, problem: str) -> str:
         '## Verify\n\n'
         '```bash\n'
         'PYTHONPATH=src python3 -m pytest\n'
-        'python3 .github/workflows/scripts/verify_agent.py \\\n'
-        '  --repo-root . --base-rev HEAD --head-rev HEAD \\\n'
+        'wst audit --repo-root . --base-rev HEAD --head-rev HEAD \\\n'
         '  --enforce-dependency-admission --enforce-complexity \\\n'
         '  --enforce-topos --enforce-invariants --enforce-functional \\\n'
         '  --enforce-interfaces --enforce-asymptotic --enforce-crosshair\n'
         '```\n\n'
+        'Architecture: [docs/architecture.md](docs/architecture.md) · '
         'Rules: [AGENTS.md](AGENTS.md) · '
         'Review: [.agents/skills/code-review/SKILL.md]'
         '(.agents/skills/code-review/SKILL.md) · '

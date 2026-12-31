@@ -10,12 +10,10 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import (
-    topos_ast,
-    topos_gate,
-    topos_graph,
-    topos_lattice,
-)
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass import lattice
+from weierstrass.audit import topos_ast, topos_gate, topos_graph
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -28,6 +26,7 @@ class ToposEngineTest(unittest.TestCase):
         flat_fn = ast.parse(
             'def f(x):\n    y = 1 if x else 2\n    return y and x\n'
         ).body[0]
+        assert isinstance(flat_fn, ast.FunctionDef)
         self.assertEqual(topos_ast.compute_function_scd(flat_fn), 0.0)
 
         nested_fn = ast.parse(
@@ -38,6 +37,7 @@ class ToposEngineTest(unittest.TestCase):
             '                return x\n'
             '    return 0\n'
         ).body[0]
+        assert isinstance(nested_fn, ast.FunctionDef)
         expected = round(1 * math.log1p(1) + 2 * math.log1p(1), 6)
         self.assertEqual(topos_ast.compute_function_scd(nested_fn), expected)
 
@@ -46,33 +46,31 @@ class ToposEngineTest(unittest.TestCase):
         random code."""
         repetitive = 'x = 1\n' * 80
         self.assertLess(topos_ast.compute_ast_entropy(repetitive), 0.2)
-        _, ok_rep = topos_lattice.score_simple(
+        _, ok_rep = lattice.score_simple(
             1, topos_ast.compute_ast_entropy(repetitive)
         )
         self.assertFalse(ok_rep)
-        _, ok_mid = topos_lattice.score_simple(4, 0.50)
+        _, ok_mid = lattice.score_simple(4, 0.50)
         self.assertTrue(ok_mid)
-        _, ok_high = topos_lattice.score_simple(1, 0.92)
+        _, ok_high = lattice.score_simple(1, 0.92)
         self.assertFalse(ok_high)
 
     def test_composable_and_secure_metrics(self) -> None:
-        self.assertTrue(topos_lattice.score_composable(10)[1])
-        self.assertFalse(topos_lattice.score_composable(11)[1])
+        self.assertTrue(lattice.score_composable(10)[1])
+        self.assertFalse(lattice.score_composable(11)[1])
         bad_sec = 'import os\ndef f():\n    x = input()\n    os.system(x)\n'
         cpg = topos_graph.extract_cpg_security_metrics(bad_sec)
         self.assertGreaterEqual(cpg['dangerous_calls'], 1)
         self.assertGreaterEqual(cpg['taint_flows'], 1)
         self.assertFalse(
-            topos_lattice.score_secure(
-                cpg['dangerous_calls'], cpg['taint_flows']
-            )[1]
+            lattice.score_secure(cpg['dangerous_calls'], cpg['taint_flows'])[1]
         )
 
     def test_all_16_heyting_verdicts_and_adjunction(self) -> None:
         medals = {}
         for mask in range(16):
-            verdict = topos_lattice.VERDICT_NAMES[mask]
-            medal = topos_lattice.MEDAL_BY_COUNT[mask.bit_count()]
+            verdict = lattice.VERDICT_NAMES[mask]
+            medal = lattice.MEDAL_BY_COUNT[mask.bit_count()]
             medals[mask] = medal
             if mask == 0xF:
                 self.assertEqual((verdict, medal), ('IDEAL', 'PLATINUM'))
@@ -84,8 +82,8 @@ class ToposEngineTest(unittest.TestCase):
         for a in range(16):
             for b in range(16):
                 for c in range(16):
-                    lhs = (topos_lattice.heyting_meet(a, b) & ~c) == 0
-                    rhs = (a & ~topos_lattice.heyting_implies(b, c)) == 0
+                    lhs = (lattice.heyting_meet(a, b) & ~c) == 0
+                    rhs = (a & ~lattice.heyting_implies(b, c)) == 0
                     self.assertEqual(lhs, rhs)
 
     def test_drift_bipartite_and_repo_eval(self) -> None:
@@ -101,11 +99,9 @@ class ToposEngineTest(unittest.TestCase):
             '    return value\n'
         )
         src_b = src_a.replace('value = x + 1', 'value = x + 3')
-        self.assertEqual(topos_lattice.compute_uast_drift(src_a, src_a), 0.0)
-        self.assertLessEqual(
-            topos_lattice.compute_uast_drift(src_a, src_b), 0.5
-        )
-        cov = topos_lattice.compute_bipartite_coverage(
+        self.assertEqual(topos_ast.compute_uast_drift(src_a, src_a), 0.0)
+        self.assertLessEqual(topos_ast.compute_uast_drift(src_a, src_b), 0.5)
+        cov = topos_ast.compute_bipartite_coverage(
             {'src/m.py': 'def alpha():\n    pass\ndef beta():\n    pass\n'},
             {'tests/t.py': 'def test_it():\n    alpha()\n'},
         )
@@ -115,8 +111,10 @@ class ToposEngineTest(unittest.TestCase):
             root = Path(tmp)
             (root / 'src').mkdir()
             (root / 'src/clean.py').write_text(src_a, encoding='utf-8')
-            report = topos_gate.evaluate_repository_topos(
-                root, ['src/clean.py']
+            report = unsafe_perform_io(
+                topos_gate.evaluate_repository_topos(
+                    root, ['src/clean.py']
+                ).unwrap()
             )
             self.assertEqual(report['project_medal'], 'PLATINUM')
             self.assertEqual(report['project_verdict'], 'IDEAL')

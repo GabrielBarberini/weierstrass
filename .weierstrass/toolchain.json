@@ -1,0 +1,22 @@
+{
+  "black": "25.1.0",
+  "codeql": "2.27.3",
+  "coverage": "7.6.12",
+  "crosshair-tool": "0.0.80",
+  "flake8": "7.5.0",
+  "lean": "4.16.0",
+  "mypy": "2.5.0",
+  "pydantic": "2.14.4",
+  "pylint": "4.2.1",
+  "pytest": "8.3.5",
+  "python": "3.12.16",
+  "python_base_image": "python:3.12.16-slim-bookworm",
+  "returns": "0.31.0",
+  "ruff": "0.9.9",
+  "schema_version": "1.0.0",
+  "semgrep": "1.172.0",
+  "topos": "0.18.0",
+  "topos_mcp": "0.15.0",
+  "vulture": "2.14",
+  "weierstrass": "0.2.0"
+}

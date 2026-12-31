@@ -11,10 +11,7 @@ import pytest
 pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_ONLY_ALLOWED_EXCLUDE = (
-    '.github/workflows/scripts/assets/agent-verification/'
-    'complexity-baseline.json'
-)
+_ONLY_ALLOWED_EXCLUDE = '.weierstrass/complexity-baseline.json'
 
 
 def _parse_prodsec(text: str) -> tuple[list[str], list[str]]:
@@ -41,30 +38,33 @@ def _parse_prodsec(text: str) -> tuple[list[str], list[str]]:
 
 
 class ProdsecWorkflowTest(unittest.TestCase):
-    """Ensure every .github artifact is covered by .prodsec.yml with one narrow
-    exception."""
+    """Ensure every .github and .weierstrass artifact is covered by
+    .prodsec.yml."""
 
-    def test_only_complexity_baseline_excluded_and_all_github_covered(
+    def test_only_complexity_baseline_excluded_and_all_assets_covered(
         self,
     ) -> None:
         critical, excluded = _parse_prodsec(
             (_REPO_ROOT / '.prodsec.yml').read_text(encoding='utf-8')
         )
         self.assertEqual(excluded, [_ONLY_ALLOWED_EXCLUDE])
-        for path in sorted((_REPO_ROOT / '.github').rglob('*')):
-            if (
-                not path.is_file()
-                or '__pycache__' in path.parts
-                or path.suffix == '.pyc'
-            ):
-                continue
-            rel = path.relative_to(_REPO_ROOT).as_posix()
-            if rel == _ONLY_ALLOWED_EXCLUDE:
-                continue
-            covered = any(
-                rel == item or (item.endswith('/') and rel.startswith(item))
-                for item in critical
-            )
-            self.assertTrue(
-                covered, f'uncovered .github artifact in .prodsec.yml: {rel}'
-            )
+        for root_dir in ('.github', '.weierstrass'):
+            for path in sorted((_REPO_ROOT / root_dir).rglob('*')):
+                if (
+                    not path.is_file()
+                    or '__pycache__' in path.parts
+                    or path.suffix == '.pyc'
+                ):
+                    continue
+                rel = path.relative_to(_REPO_ROOT).as_posix()
+                if rel == _ONLY_ALLOWED_EXCLUDE:
+                    continue
+                covered = any(
+                    rel == item
+                    or (item.endswith('/') and rel.startswith(item))
+                    for item in critical
+                )
+                self.assertTrue(
+                    covered,
+                    f'uncovered {root_dir} artifact in .prodsec.yml: {rel}',
+                )

@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import functional_gate
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import functional_gate
 
 pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 
@@ -45,8 +47,10 @@ class FunctionalGateTest(unittest.TestCase):
                 '    return 0\n',
                 encoding='utf-8',
             )
-            status, findings = functional_gate.verify_functional_paradigm(
-                root, ['src/demo/core.py', 'src/demo/cli.py'], {}
+            status, findings = unsafe_perform_io(
+                functional_gate.verify_functional_paradigm(
+                    root, ['src/demo/core.py', 'src/demo/cli.py'], {}
+                ).unwrap()
             )
             self.assertEqual((status, findings), ('pass', []))
 
@@ -69,8 +73,10 @@ class FunctionalGateTest(unittest.TestCase):
             )
             (root / 'src/demo').mkdir(parents=True)
             (root / 'src/demo/bad.py').write_text(bad_src, encoding='utf-8')
-            status, findings = functional_gate.verify_functional_paradigm(
-                root, ['src/demo/bad.py'], {}
+            status, findings = unsafe_perform_io(
+                functional_gate.verify_functional_paradigm(
+                    root, ['src/demo/bad.py'], {}
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')
             joined = ' | '.join(f['message'] for f in findings)
@@ -92,8 +98,10 @@ class FunctionalGateTest(unittest.TestCase):
             (root / 'src/demo/plain.py').write_text(
                 'def ok() -> int:\n    return 1\n', encoding='utf-8'
             )
-            status, findings = functional_gate.verify_functional_paradigm(
-                root, ['src/demo/plain.py'], {}
+            status, findings = unsafe_perform_io(
+                functional_gate.verify_functional_paradigm(
+                    root, ['src/demo/plain.py'], {}
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')
             self.assertTrue(

@@ -9,7 +9,9 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import runner, sonar_gate
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import runner, sonar_gate
 
 pytestmark = [
     pytest.mark.conformance,
@@ -17,6 +19,10 @@ pytestmark = [
     pytest.mark.subprocess,
     pytest.mark.git,
 ]
+
+
+def _verify_sonar(*args: object) -> tuple[str, list[dict[str, str]]]:
+    return unsafe_perform_io(sonar_gate.verify_sonar(*args).unwrap())  # type: ignore[arg-type]
 
 
 class SonarGateTest(unittest.TestCase):
@@ -58,7 +64,7 @@ class SonarGateTest(unittest.TestCase):
             ev_files = b'src/a.py\n'
             cand = root / 'sonar-baseline-candidate.json'
 
-            status, findings = sonar_gate.verify_sonar(
+            status, findings = _verify_sonar(
                 root,
                 floor,
                 disp,
@@ -75,7 +81,7 @@ class SonarGateTest(unittest.TestCase):
                 1,
             )
 
-            status_new, _ = sonar_gate.verify_sonar(
+            status_new, _ = _verify_sonar(
                 root,
                 floor,
                 disp,
@@ -105,21 +111,19 @@ class SonarGateTest(unittest.TestCase):
                     ],
                 }
             ).encode()
-            status, findings = sonar_gate.verify_sonar(
+            status, findings = _verify_sonar(
                 root, empty_floor, stale_disp, b'', []
             )
             self.assertEqual(status, 'fail')
             self.assertIn('stale-sonar-disposition', findings[0]['message'])
 
     def test_cli_sonar_gate_pass_and_block(self) -> None:
-        """Run runner.run_cli with --only-tools sonar for clean and regressed
-        issues."""
+        """Run runner.run_audit with --only-tools sonar for clean and
+        regressed issues."""
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
             repo = tdir / 'repo'
-            asset_dir = (
-                repo / '.github/workflows/scripts/assets/agent-verification'
-            )
+            asset_dir = repo / '.weierstrass'
             asset_dir.mkdir(parents=True)
             (asset_dir / 'scope-policy.json').write_text(
                 '{}', encoding='utf-8'
@@ -173,7 +177,7 @@ class SonarGateTest(unittest.TestCase):
             cand = tdir / 'sonar-baseline-candidate.json'
             report_path = tdir / 'sonar-report.json'
             ok_issues.write_text(json.dumps({'issues': []}), encoding='utf-8')
-            rc_ok = runner.run_cli(
+            args_ok = runner.build_parser().parse_args(
                 [
                     '--repo-root',
                     str(repo),
@@ -192,6 +196,7 @@ class SonarGateTest(unittest.TestCase):
                     str(report_path),
                 ]
             )
+            rc_ok = unsafe_perform_io(runner.run_audit(args_ok).unwrap())
             self.assertEqual(rc_ok, 0)
             rep_ok = json.loads(report_path.read_text(encoding='utf-8'))
             self.assertEqual(rep_ok['action'], 'pass')
@@ -214,7 +219,7 @@ class SonarGateTest(unittest.TestCase):
                 ),
                 encoding='utf-8',
             )
-            rc_bad = runner.run_cli(
+            args_bad = runner.build_parser().parse_args(
                 [
                     '--repo-root',
                     str(repo),
@@ -233,6 +238,7 @@ class SonarGateTest(unittest.TestCase):
                     str(report_path),
                 ]
             )
+            rc_bad = unsafe_perform_io(runner.run_audit(args_bad).unwrap())
             self.assertEqual(rc_bad, 1)
             rep_bad = json.loads(report_path.read_text(encoding='utf-8'))
             self.assertEqual(rep_bad['action'], 'block')

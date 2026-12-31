@@ -1,4 +1,4 @@
-"""Expose verification scripts for component integration contracts."""
+"""Expose contract src root when WEIERSTRASS_CONTRACT_ROOT is configured."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import os
 import sys
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parents[4]
-_CONTRACT_ROOT = Path(os.environ.get('WEIERSTRASS_CONTRACT_ROOT', str(_ROOT)))
-_SCRIPTS = _CONTRACT_ROOT / '.github' / 'workflows' / 'scripts'
-if str(_SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS))
+_CONTRACT_ROOT = os.environ.get('WEIERSTRASS_CONTRACT_ROOT', '')
+if _CONTRACT_ROOT:
+    _SRC = Path(_CONTRACT_ROOT) / 'src'
+    if _SRC.is_dir() and str(_SRC) not in sys.path:
+        sys.path.insert(0, str(_SRC))

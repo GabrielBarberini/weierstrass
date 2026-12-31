@@ -1,0 +1,8 @@
+{
+  "compiler": "uv",
+  "pyproject_sha256": "11dbaeb85c314b20ec54905af191ace61648dc45b7ff3bcc9f078ad40f95720b",
+  "python_version": "3.12.16",
+  "schema_version": "1.0.0",
+  "source_revision": "0000000000000000000000000000000000000000",
+  "uv_lock_sha256": "59039e1a3bc4451c36400d10eaad0981ae862dc82f48f6c071947d035b168a10"
+}

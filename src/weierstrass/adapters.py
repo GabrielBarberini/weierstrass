@@ -29,12 +29,10 @@ class PythonAdapter:
     file_extensions: tuple[str, ...] = ('.py',)
 
     def discover_files(self, repo_root: Path) -> io.IOResult[list[str], str]:
-        """Discover Python files under src/ and .github/workflows/scripts/."""
+        """Discover Python files under src/."""
         found: list[str] = []
-        for root in ('src', '.github/workflows/scripts'):
-            base = repo_root / root
-            if not base.exists():
-                continue
+        base = repo_root / 'src'
+        if base.exists():
             for path in sorted(base.rglob('*.py')):
                 if '__pycache__' not in path.parts:
                     found.append(path.relative_to(repo_root).as_posix())

@@ -1,5 +1,4 @@
-"""Command-line interface (IO boundary) for the weierstrass meta software
-factory."""
+"""Command-line interface (IO boundary) for the weierstrass package."""
 
 from __future__ import annotations
 
@@ -7,17 +6,17 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
 
 from returns.io import IOSuccess
 from returns.unsafe import unsafe_perform_io
 
 from . import minter, scaffolder
+from .audit import commands
 
 
 def _resolve_template_root(package_dir: Path) -> Path:
     bundled = package_dir / '_template'
-    if (bundled / '.github').is_dir():
+    if (bundled / '.weierstrass').is_dir():
         return bundled
     return package_dir.parents[1]
 
@@ -26,16 +25,74 @@ def _default_template_root() -> Path:
     return _resolve_template_root(Path(__file__).resolve().parent)
 
 
-def _load_verifier(repo_root: Path) -> tuple[Any, Any]:
-    scripts_dir = str((repo_root / '.github/workflows/scripts').resolve())
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
-    from agent_verification import (  # type: ignore[import-not-found]
-        runner,
-        topos_gate,
-    )
+def _add_audit_parser(
+    sub: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    for name in ('audit', 'verify'):
+        p = sub.add_parser(
+            name, help='Run trusted-base offline verification ratchets.'
+        )
+        p.add_argument('--repo-root', default='.')
+        p.add_argument('--base-rev', default='HEAD')
+        p.add_argument('--head-rev', default='HEAD')
+        p.add_argument('--only-tools', default='')
+        p.add_argument('--output', default='agent-verification.json')
+        p.add_argument('--sonar-issues', default='')
+        p.add_argument(
+            '--sonar-candidate', default='sonar-baseline-candidate.json'
+        )
+        p.add_argument('--allow-protected-edits', action='store_true')
+        p.add_argument('--require-lean', action='store_true')
+        for flag in (
+            '--enforce-dependency-admission',
+            '--enforce-complexity',
+            '--enforce-semgrep',
+            '--enforce-topos',
+            '--enforce-invariants',
+            '--enforce-functional',
+            '--enforce-interfaces',
+            '--enforce-asymptotic',
+            '--enforce-crosshair',
+            '--enforce-sonar',
+        ):
+            p.add_argument(flag, action='store_true')
 
-    return runner, topos_gate
+
+def _add_aux_parsers(
+    sub: argparse._SubParsersAction[argparse.ArgumentParser],
+) -> None:
+    cov = sub.add_parser('coverage', help='Compare branch coverage export.')
+    cov.add_argument('--repo-root', default='.')
+    cov.add_argument(
+        '--baseline', default='.weierstrass/branch-coverage-baseline.json'
+    )
+    cov.add_argument('--export', default='.coverage-out/coverage.json')
+
+    cb = sub.add_parser(
+        'codeql-bind', help='Bind CodeQL %SRCROOT% provenance.'
+    )
+    cb.add_argument('--sarif', required=True)
+    cb.add_argument('--resolve-json', required=True)
+    cb.add_argument('--checkout-root', default='.')
+    cb.add_argument('--output', required=True)
+
+    ce = sub.add_parser('codeql-enforce', help='Enforce CodeQL quality audit.')
+    ce.add_argument('--repo-root', default='.')
+    ce.add_argument('--sarif', required=True)
+    ce.add_argument(
+        '--policy', default='.github/codeql/fixture-dispositions.json'
+    )
+    ce.add_argument('--output', required=True)
+    ce.add_argument('--analysis-failed', action='store_true')
+
+    sf = sub.add_parser('sonar-fetch', help='Export SonarCloud issues JSON.')
+    sf.add_argument('--project-key', required=True)
+    sf.add_argument('--commit-sha', required=True)
+    sf.add_argument('--branch', default=None)
+    sf.add_argument('--pull-request', default=None)
+    sf.add_argument('--output', required=True)
+    sf.add_argument('--timeout-seconds', type=int, default=180)
+    sf.add_argument('--poll-interval', type=int, default=10)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -66,13 +123,8 @@ def _build_parser() -> argparse.ArgumentParser:
     topos_p.add_argument('path', nargs='?', default='.')
     topos_p.add_argument('--json', action='store_true')
 
-    ver_p = sub.add_parser(
-        'verify', help='Run trusted-base offline verification ratchets.'
-    )
-    ver_p.add_argument('--repo-root', default='.')
-    ver_p.add_argument('--base-rev', default='HEAD')
-    ver_p.add_argument('--head-rev', default='HEAD')
-    ver_p.add_argument('--output', default='agent-verification.json')
+    _add_audit_parser(sub)
+    _add_aux_parsers(sub)
     return parser
 
 
@@ -105,8 +157,7 @@ def _cmd_init(args: argparse.Namespace) -> int:
         created = unsafe_perform_io(outcome.unwrap())
         print(f'Scaffolded {name} at {created}')
         return 0
-    err = unsafe_perform_io(outcome.failure())
-    print(f'Error: {err}', file=sys.stderr)
+    print(f'Error: {unsafe_perform_io(outcome.failure())}', file=sys.stderr)
     return 1
 
 
@@ -124,60 +175,21 @@ def _cmd_mint(args: argparse.Namespace) -> int:
             )
         )
         return 0
-    err = unsafe_perform_io(outcome.failure())
-    print(f'Error: {err}', file=sys.stderr)
+    print(f'Error: {unsafe_perform_io(outcome.failure())}', file=sys.stderr)
     return 1
 
 
-def _cmd_topos(args: argparse.Namespace) -> int:
-    target = Path(args.path).resolve()
-    _, topos_gate = _load_verifier(target)
-    py_files: list[str] = []
-    for root in ('src', '.github/workflows/scripts'):
-        base = target / root
-        if base.exists():
-            py_files.extend(
-                p.relative_to(target).as_posix()
-                for p in sorted(base.rglob('*.py'))
-                if '__pycache__' not in p.parts
-            )
-    report = topos_gate.evaluate_repository_topos(
-        target, sorted(set(py_files))
+def _emit_io_tuple(outcome: object) -> int:
+    if isinstance(outcome, IOSuccess):
+        rc, text = unsafe_perform_io(outcome.unwrap())
+        if text:
+            print(text)
+        return int(rc)
+    print(
+        f'Error: {unsafe_perform_io(outcome.failure())}',  # type: ignore[attr-defined]
+        file=sys.stderr,
     )
-    if args.json:
-        print(json.dumps(report, indent=2, sort_keys=True))
-    else:
-        print(
-            f"Project: {report['project_medal']} "
-            f"({report['project_verdict']}) "
-            f"over {report['file_count']} files"
-        )
-        for rel, entry in report['files'].items():
-            print(f"  {entry['medal']:8s} {entry['verdict']:28s} {rel}")
-    return 0 if report['project_medal'] == 'PLATINUM' else 1
-
-
-def _cmd_verify(args: argparse.Namespace) -> int:
-    repo_root = Path(args.repo_root).resolve()
-    runner, _ = _load_verifier(repo_root)
-    argv = [
-        '--repo-root',
-        str(repo_root),
-        '--base-rev',
-        args.base_rev,
-        '--head-rev',
-        args.head_rev,
-        '--output',
-        args.output,
-        '--enforce-dependency-admission',
-        '--enforce-complexity',
-        '--enforce-topos',
-        '--enforce-invariants',
-        '--enforce-functional',
-        '--enforce-interfaces',
-        '--enforce-asymptotic',
-    ]
-    return int(runner.run_cli(argv))
+    return 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -187,6 +199,13 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_init(args)
     if args.command == 'mint':
         return _cmd_mint(args)
-    if args.command == 'topos':
-        return _cmd_topos(args)
-    return _cmd_verify(args)
+    dispatch = {
+        'topos': commands.run_topos_cmd,
+        'audit': commands.run_audit_cmd,
+        'verify': commands.run_audit_cmd,
+        'coverage': commands.run_coverage_cmd,
+        'codeql-bind': commands.run_codeql_bind_cmd,
+        'codeql-enforce': commands.run_codeql_enforce_cmd,
+        'sonar-fetch': commands.run_sonar_fetch_cmd,
+    }
+    return _emit_io_tuple(dispatch[args.command](args))

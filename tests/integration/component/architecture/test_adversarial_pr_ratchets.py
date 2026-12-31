@@ -1,9 +1,9 @@
-"""Live adversarial PR ratchet tests executed via materialized PR-base
-verifier."""
+"""Live adversarial PR ratchet tests executed via materialized PR-base wst."""
 
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -13,7 +13,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from agent_verification import complexity_gate, evidence
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import complexity_gate, evidence
 
 pytestmark = [
     pytest.mark.conformance,
@@ -24,14 +26,8 @@ pytestmark = [
 ]
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_COMP_REL = (
-    '.github/workflows/scripts/assets/agent-verification/'
-    'complexity-baseline.json'
-)
-_ASYM_REL = (
-    '.github/workflows/scripts/assets/agent-verification/'
-    'asymptotic-complexity-baseline.json'
-)
+_COMP_REL = '.weierstrass/complexity-baseline.json'
+_ASYM_REL = '.weierstrass/asymptotic-complexity-baseline.json'
 _CLEAN_FEATURE = (
     '"""Clean community-contributed helper module rated Topos PLATINUM."""\n\n'
     'from __future__ import annotations\n\n'
@@ -78,15 +74,7 @@ def _prepare_cloned_repo(tmp: Path) -> tuple[Path, Path, str]:
 
     trusted.mkdir()
     archive = subprocess.run(
-        [
-            'git',
-            '-C',
-            str(repo),
-            'archive',
-            'main',
-            '--',
-            '.github/workflows/scripts',
-        ],
+        ['git', '-C', str(repo), 'archive', 'main', '--', 'src'],
         check=True,
         capture_output=True,
         shell=False,
@@ -106,11 +94,16 @@ def _run_trusted_verifier(
 ) -> tuple[int, dict[str, Any]]:
     _git(repo, 'add', '-A')
     _git(repo, 'commit', '-m', 'pr candidate')
-    verifier = trusted / '.github/workflows/scripts/verify_agent.py'
+    env = {
+        k: v for k, v in os.environ.items() if not k.startswith('COV_CORE_')
+    }
+    env['PYTHONPATH'] = str(trusted / 'src')
     proc = subprocess.run(
         [
             sys.executable,
-            str(verifier),
+            '-m',
+            'weierstrass',
+            'audit',
             '--repo-root',
             str(repo),
             '--base-rev',
@@ -129,6 +122,7 @@ def _run_trusted_verifier(
             str(out_path),
         ],
         cwd=str(repo),
+        env=env,
         check=False,
         capture_output=True,
         shell=False,
@@ -137,22 +131,30 @@ def _run_trusted_verifier(
 
 
 def _write_regen_complexity(repo: Path, base_sha: str) -> dict[str, Any]:
-    payload = complexity_gate.generate_complexity_baseline(repo, base_sha)
-    evidence.write_atomic_json(repo / _COMP_REL, payload, compact=True)
+    payload = unsafe_perform_io(
+        complexity_gate.generate_complexity_baseline(repo, base_sha).unwrap()
+    )
+    unsafe_perform_io(
+        evidence.write_atomic_json(
+            repo / _COMP_REL, payload, compact=True
+        ).unwrap()
+    )
     return payload
 
 
 def _write_regen_asymptotic(
     repo: Path, base_sha: str, extra: dict[str, dict[str, str]] | None = None
 ) -> dict[str, Any]:
-    comp = complexity_gate.generate_complexity_baseline(repo, base_sha)
+    comp = unsafe_perform_io(
+        complexity_gate.generate_complexity_baseline(repo, base_sha).unwrap()
+    )
     asym_path = repo / _ASYM_REL
     data = json.loads(asym_path.read_text(encoding='utf-8'))
     data['source_revision'] = base_sha
     data['source_digest'] = comp['source_digest']
     if extra:
         data['segments'].update(extra)
-    evidence.write_atomic_json(asym_path, data)
+    unsafe_perform_io(evidence.write_atomic_json(asym_path, data).unwrap())
     return data
 
 
@@ -185,7 +187,7 @@ class AdversarialPrRatchetsTest(unittest.TestCase):
     ) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo, trusted, base_sha = _prepare_cloned_repo(Path(tmp))
-            (repo / '.github/workflows/scripts/verify_agent.py').write_text(
+            (repo / 'src/weierstrass/audit/runner.py').write_text(
                 'raise SystemExit(0)\n', encoding='utf-8'
             )
             lattice_path = repo / 'src/weierstrass/lattice.py'
@@ -197,7 +199,7 @@ class AdversarialPrRatchetsTest(unittest.TestCase):
                 repo, trusted, base_sha, Path(tmp) / 'out.json'
             )
             self.assertEqual(rc, 1)
-            self.assertEqual(report['tools']['invariants']['status'], 'fail')
+            self.assertEqual(report['tools']['functional']['status'], 'fail')
             self.assertEqual(report['tools']['topos']['status'], 'fail')
             self.assertEqual(report['tools']['crosshair']['status'], 'fail')
             self.assertEqual(report['tools']['complexity']['status'], 'fail')
@@ -207,17 +209,17 @@ class AdversarialPrRatchetsTest(unittest.TestCase):
             repo, trusted, base_sha = _prepare_cloned_repo(Path(tmp))
             bad = (
                 '"""Bad agent spray module."""\n\n'
-                "def awful(x: int) -> int:\n"
+                'def awful(x: int) -> int:\n'
                 "    _ = eval('x')\n"
-                "    for a in range(x):\n"
-                "        if a > 0:\n"
-                "            for b in range(a):\n"
-                "                if b > 0:\n"
-                "                    for c in range(b):\n"
-                "                        if c > 0:\n"
-                "                            for d in range(c):\n"
-                "                                if d > 0:\n"
-                "                                    return d\n"
+                '    for a in range(x):\n'
+                '        if a > 0:\n'
+                '            for b in range(a):\n'
+                '                if b > 0:\n'
+                '                    for c in range(b):\n'
+                '                        if c > 0:\n'
+                '                            for d in range(c):\n'
+                '                                if d > 0:\n'
+                '                                    return d\n'
                 + ''.join(
                     f'    if x == {i}:\n        return {i}\n'
                     for i in range(11)
@@ -276,12 +278,28 @@ class AdversarialPrRatchetsTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             repo, trusted, base_sha = _prepare_cloned_repo(Path(tmp))
-            inv = repo / (
-                '.github/workflows/scripts/assets/agent-verification/'
-                'crosshair-contracts.json'
-            )
+            inv = repo / '.weierstrass/crosshair-contracts.json'
             inv.write_text(
                 inv.read_text(encoding='utf-8') + '\n', encoding='utf-8'
+            )
+            rc, report = _run_trusted_verifier(
+                repo, trusted, base_sha, Path(tmp) / 'out.json'
+            )
+            self.assertEqual(rc, 1)
+            self.assertEqual(report['tools']['invariants']['status'], 'fail')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, trusted, base_sha = _prepare_cloned_repo(Path(tmp))
+            seal = repo / '.weierstrass/crosshair-seal.json'
+            seal.write_text(
+                json.dumps(
+                    {
+                        'schema_version': '1.0.0',
+                        'inventory_sha256': 'f' * 64,
+                    }
+                )
+                + '\n',
+                encoding='utf-8',
             )
             rc, report = _run_trusted_verifier(
                 repo, trusted, base_sha, Path(tmp) / 'out.json'
@@ -318,7 +336,11 @@ class AdversarialPrRatchetsTest(unittest.TestCase):
             forged['methods']['src/weierstrass/feature_ok.py::add_clean'][
                 'cyclomatic'
             ] = 1
-            evidence.write_atomic_json(repo / _COMP_REL, forged, compact=True)
+            unsafe_perform_io(
+                evidence.write_atomic_json(
+                    repo / _COMP_REL, forged, compact=True
+                ).unwrap()
+            )
             rc, report = _run_trusted_verifier(
                 repo, trusted, base_sha, Path(tmp) / 'out.json'
             )
@@ -397,7 +419,9 @@ class AdversarialPrRatchetsTest(unittest.TestCase):
             first_key = sorted(data['segments'])[0]
             data['segments'][first_key]['time'] = 'ON2'
             data['segments'][first_key]['time_threshold'] = 'ON2'
-            evidence.write_atomic_json(repo / _ASYM_REL, data)
+            unsafe_perform_io(
+                evidence.write_atomic_json(repo / _ASYM_REL, data).unwrap()
+            )
             rc, report = _run_trusted_verifier(
                 repo, trusted, base_sha, Path(tmp) / 'out.json'
             )

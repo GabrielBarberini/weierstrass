@@ -8,7 +8,10 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import semgrep_gate
+from returns.io import IOResult, IOSuccess
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import semgrep_gate
 
 pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 
@@ -21,8 +24,10 @@ class SemgrepGateTest(unittest.TestCase):
 
     def test_no_eligible_when_no_python_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            status, findings = semgrep_gate.verify_semgrep(
-                Path(tmp), ['README.md'], Path(tmp)
+            status, findings = unsafe_perform_io(
+                semgrep_gate.verify_semgrep(
+                    Path(tmp), ['README.md'], Path(tmp)
+                ).unwrap()
             )
             self.assertEqual(status, 'no-eligible')
             self.assertEqual(findings, [])
@@ -34,11 +39,15 @@ class SemgrepGateTest(unittest.TestCase):
 
             def ok_runner(
                 _r: Path, _f: list[str], _d: Path
-            ) -> tuple[int, str, str]:
-                return 0, json.dumps({'results': [], 'errors': []}), ''
+            ) -> IOResult[tuple[int, str, str], str]:
+                return IOSuccess(
+                    (0, json.dumps({'results': [], 'errors': []}), '')
+                )
 
-            status, findings = semgrep_gate.verify_semgrep(
-                root, ['a.py'], root, runner_fn=ok_runner
+            status, findings = unsafe_perform_io(
+                semgrep_gate.verify_semgrep(
+                    root, ['a.py'], root, runner_fn=ok_runner
+                ).unwrap()
             )
             self.assertEqual((status, findings), ('pass', []))
 
@@ -55,21 +64,25 @@ class SemgrepGateTest(unittest.TestCase):
 
             def bad_runner(
                 _r: Path, _f: list[str], _d: Path
-            ) -> tuple[int, str, str]:
-                return 1, json.dumps(hit), ''
+            ) -> IOResult[tuple[int, str, str], str]:
+                return IOSuccess((1, json.dumps(hit), ''))
 
-            status, findings = semgrep_gate.verify_semgrep(
-                root, ['a.py'], root, runner_fn=bad_runner
+            status, findings = unsafe_perform_io(
+                semgrep_gate.verify_semgrep(
+                    root, ['a.py'], root, runner_fn=bad_runner
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')
             self.assertIn('rule.x', findings[0]['message'])
 
             def corrupt_runner(
                 _r: Path, _f: list[str], _d: Path
-            ) -> tuple[int, str, str]:
-                return 0, '{not-json', ''
+            ) -> IOResult[tuple[int, str, str], str]:
+                return IOSuccess((0, '{not-json', ''))
 
-            status, _ = semgrep_gate.verify_semgrep(
-                root, ['a.py'], root, runner_fn=corrupt_runner
+            status, _ = unsafe_perform_io(
+                semgrep_gate.verify_semgrep(
+                    root, ['a.py'], root, runner_fn=corrupt_runner
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')

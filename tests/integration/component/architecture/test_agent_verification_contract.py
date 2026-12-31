@@ -13,7 +13,7 @@ import pytest
 pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_ASSET_DIR = _REPO_ROOT / '.github/workflows/scripts/assets/agent-verification'
+_ASSET_DIR = _REPO_ROOT / '.weierstrass'
 
 
 class AgentVerificationContractTest(unittest.TestCase):
@@ -22,7 +22,7 @@ class AgentVerificationContractTest(unittest.TestCase):
 
     def test_ci_workflow_contract(self) -> None:
         """Enforce CI triggers, read permissions, flags, CodeQL isolation, and
-        archive steps."""
+        wst invocation."""
         wf = (_REPO_ROOT / '.github/workflows/ci.yml').read_text(
             encoding='utf-8'
         )
@@ -45,7 +45,7 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('lean-asymptotic-proofs:', wf)
         self.assertIn('sonar-audit:', wf)
         self.assertNotIn('ENABLE_SONAR_GATE', wf)
-        self.assertIn('fetch_sonarcloud_issues.py', wf)
+        self.assertIn('/tmp/trusted-venv/bin/wst sonar-fetch', wf)
         self.assertIn('--sonar-issues', wf)
         self.assertNotIn('docs.krv.ai/topos/install.sh', wf)
         self.assertIn('sha256sum -c', wf)
@@ -53,29 +53,22 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('--only-binary :all:', wf)
         self.assertEqual(wf.count('upload: never'), 2)
         self.assertEqual(wf.count('if: ${{ !cancelled() }}'), 2)
-        self.assertIn('bind_codeql_source_root.py', wf)
-        self.assertIn('enforce_codeql_quality.py', wf)
+        self.assertIn('/tmp/trusted-venv/bin/wst codeql-bind', wf)
+        self.assertIn('/tmp/trusted-venv/bin/wst codeql-enforce', wf)
+        self.assertIn('/tmp/trusted-venv/bin/wst audit', wf)
+        self.assertIn('/tmp/trusted-venv/bin/wst coverage', wf)
         self.assertIn('flake8', wf)
         self.assertIn('pylint', wf)
         self.assertIn('codecov/codecov-action@', wf)
         self.assertIn('CODECOV_TOKEN', wf)
-        self.assertIn(
-            '/tmp/trusted-base/.github/workflows/scripts/verify_agent.py', wf
-        )
-        self.assertIn(
-            '/tmp/trusted-base/.github/workflows/scripts/compare_branch_coverage.py',
-            wf,
-        )
-        self.assertIn(
-            '/tmp/trusted-base/.github/workflows/scripts/enforce_codeql_quality.py',
-            wf,
-        )
         self.assertIn('git archive', wf)
+        self.assertFalse((_REPO_ROOT / '.github/workflows/scripts').exists())
 
     def test_toolchain_matches_dockerfile_and_mcp(self) -> None:
         toolchain = json.loads(
             (_ASSET_DIR / 'toolchain.json').read_text(encoding='utf-8')
         )
+        self.assertEqual(toolchain['weierstrass'], '0.2.0')
         df_semgrep = (_REPO_ROOT / 'Dockerfile.semgrep').read_text(
             encoding='utf-8'
         )
@@ -91,9 +84,8 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('USER appuser', df_test)
         self.assertIn('--only-binary :all:', df_test)
         self.assertNotIn('COPY . .', df_test)
-        self.assertIn(
-            'PYTHONPATH=/contract/.github/workflows/scripts', df_test
-        )
+        self.assertIn('COPY .weierstrass ./.weierstrass', df_test)
+        self.assertNotIn('PYTHONPATH=/contract/.github/workflows', df_test)
         mcp = json.loads(
             (_REPO_ROOT / '.mcp.json').read_text(encoding='utf-8')
         )
@@ -133,6 +125,7 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertTrue(
             (_REPO_ROOT / 'proofs/TimeSpace/Asymptotic.lean').is_file()
         )
+        self.assertTrue((_REPO_ROOT / 'docs/architecture.md').is_file())
 
     def test_manifest_and_complexity_baseline_sync(self) -> None:
         manifest = json.loads(
@@ -197,14 +190,20 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('--enforce-topos', wf)
 
     def test_pypi_packaging_and_publish_workflow_contract(self) -> None:
-        """Enforce Hatchling bundling, wst entrypoint, coverage omit, and
-        Trusted Publishing workflow."""
+        """Enforce Hatchling bundling, omission of .github/.prodsec.yml, and
+        Trusted Publishing."""
         pyproject_text = (_REPO_ROOT / 'pyproject.toml').read_text(
             encoding='utf-8'
         )
+        self.assertIn('version = "0.2.0"', pyproject_text)
         self.assertIn('hatchling', pyproject_text)
         self.assertIn('wst = "weierstrass.cli:main"', pyproject_text)
         self.assertIn('omit = ["*/weierstrass/_template/*"]', pyproject_text)
+        self.assertIn('".weierstrass"', pyproject_text)
+        self.assertNotIn(
+            '".github" = "weierstrass/_template/.github"', pyproject_text
+        )
+        self.assertNotIn('".prodsec.yml" = ', pyproject_text)
         publish_path = _REPO_ROOT / '.github/workflows/publish.yml'
         self.assertTrue(publish_path.is_file())
         pub_wf = publish_path.read_text(encoding='utf-8')
@@ -213,3 +212,5 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('pypa/gh-action-pypi-publish@', pub_wf)
         self.assertIn('twine check --strict', pub_wf)
         self.assertIn('wst init', pub_wf)
+        self.assertIn('! -e /tmp/smoke-proj/.github', pub_wf)
+        self.assertIn('! -e /tmp/smoke-proj/.prodsec.yml', pub_wf)

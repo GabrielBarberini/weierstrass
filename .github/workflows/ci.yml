@@ -33,24 +33,29 @@ jobs:
             echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Materialize trusted-base scripts and assets via git archive
+      - name: Install trusted-base weierstrass CLI into isolated venv
         run: |
           set -euo pipefail
           BASE_REV="${{ steps.base.outputs.rev }}"
-          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
-            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
           else
-            mkdir -p /tmp/trusted-base/.github/workflows
-            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+            git archive HEAD | tar -x -C /tmp/trusted-base
           fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
 
       - name: Build pinned Semgrep container (semgrep==1.172.0)
         run: docker build -f Dockerfile.semgrep -t weierstrass-semgrep:1.172.0 .
 
-      - name: Run trusted-base stdlib verifier
+      - name: Run trusted-base wst audit
         run: |
-          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+          /tmp/trusted-venv/bin/wst audit \
             --repo-root . \
             --base-rev "${{ steps.base.outputs.rev }}" \
             --head-rev "${{ github.sha }}" \
@@ -81,13 +86,13 @@ jobs:
           install -m 0755 /tmp/topos-linux-amd64 "$HOME/.local/bin/topos"
           rm -f /tmp/topos-linux-amd64
           export PATH="$HOME/.local/bin:$PATH"
-          topos evaluate src .github/workflows/scripts -r --no-composable --json > topos-cli-report.json
+          topos evaluate src -r --no-composable --json > topos-cli-report.json
           python3 - <<'PY'
           import json
           import sys
 
           BOUNDARY_FILES = {
-              ".github/workflows/scripts/agent_verification/git_base.py",
+              "src/weierstrass/audit/git_base.py",
               "src/weierstrass/scaffolder.py",
           }
           data = json.load(open("topos-cli-report.json", encoding="utf-8"))
@@ -131,14 +136,13 @@ jobs:
       - name: Run formatting, lint, strict mypy, and Vulture
         run: |
           python3 -m pip install --no-cache-dir --only-binary :all: black==25.1.0 flake8==7.5.0 mypy==2.5.0 pydantic==2.14.4 pylint==4.2.1 pytest==8.3.5 returns==0.31.0 ruff==0.9.9 vulture==2.14
-          black --check src tests .github/workflows/scripts
-          ruff check src tests .github/workflows/scripts
-          flake8 --ignore E203,E741,E501,E402,F401,W503,C0414 src .github/workflows/scripts
+          black --check src tests
+          ruff check src tests
+          flake8 --ignore E203,E741,E501,E402,F401,W503,C0414 src
           flake8 --ignore E203,E501,E402,F401,W503,C0414 tests
-          PYTHONPATH=src:.github/workflows/scripts pylint src/weierstrass .github/workflows/scripts tests
+          PYTHONPATH=src pylint src/weierstrass tests
           mypy --strict src/weierstrass
-          mypy --strict .github/workflows/scripts/agent_verification
-          vulture src tests .github/workflows/scripts --min-confidence 80
+          vulture src tests --min-confidence 80
 
   branch-coverage:
     name: Installed-Wheel Branch Coverage
@@ -163,17 +167,22 @@ jobs:
             echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Materialize trusted-base coverage gate via git archive
+      - name: Install trusted-base weierstrass CLI into isolated venv
         run: |
           set -euo pipefail
           BASE_REV="${{ steps.base.outputs.rev }}"
-          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
-            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
           else
-            mkdir -p /tmp/trusted-base/.github/workflows
-            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+            git archive HEAD | tar -x -C /tmp/trusted-base
           fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
 
       - name: Run installed-wheel Docker test suite and compare against PR-base floor
         run: |
@@ -181,9 +190,9 @@ jobs:
           mkdir -p .coverage-out
           docker build -f Dockerfile.test -t weierstrass-test:ci .
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/.coverage-out:/coverage-out" weierstrass-test:ci
-          python3 /tmp/trusted-base/.github/workflows/scripts/compare_branch_coverage.py \
+          /tmp/trusted-venv/bin/wst coverage \
             --repo-root . \
-            --baseline /tmp/trusted-base/.github/workflows/scripts/assets/agent-verification/branch-coverage-baseline.json \
+            --baseline /tmp/trusted-base/.weierstrass/branch-coverage-baseline.json \
             --export .coverage-out/coverage.json
 
       - name: Normalize installed-wheel paths for Codecov
@@ -243,28 +252,33 @@ jobs:
             echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Materialize trusted-base CrossHair verifier via git archive
+      - name: Install trusted-base weierstrass CLI into isolated venv
         run: |
           set -euo pipefail
           BASE_REV="${{ steps.base.outputs.rev }}"
-          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
-            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
           else
-            mkdir -p /tmp/trusted-base/.github/workflows
-            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+            git archive HEAD | tar -x -C /tmp/trusted-base
           fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
 
       - name: Install locked CrossHair import surface
         run: |
-          python3 -m pip install --no-cache-dir --only-binary :all: build==1.2.2.post1 crosshair-tool==0.0.80 pydantic==2.14.4 returns==0.31.0
+          python3 -m pip install --no-cache-dir --only-binary :all: crosshair-tool==0.0.80 pydantic==2.14.4 returns==0.31.0
           python3 -m build --wheel --outdir /tmp/ch-dist
           python3 -m pip install --no-cache-dir --only-binary :all: --no-deps /tmp/ch-dist/*.whl
           rm -rf /tmp/ch-dist
 
       - name: Run sealed trusted-base CrossHair verifier
         run: |
-          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+          /tmp/trusted-venv/bin/wst audit \
             --repo-root . \
             --base-rev "${{ steps.base.outputs.rev }}" \
             --head-rev "${{ github.sha }}" \
@@ -302,17 +316,22 @@ jobs:
             echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Materialize trusted-base scripts and assets via git archive
+      - name: Install trusted-base weierstrass CLI into isolated venv
         run: |
           set -euo pipefail
           BASE_REV="${{ steps.base.outputs.rev }}"
-          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
-            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
           else
-            mkdir -p /tmp/trusted-base/.github/workflows
-            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+            git archive HEAD | tar -x -C /tmp/trusted-base
           fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
 
       - name: Cache Lean 4.16.0 minimal kernel
         id: lean-cache
@@ -346,7 +365,7 @@ jobs:
           LEAN_BIN: /home/runner/.local/lean/bin/lean
         run: |
           /home/runner/.local/lean/bin/lean --version
-          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+          /tmp/trusted-venv/bin/wst audit \
             --repo-root . \
             --base-rev "${{ steps.base.outputs.rev }}" \
             --head-rev "${{ github.sha }}" \
@@ -355,7 +374,10 @@ jobs:
             --require-lean \
             --output agent-verification-asymptotic.json
           python3 -m pip install --no-cache-dir --only-binary :all: pytest==8.3.5
-          PYTHONPATH=/tmp/trusted-base/.github/workflows/scripts pytest \
+          python3 -m build --wheel --outdir /tmp/cand-dist
+          python3 -m pip install --no-cache-dir --only-binary :all: /tmp/cand-dist/*.whl
+          rm -rf /tmp/cand-dist
+          pytest \
             tests/integration/component/architecture/test_asymptotic_lean_contract.py \
             tests/unit/test_agent_verification/test_asymptotic_gate.py
 
@@ -375,6 +397,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+
       - name: Resolve trusted base revision
         id: base
         run: |
@@ -384,23 +411,22 @@ jobs:
             echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Materialize trusted-base CodeQL config and enforcer via git archive
+      - name: Install trusted-base weierstrass CLI and CodeQL config
         run: |
           set -euo pipefail
           BASE_REV="${{ steps.base.outputs.rev }}"
-          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
-            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
           else
-            mkdir -p /tmp/trusted-base/.github/workflows
-            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+            git archive HEAD | tar -x -C /tmp/trusted-base
           fi
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/codeql)" ]; then
-            git archive "$BASE_REV" -- .github/codeql | tar -x -C /tmp/trusted-base
-          else
-            mkdir -p /tmp/trusted-base/.github
-            cp -r .github/codeql /tmp/trusted-base/.github/codeql
-          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
           mkdir -p .github/codeql
           cp /tmp/trusted-base/.github/codeql/trusted-config.yml .github/codeql/.trusted-base-config.yml
 
@@ -440,24 +466,20 @@ jobs:
           if [ -z "$DB_DIR" ] && [ -f /tmp/codeql-db-trusted/codeql-database.yml ]; then
             DB_DIR="/tmp/codeql-db-trusted"
           fi
-          if [ -f /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py ]; then
-            if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-trusted-resolve.json; then
-              if ! python3 /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py \
-                --sarif "$SARIF_IN" \
-                --resolve-json /tmp/codeql-trusted-resolve.json \
-                --checkout-root . \
-                --output "$SARIF_BOUND"; then
-                BIND_FAILED="--analysis-failed"
-                SARIF_BOUND="$SARIF_IN"
-              fi
-            else
+          if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-trusted-resolve.json; then
+            if ! /tmp/trusted-venv/bin/wst codeql-bind \
+              --sarif "$SARIF_IN" \
+              --resolve-json /tmp/codeql-trusted-resolve.json \
+              --checkout-root . \
+              --output "$SARIF_BOUND"; then
               BIND_FAILED="--analysis-failed"
               SARIF_BOUND="$SARIF_IN"
             fi
           else
+            BIND_FAILED="--analysis-failed"
             SARIF_BOUND="$SARIF_IN"
           fi
-          python3 /tmp/trusted-base/.github/workflows/scripts/enforce_codeql_quality.py \
+          /tmp/trusted-venv/bin/wst codeql-enforce \
             --repo-root . \
             --sarif "$SARIF_BOUND" \
             --policy /tmp/trusted-base/.github/codeql/fixture-dispositions.json \
@@ -480,6 +502,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+
       - name: Resolve trusted base revision
         id: base
         run: |
@@ -489,23 +516,22 @@ jobs:
             echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Materialize trusted-base CodeQL enforcer and policy via git archive
+      - name: Install trusted-base weierstrass CLI into isolated venv
         run: |
           set -euo pipefail
           BASE_REV="${{ steps.base.outputs.rev }}"
-          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
-            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
           else
-            mkdir -p /tmp/trusted-base/.github/workflows
-            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+            git archive HEAD | tar -x -C /tmp/trusted-base
           fi
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/codeql)" ]; then
-            git archive "$BASE_REV" -- .github/codeql | tar -x -C /tmp/trusted-base
-          else
-            mkdir -p /tmp/trusted-base/.github
-            cp -r .github/codeql /tmp/trusted-base/.github/codeql
-          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
 
       - name: Initialize CodeQL 2.27.3 (candidate config)
         id: init
@@ -542,24 +568,20 @@ jobs:
           if [ -z "$DB_DIR" ] && [ -f /tmp/codeql-db-candidate/codeql-database.yml ]; then
             DB_DIR="/tmp/codeql-db-candidate"
           fi
-          if [ -f /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py ]; then
-            if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-candidate-resolve.json; then
-              if ! python3 /tmp/trusted-base/.github/workflows/scripts/bind_codeql_source_root.py \
-                --sarif "$SARIF_IN" \
-                --resolve-json /tmp/codeql-candidate-resolve.json \
-                --checkout-root . \
-                --output "$SARIF_BOUND"; then
-                BIND_FAILED="--analysis-failed"
-                SARIF_BOUND="$SARIF_IN"
-              fi
-            else
+          if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-candidate-resolve.json; then
+            if ! /tmp/trusted-venv/bin/wst codeql-bind \
+              --sarif "$SARIF_IN" \
+              --resolve-json /tmp/codeql-candidate-resolve.json \
+              --checkout-root . \
+              --output "$SARIF_BOUND"; then
               BIND_FAILED="--analysis-failed"
               SARIF_BOUND="$SARIF_IN"
             fi
           else
+            BIND_FAILED="--analysis-failed"
             SARIF_BOUND="$SARIF_IN"
           fi
-          python3 /tmp/trusted-base/.github/workflows/scripts/enforce_codeql_quality.py \
+          /tmp/trusted-venv/bin/wst codeql-enforce \
             --repo-root . \
             --sarif "$SARIF_BOUND" \
             --policy /tmp/trusted-base/.github/codeql/fixture-dispositions.json \
@@ -596,34 +618,35 @@ jobs:
             echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Materialize trusted-base Sonar verifier via git archive
+      - name: Install trusted-base weierstrass CLI into isolated venv
         run: |
           set -euo pipefail
           BASE_REV="${{ steps.base.outputs.rev }}"
-          rm -rf /tmp/trusted-base && mkdir -p /tmp/trusted-base
-          if [ -n "$(git ls-tree "$BASE_REV" -- .github/workflows/scripts)" ]; then
-            git archive "$BASE_REV" -- .github/workflows/scripts | tar -x -C /tmp/trusted-base
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
           else
-            mkdir -p /tmp/trusted-base/.github/workflows
-            cp -r .github/workflows/scripts /tmp/trusted-base/.github/workflows/scripts
+            git archive HEAD | tar -x -C /tmp/trusted-base
           fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
 
       - name: Export live SonarCloud open issues
         run: |
           set -euo pipefail
-          FETCHER="/tmp/trusted-base/.github/workflows/scripts/fetch_sonarcloud_issues.py"
-          if [ ! -f "$FETCHER" ]; then
-            FETCHER=".github/workflows/scripts/fetch_sonarcloud_issues.py"
-          fi
           SONAR_PROJECT_KEY="${{ vars.SONAR_PROJECT_KEY || format('{0}_{1}', github.repository_owner, github.event.repository.name) }}"
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            python3 "$FETCHER" \
+            /tmp/trusted-venv/bin/wst sonar-fetch \
               --project-key "$SONAR_PROJECT_KEY" \
               --pull-request "${{ github.event.pull_request.number }}" \
               --commit-sha "${{ github.event.pull_request.head.sha }}" \
               --output sonar-issues.json
           else
-            python3 "$FETCHER" \
+            /tmp/trusted-venv/bin/wst sonar-fetch \
               --project-key "$SONAR_PROJECT_KEY" \
               --branch "${{ github.ref_name }}" \
               --commit-sha "${{ github.sha }}" \
@@ -632,7 +655,7 @@ jobs:
 
       - name: Run trusted-base Sonar floor verifier
         run: |
-          python3 /tmp/trusted-base/.github/workflows/scripts/verify_agent.py \
+          /tmp/trusted-venv/bin/wst audit \
             --repo-root . \
             --base-rev "${{ steps.base.outputs.rev }}" \
             --head-rev "${{ github.sha }}" \

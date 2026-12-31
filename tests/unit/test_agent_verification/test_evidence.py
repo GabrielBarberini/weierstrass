@@ -9,7 +9,9 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import evidence
+from returns.result import Failure
+
+from weierstrass.audit import evidence
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -37,7 +39,9 @@ class EvidenceTest(unittest.TestCase):
     def test_compact_json_budget(self) -> None:
         """Serialize sorted compact JSON with one trailing newline and enforce
         max_bytes."""
-        raw = evidence.dump_compact_json({'b': 1, 'a': 2})
+        raw = evidence.dump_compact_json({'b': 1, 'a': 2}).unwrap()
         self.assertEqual(raw, b'{"a":2,"b":1}\n')
-        with self.assertRaises(ValueError):
-            evidence.dump_compact_json({'pad': 'x' * 200}, max_bytes=100)
+        self.assertIsInstance(
+            evidence.dump_compact_json({'pad': 'x' * 200}, max_bytes=100),
+            Failure,
+        )

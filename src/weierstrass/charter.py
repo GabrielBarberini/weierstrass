@@ -23,10 +23,7 @@ __all__ = [
 ]
 
 DEFAULT_PROTECTED_PATHS = (
-    '.github/workflows/',
-    '.github/codeql/',
-    '.github/workflows/scripts/',
-    '.prodsec.yml',
+    '.weierstrass/',
     '.topos.toml',
     '.mcp.json',
     '.agents/',
@@ -36,8 +33,8 @@ DEFAULT_PROTECTED_PATHS = (
     'proofs/',
 )
 DEFAULT_GENERATED_CANDIDATE_PATHS = (
-    '.github/workflows/scripts/assets/agent-verification/complexity-baseline.json',
-    '.github/workflows/scripts/assets/agent-verification/asymptotic-complexity-baseline.json',
+    '.weierstrass/complexity-baseline.json',
+    '.weierstrass/asymptotic-complexity-baseline.json',
 )
 _REQUIRED_TEXT_KEYS = (
     'project_name',

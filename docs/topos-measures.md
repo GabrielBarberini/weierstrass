@@ -1,6 +1,6 @@
 # Topos Structural Measures & Heyting Lattice
 
-`weierstrass` integrates the complete **`Krv-Labs/topos`** structural verification system both via official pinned CLI/MCP (`topos==0.18.0`, `topos-mcp==0.15.0`) and a stdlib Python implementation in `.github/workflows/scripts/agent_verification/topos_*.py`.
+`weierstrass` integrates the complete **`Krv-Labs/topos`** structural verification system both via official pinned CLI/MCP (`topos==0.18.0`, `topos-mcp==0.15.0`) and built-in modules in `src/weierstrass/lattice.py` and `src/weierstrass/audit/topos_*.py`.
 
 ## The Four Independent Pillars
 
@@ -38,5 +38,5 @@ The project-level verdict is the **Heyting meet** across all evaluated files, so
 
 ## Execution
 
-- Official `topos 0.18.0` evaluates `SIMPLE`, `SECURE`, and `NAVIGABLE` via `topos evaluate --no-composable`.
-- `.github/workflows/scripts/agent_verification/topos_graph.py` (`build_repo_mdg`) computes the Python Module Dependency Graph via stdlib `ast` and enforces `COMPOSABLE` (`mdg.fan_out <= 10`) on every commit and PR.
+- Official `topos 0.18.0` evaluates `SIMPLE`, `SECURE`, and `NAVIGABLE` via `topos evaluate src -r --no-composable`.
+- `src/weierstrass/audit/topos_graph.py` (`build_repo_mdg`) computes the Python Module Dependency Graph via stdlib `ast` and enforces `COMPOSABLE` (`mdg.fan_out <= 10`) on every commit and PR via `wst audit`.

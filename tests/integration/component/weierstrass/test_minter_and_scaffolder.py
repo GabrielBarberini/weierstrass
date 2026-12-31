@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,31 +25,10 @@ class MinterAndScaffolderTest(unittest.TestCase):
     def test_minter_and_scaffolder_edge_cases(self) -> None:
         """Handle missing contract/asymptotic assets, no-git init, and invalid
         slugs."""
-        saved_path = list(sys.path)
-        saved_mods = {
-            k: v
-            for k, v in sys.modules.items()
-            if k == 'agent_verification' or k.startswith('agent_verification.')
-        }
-        try:
-            self._exercise_minter_and_scaffolder()
-        finally:
-            sys.path[:] = saved_path
-            for key in list(sys.modules):
-                if key == 'agent_verification' or key.startswith(
-                    'agent_verification.'
-                ):
-                    sys.modules.pop(key, None)
-            sys.modules.update(saved_mods)
-
-    def _exercise_minter_and_scaffolder(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'minimal'
-            scripts_dest = root / '.github/workflows/scripts'
-            shutil.copytree(
-                _TEMPLATE_ROOT / '.github/workflows/scripts', scripts_dest
-            )
-            asset_dir = scripts_dest / 'assets/agent-verification'
+            asset_dir = root / '.weierstrass'
+            shutil.copytree(_TEMPLATE_ROOT / '.weierstrass', asset_dir)
             (asset_dir / 'crosshair-contracts.json').unlink()
             (asset_dir / 'asymptotic-complexity-baseline.json').unlink()
             (root / 'pyproject.toml').write_text(
@@ -89,7 +67,7 @@ class MinterAndScaffolderTest(unittest.TestCase):
             target_no_git = Path(tmp) / 'no-git-proj'
             minimal_tpl = Path(tmp) / 'min-tpl'
             shutil.copytree(
-                _TEMPLATE_ROOT / '.github', minimal_tpl / '.github'
+                _TEMPLATE_ROOT / '.weierstrass', minimal_tpl / '.weierstrass'
             )
             no_git_res = scaffolder.scaffold_project(
                 target_no_git,
@@ -102,6 +80,8 @@ class MinterAndScaffolderTest(unittest.TestCase):
             )
             self.assertIsInstance(no_git_res, IOSuccess)
             self.assertFalse((target_no_git / '.git').exists())
+            self.assertFalse((target_no_git / '.github').exists())
+            self.assertFalse((target_no_git / '.prodsec.yml').exists())
 
             bad_res = scaffolder.scaffold_project(
                 Path(tmp) / 'bad',

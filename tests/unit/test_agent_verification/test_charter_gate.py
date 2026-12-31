@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import charter_gate
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import charter_gate
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -50,44 +52,53 @@ class CharterGateTest(unittest.TestCase):
             )
             charter = self._charter_bytes()
 
-            status, findings = charter_gate.verify_invariant_charter(
-                root, charter, ['src/demo/core.py'], ['src/demo/core.py']
+            status, findings = unsafe_perform_io(
+                charter_gate.verify_invariant_charter(
+                    root, charter, ['src/demo/core.py'], ['src/demo/core.py']
+                ).unwrap()
             )
             self.assertEqual((status, findings), ('pass', []))
 
-            # Protected path edit blocks unless allowed
-            status_p, _ = charter_gate.verify_invariant_charter(
-                root, charter, ['AGENTS.md'], ['src/demo/core.py']
+            status_p, _ = unsafe_perform_io(
+                charter_gate.verify_invariant_charter(
+                    root, charter, ['AGENTS.md'], ['src/demo/core.py']
+                ).unwrap()
             )
             self.assertEqual(status_p, 'fail')
-            status_ok, _ = charter_gate.verify_invariant_charter(
-                root,
-                charter,
-                ['AGENTS.md'],
-                ['src/demo/core.py'],
-                allow_protected_edits=True,
+            status_ok, _ = unsafe_perform_io(
+                charter_gate.verify_invariant_charter(
+                    root,
+                    charter,
+                    ['AGENTS.md'],
+                    ['src/demo/core.py'],
+                    allow_protected_edits=True,
+                ).unwrap()
             )
             self.assertEqual(status_ok, 'pass')
 
-            # Out-of-root python file and scope cap block
-            status_r, _ = charter_gate.verify_invariant_charter(
-                root, charter, ['rogue/x.py'], ['src/demo/core.py']
+            status_r, _ = unsafe_perform_io(
+                charter_gate.verify_invariant_charter(
+                    root, charter, ['rogue/x.py'], ['src/demo/core.py']
+                ).unwrap()
             )
             self.assertEqual(status_r, 'fail')
-            status_c, _ = charter_gate.verify_invariant_charter(
-                root,
-                charter,
-                [f'docs/f{i}.md' for i in range(6)],
-                ['src/demo/core.py'],
+            status_c, _ = unsafe_perform_io(
+                charter_gate.verify_invariant_charter(
+                    root,
+                    charter,
+                    [f'docs/f{i}.md' for i in range(6)],
+                    ['src/demo/core.py'],
+                ).unwrap()
             )
             self.assertEqual(status_c, 'fail')
 
-            # Layer boundary violation blocks
             (root / 'src/demo/core.py').write_text(
                 'import demo.cli\n', encoding='utf-8'
             )
-            status_l, findings_l = charter_gate.verify_invariant_charter(
-                root, charter, ['src/demo/core.py'], ['src/demo/core.py']
+            status_l, findings_l = unsafe_perform_io(
+                charter_gate.verify_invariant_charter(
+                    root, charter, ['src/demo/core.py'], ['src/demo/core.py']
+                ).unwrap()
             )
             self.assertEqual(status_l, 'fail')
             self.assertTrue(

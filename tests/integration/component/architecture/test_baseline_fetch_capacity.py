@@ -10,7 +10,11 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import evidence, git_base
+from returns.io import IOFailure
+from returns.result import Failure
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import evidence, git_base
 
 pytestmark = [
     pytest.mark.conformance,
@@ -45,16 +49,13 @@ class BaselineFetchCapacityTest(unittest.TestCase):
             for i in range(16_000)
         }
         payload = {'schema_version': '1.0.0', 'methods': methods}
-        raw = evidence.dump_compact_json(payload)
+        raw = evidence.dump_compact_json(payload).unwrap()
         self.assertGreater(len(raw), 1_000_000)
         self.assertLess(len(raw), 2_000_000)
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            rel = (
-                '.github/workflows/scripts/assets/agent-verification/'
-                'complexity-baseline.json'
-            )
+            rel = '.weierstrass/complexity-baseline.json'
             target = root / rel
             target.parent.mkdir(parents=True)
             target.write_bytes(raw)
@@ -65,10 +66,10 @@ class BaselineFetchCapacityTest(unittest.TestCase):
             _git(root, 'commit', '-m', 'large inventory')
             base_rev = _git(root, 'rev-parse', 'HEAD')
 
-            # Mutate working tree to prove fetch reads from trusted base
-            # revision
             target.write_bytes(b'{"tampered":true}\n')
-            fetched, source = git_base.fetch_base_blob(root, base_rev, rel)
+            fetched, source = unsafe_perform_io(
+                git_base.fetch_base_blob(root, base_rev, rel).unwrap()
+            )
             self.assertEqual(source, 'trusted-base')
             self.assertEqual(len(fetched), len(raw))
             self.assertEqual(
@@ -78,20 +79,20 @@ class BaselineFetchCapacityTest(unittest.TestCase):
                 1,
             )
 
-            # Missing path uses working-tree fallback when enabled
             extra = root / 'first-landing.json'
             extra.write_bytes(b'{}\n')
-            fb_bytes, fb_source = git_base.fetch_base_blob(
-                root, base_rev, 'first-landing.json'
+            fb_bytes, fb_source = unsafe_perform_io(
+                git_base.fetch_base_blob(
+                    root, base_rev, 'first-landing.json'
+                ).unwrap()
             )
             self.assertEqual(fb_source, 'working-tree-fallback')
             self.assertEqual(fb_bytes, b'{}\n')
 
-            # Invalid base revision fails closed
-            with self.assertRaises(git_base.TrustedBaseError):
-                git_base.fetch_base_blob(root, 'deadbeef' * 5, rel)
+            self.assertIsInstance(
+                git_base.fetch_base_blob(root, 'deadbeef' * 5, rel), IOFailure
+            )
 
     def test_compact_json_rejects_over_2mb(self) -> None:
         oversized = {'blob': 'x' * 2_000_001}
-        with self.assertRaises(ValueError):
-            evidence.dump_compact_json(oversized)
+        self.assertIsInstance(evidence.dump_compact_json(oversized), Failure)

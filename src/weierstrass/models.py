@@ -122,6 +122,21 @@ class AsymptoticBound(InvariantModel):
     rationale: str = Field(min_length=1)
 
 
+class AuditFinding(InvariantModel):
+    """Canonical finding emitted by built-in wst audit gates."""
+
+    tool: str = Field(min_length=1)
+    path: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+
+
+class CrossHairSeal(InvariantModel):
+    """Protected SHA-256 seal for .weierstrass/crosshair-contracts.json."""
+
+    schema_version: str = Field(min_length=1)
+    inventory_sha256: str = Field(min_length=64, max_length=64)
+
+
 @safe
 def parse_invariant_model(
     model_cls: type[BaseModel], payload: dict[str, Any]

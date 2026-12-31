@@ -11,7 +11,11 @@ import unittest.mock
 from pathlib import Path
 
 import pytest
-from agent_verification import asymptotic_gate
+from returns.io import IOSuccess
+from returns.result import Failure
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import asymptotic_gate
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -37,26 +41,39 @@ def _payload(
     ).encode('utf-8')
 
 
+def _verify(
+    *args: object, **kwargs: object
+) -> tuple[str, list[dict[str, str]], dict[str, object]]:
+    res = asymptotic_gate.verify_asymptotic_complexity(*args, **kwargs)  # type: ignore[arg-type]
+    return unsafe_perform_io(res.unwrap())
+
+
 class AsymptoticGateTest(unittest.TestCase):
     """Cover expression parser, kernel hygiene, 1-to-1 sync, thresholds, and
     ratchets."""
 
     def test_expression_parser_valid_and_invalid(self) -> None:
         self.assertEqual(
-            asymptotic_gate.parse_complexity_expr('O1')[1], (0, 0, 0)
+            asymptotic_gate.parse_complexity_expr('O1').unwrap()[1], (0, 0, 0)
         )
         self.assertEqual(
-            asymptotic_gate.parse_complexity_expr('poly 4')[1], (0, 4, 0)
+            asymptotic_gate.parse_complexity_expr('poly 4').unwrap()[1],
+            (0, 4, 0),
         )
         self.assertEqual(
-            asymptotic_gate.parse_complexity_expr('(OAdd O1 ON)')[1], (0, 1, 0)
+            asymptotic_gate.parse_complexity_expr('(OAdd O1 ON)').unwrap()[1],
+            (0, 1, 0),
         )
         self.assertEqual(
-            asymptotic_gate.parse_complexity_expr('(OMul ON OlogN)')[1],
+            asymptotic_gate.parse_complexity_expr('(OMul ON OlogN)').unwrap()[
+                1
+            ],
             (0, 1, 1),
         )
         self.assertEqual(
-            asymptotic_gate.parse_complexity_expr('(OMax ONLogN OExp)')[1],
+            asymptotic_gate.parse_complexity_expr(
+                '(OMax ONLogN OExp)'
+            ).unwrap()[1],
             (1, 1, 0),
         )
         self.assertTrue(asymptotic_gate.rank_le((0, 1, 0), (0, 1, 1)))
@@ -72,8 +89,11 @@ class AsymptoticGateTest(unittest.TestCase):
             'unknown',
             'OAdd O1',
         ):
-            with self.assertRaises(ValueError, msg=repr(bad)):
-                asymptotic_gate.parse_complexity_expr(bad)
+            self.assertIsInstance(
+                asymptotic_gate.parse_complexity_expr(bad),
+                Failure,
+                msg=repr(bad),
+            )
 
     def test_kernel_hygiene_allows_comments_and_blocks_sorry_axiom(
         self,
@@ -82,23 +102,32 @@ class AsymptoticGateTest(unittest.TestCase):
             root = Path(tmp)
             kernel = root / 'proofs/TimeSpace/Asymptotic.lean'
             self.assertIsNotNone(
-                asymptotic_gate.check_kernel_clean(
-                    root, 'proofs/TimeSpace/Asymptotic.lean'
+                unsafe_perform_io(
+                    asymptotic_gate.check_kernel_clean(
+                        root, 'proofs/TimeSpace/Asymptotic.lean'
+                    ).unwrap()
                 )
             )
             kernel.parent.mkdir(parents=True)
             kernel.write_text(
-                '/- zero sorry, zero axiom -/\n-- no sorry\ndef x := 1\n'
+                '/- zero sorry, zero axiom -/\n-- no sorry\ndef x := 1\n',
+                encoding='utf-8',
             )
             self.assertIsNone(
-                asymptotic_gate.check_kernel_clean(
-                    root, 'proofs/TimeSpace/Asymptotic.lean'
+                unsafe_perform_io(
+                    asymptotic_gate.check_kernel_clean(
+                        root, 'proofs/TimeSpace/Asymptotic.lean'
+                    ).unwrap()
                 )
             )
-            kernel.write_text('theorem bad : True := by sorry\n')
+            kernel.write_text(
+                'theorem bad : True := by sorry\n', encoding='utf-8'
+            )
             self.assertIsNotNone(
-                asymptotic_gate.check_kernel_clean(
-                    root, 'proofs/TimeSpace/Asymptotic.lean'
+                unsafe_perform_io(
+                    asymptotic_gate.check_kernel_clean(
+                        root, 'proofs/TimeSpace/Asymptotic.lean'
+                    ).unwrap()
                 )
             )
 
@@ -119,29 +148,25 @@ class AsymptoticGateTest(unittest.TestCase):
             }
             head_methods = {'src/a.py::f': {'cyclomatic': 1, 'cognitive': 0}}
             base = _payload('d1', {'src/a.py::f': seg})
-            status, findings, meta = (
-                asymptotic_gate.verify_asymptotic_complexity(
-                    root,
-                    base,
-                    base,
-                    head_methods,
-                    'd1',
-                    lean_runner=lambda *_: (True, 'ok'),
-                )
+            status, findings, meta = _verify(
+                root,
+                base,
+                base,
+                head_methods,
+                'd1',
+                lean_runner=lambda *_: IOSuccess((True, 'ok')),
             )
             self.assertEqual(
                 (status, findings, meta['lean_verified']), ('pass', [], True)
             )
 
-            fail_status, fail_findings, _ = (
-                asymptotic_gate.verify_asymptotic_complexity(
-                    root,
-                    base,
-                    base,
-                    head_methods,
-                    'd1',
-                    lean_runner=lambda *_: (False, 'rfl failed'),
-                )
+            fail_status, fail_findings, _ = _verify(
+                root,
+                base,
+                base,
+                head_methods,
+                'd1',
+                lean_runner=lambda *_: IOSuccess((False, 'rfl failed')),
             )
             self.assertEqual(fail_status, 'fail')
             self.assertIn('rfl failed', fail_findings[0]['message'])
@@ -158,13 +183,13 @@ class AsymptoticGateTest(unittest.TestCase):
                     }
                 },
             )
-            status, findings, _ = asymptotic_gate.verify_asymptotic_complexity(
+            status, findings, _ = _verify(
                 root,
                 base,
                 regressed,
                 head_methods,
                 'd1',
-                lean_runner=lambda *_: (True, 'ok'),
+                lean_runner=lambda *_: IOSuccess((True, 'ok')),
             )
             self.assertEqual(status, 'fail')
             msgs = ' | '.join(f['message'] for f in findings)
@@ -172,13 +197,13 @@ class AsymptoticGateTest(unittest.TestCase):
             self.assertIn('space regression', msgs)
 
             missing = _payload('d1', {'src/a.py::stale': seg})
-            status, findings, _ = asymptotic_gate.verify_asymptotic_complexity(
+            status, findings, _ = _verify(
                 root,
                 base,
                 missing,
                 head_methods,
                 'd2',
-                lean_runner=lambda *_: (True, 'ok'),
+                lean_runner=lambda *_: IOSuccess((True, 'ok')),
             )
             self.assertEqual(status, 'fail')
             msgs = ' | '.join(f['message'] for f in findings)
@@ -188,13 +213,13 @@ class AsymptoticGateTest(unittest.TestCase):
 
             weak_def = _payload('d1', {'src/a.py::f': seg}, default_time='ON3')
             self.assertEqual(
-                asymptotic_gate.verify_asymptotic_complexity(
+                _verify(
                     root,
                     base,
                     weak_def,
                     head_methods,
                     'd1',
-                    lean_runner=lambda *_: (True, 'ok'),
+                    lean_runner=lambda *_: IOSuccess((True, 'ok')),
                 )[0],
                 'fail',
             )
@@ -208,20 +233,18 @@ class AsymptoticGateTest(unittest.TestCase):
                 ),
             ):
                 self.assertEqual(
-                    asymptotic_gate.verify_asymptotic_complexity(
+                    _verify(
                         root, base, base, head_methods, 'd1', require_lean=True
                     )[0],
                     'fail',
                 )
-                ok_no_lean, _, meta_no_lean = (
-                    asymptotic_gate.verify_asymptotic_complexity(
-                        root,
-                        base,
-                        base,
-                        head_methods,
-                        'd1',
-                        require_lean=False,
-                    )
+                ok_no_lean, _, meta_no_lean = _verify(
+                    root,
+                    base,
+                    base,
+                    head_methods,
+                    'd1',
+                    require_lean=False,
                 )
                 self.assertEqual(
                     (ok_no_lean, meta_no_lean['lean_verified']),

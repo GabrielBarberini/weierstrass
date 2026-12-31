@@ -8,7 +8,15 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import asymptotic_gate, complexity_gate, git_base
+from returns.result import Failure
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import (
+    DEFAULT_ROOTS,
+    asymptotic_gate,
+    complexity_gate,
+    git_base,
+)
 
 pytestmark = [
     pytest.mark.conformance,
@@ -17,7 +25,7 @@ pytestmark = [
 ]
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
-_ASSET_DIR = _REPO_ROOT / '.github/workflows/scripts/assets/agent-verification'
+_ASSET_DIR = _REPO_ROOT / '.weierstrass'
 _KERNEL_REL = 'proofs/TimeSpace/Asymptotic.lean'
 
 
@@ -39,23 +47,33 @@ class AsymptoticLeanContractTest(unittest.TestCase):
     def test_repo_asymptotic_baseline_verified_by_lean_kernel(self) -> None:
         self._require_lean_or_skip()
         self.assertIsNone(
-            asymptotic_gate.check_kernel_clean(_REPO_ROOT, _KERNEL_REL)
+            unsafe_perform_io(
+                asymptotic_gate.check_kernel_clean(
+                    _REPO_ROOT, _KERNEL_REL
+                ).unwrap()
+            )
         )
         cand_bytes = (
             _ASSET_DIR / 'asymptotic-complexity-baseline.json'
         ).read_bytes()
-        head_methods = complexity_gate._collect_all_scores(
-            _REPO_ROOT, rev=None, roots=complexity_gate.DEFAULT_ROOTS
+        head_methods = unsafe_perform_io(
+            complexity_gate.collect_all_scores(
+                _REPO_ROOT, rev=None, roots=DEFAULT_ROOTS
+            ).unwrap()
         )
-        head_digest = git_base.compute_python_tree_digest(_REPO_ROOT, rev=None)
-        status, findings, meta = asymptotic_gate.verify_asymptotic_complexity(
-            _REPO_ROOT,
-            cand_bytes,
-            cand_bytes,
-            head_methods,
-            head_digest,
-            kernel_rel=_KERNEL_REL,
-            require_lean=True,
+        head_digest = unsafe_perform_io(
+            git_base.compute_python_tree_digest(_REPO_ROOT, rev=None).unwrap()
+        )
+        status, findings, meta = unsafe_perform_io(
+            asymptotic_gate.verify_asymptotic_complexity(
+                _REPO_ROOT,
+                cand_bytes,
+                cand_bytes,
+                head_methods,
+                head_digest,
+                kernel_rel=_KERNEL_REL,
+                require_lean=True,
+            ).unwrap()
         )
         self.assertEqual(status, 'pass', findings)
         self.assertEqual(findings, [])
@@ -66,8 +84,9 @@ class AsymptoticLeanContractTest(unittest.TestCase):
         self,
     ) -> None:
         self._require_lean_or_skip()
-        with self.assertRaises(ValueError):
-            asymptotic_gate.parse_complexity_expr('O(magic)')
+        self.assertIsInstance(
+            asymptotic_gate.parse_complexity_expr('O(magic)'), Failure
+        )
 
         breach_manifest = (
             'import TimeSpace.Asymptotic\n'
@@ -75,8 +94,10 @@ class AsymptoticLeanContractTest(unittest.TestCase):
             'theorem bad_breach : '
             'allSegmentsOk [(OExp, O1, ONLogN, O1)] = true := rfl\n'
         )
-        ok_breach, _ = asymptotic_gate._default_lean_runner(
-            _REPO_ROOT, _KERNEL_REL, breach_manifest
+        ok_breach, _ = unsafe_perform_io(
+            asymptotic_gate.default_lean_runner(
+                _REPO_ROOT, _KERNEL_REL, breach_manifest
+            ).unwrap()
         )
         self.assertFalse(ok_breach)
 
@@ -86,13 +107,16 @@ class AsymptoticLeanContractTest(unittest.TestCase):
             'theorem bad_regress : '
             'allRatchetsOk [(ON, ON2, O1, O1)] = true := rfl\n'
         )
-        ok_regress, _ = asymptotic_gate._default_lean_runner(
-            _REPO_ROOT, _KERNEL_REL, regress_manifest
+        ok_regress, _ = unsafe_perform_io(
+            asymptotic_gate.default_lean_runner(
+                _REPO_ROOT, _KERNEL_REL, regress_manifest
+            ).unwrap()
         )
         self.assertFalse(ok_regress)
 
-        # Ensure baseline file stays valid JSON and carries zero sorry/axiom
         data = json.loads(
-            (_ASSET_DIR / 'asymptotic-complexity-baseline.json').read_text()
+            (_ASSET_DIR / 'asymptotic-complexity-baseline.json').read_text(
+                encoding='utf-8'
+            )
         )
         self.assertEqual(data['proof_kernel'], _KERNEL_REL)

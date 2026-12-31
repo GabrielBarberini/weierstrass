@@ -9,7 +9,9 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import dependency_gate
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import dependency_gate
 
 pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 
@@ -50,8 +52,10 @@ class DependencyAdmissionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             manifest = self._write_repo(root, pyproject, lock)
-            status, findings = dependency_gate.verify_dependency_admission(
-                root, manifest
+            status, findings = unsafe_perform_io(
+                dependency_gate.verify_dependency_admission(
+                    root, manifest
+                ).unwrap()
             )
             self.assertEqual(status, 'pass')
             self.assertEqual(findings, [])
@@ -90,8 +94,10 @@ class DependencyAdmissionTest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 manifest = self._write_repo(root, pyproject, lock)
-                status, findings = dependency_gate.verify_dependency_admission(
-                    root, manifest
+                status, findings = unsafe_perform_io(
+                    dependency_gate.verify_dependency_admission(
+                        root, manifest
+                    ).unwrap()
                 )
                 self.assertEqual(status, 'fail', f'expected fail for {lock!r}')
                 self.assertTrue(findings)
@@ -103,8 +109,10 @@ class DependencyAdmissionTest(unittest.TestCase):
             bad_manifest = json.dumps(
                 {'pyproject_sha256': '0' * 64, 'uv_lock_sha256': '0' * 64}
             ).encode('utf-8')
-            status, findings = dependency_gate.verify_dependency_admission(
-                root, bad_manifest
+            status, findings = unsafe_perform_io(
+                dependency_gate.verify_dependency_admission(
+                    root, bad_manifest
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')
             self.assertEqual(len(findings), 2)

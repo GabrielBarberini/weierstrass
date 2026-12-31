@@ -1,5 +1,4 @@
-"""Scaffolder stamping out self-verifying community repositories from
-weierstrass."""
+"""Scaffolder stamping out self-verifying community repositories."""
 
 from __future__ import annotations
 
@@ -11,17 +10,16 @@ from returns import io, result
 
 from . import charter, interfaces, minter, models, templates
 
-_ASSET_REL = '.github/workflows/scripts/assets/agent-verification'
+_ASSET_REL = '.weierstrass'
 _INIT_FILE = '__init__.py'
 _COPY_ITEMS = (
-    '.github',
+    '.weierstrass',
     '.agents',
     'docs',
     'proofs',
     'Dockerfile.semgrep',
     'Dockerfile.test',
     'Makefile',
-    '.prodsec.yml',
     '.topos.toml',
     '.mcp.json',
     '.gitignore',
@@ -190,7 +188,7 @@ def _write_starter_asymptotic(
 
 
 @io.impure_safe
-def _materialize_repo(
+def _prepare_tree(
     resolved: Path,
     tpl_root: Path,
     project_name: str,
@@ -198,7 +196,6 @@ def _materialize_repo(
     problem_statement: str,
     goals: list[str],
     maintainer: str,
-    init_git: bool,
 ) -> Path:
     resolved.mkdir(parents=True, exist_ok=True)
     _copy_template_assets(tpl_root, resolved)
@@ -208,35 +205,62 @@ def _materialize_repo(
     _write_project_policies(
         resolved, project_name, slug, problem_statement, goals, maintainer
     )
-    minter.mint_repository_baselines(resolved, '0' * 40, seal_crosshair=True)
-    _write_starter_asymptotic(resolved, tpl_root, '0' * 40)
-    if init_git:
-        _run_git(resolved, ['init', '-b', 'main'])
-        _run_git(resolved, ['config', 'user.name', 'weierstrass-bot'])
-        _run_git(
-            resolved, ['config', 'user.email', 'weierstrass@example.invalid']
-        )
-        _run_git(resolved, ['add', '.'])
-        _run_git(
-            resolved,
-            [
-                'commit',
-                '-m',
-                f'chore: scaffold {project_name} from weierstrass',
-            ],
-        )
-        head_sha = _run_git(resolved, ['rev-parse', 'HEAD'])
-        minter.mint_repository_baselines(
-            resolved, head_sha, seal_crosshair=True
-        )
-        _run_git(resolved, ['add', '.'])
-        _run_git(resolved, ['commit', '--amend', '--no-edit'])
     return resolved
 
 
+@io.impure_safe
+def _git_initial_commit(resolved: Path, project_name: str) -> str:
+    _run_git(resolved, ['init', '-b', 'main'])
+    _run_git(resolved, ['config', 'user.name', 'weierstrass-bot'])
+    _run_git(resolved, ['config', 'user.email', 'weierstrass@example.invalid'])
+    _run_git(resolved, ['add', '.'])
+    _run_git(
+        resolved,
+        ['commit', '-m', f'chore: scaffold {project_name} from weierstrass'],
+    )
+    return _run_git(resolved, ['rev-parse', 'HEAD'])
+
+
+@io.impure_safe
+def _git_amend(resolved: Path) -> Path:
+    _run_git(resolved, ['add', '.'])
+    _run_git(resolved, ['commit', '--amend', '--no-edit'])
+    return resolved
+
+
+@io.impure_safe
+def _write_asym_step(resolved: Path, tpl_root: Path, source_rev: str) -> Path:
+    _write_starter_asymptotic(resolved, tpl_root, source_rev)
+    return resolved
+
+
+def _finalize_repo(
+    resolved: Path, tpl_root: Path, project_name: str, init_git: bool
+) -> io.IOResult[Path, str]:
+    mint_first = minter.mint_repository_baselines(
+        resolved, '0' * 40, seal_crosshair=True
+    )
+    return mint_first.bind(
+        lambda _: _write_asym_step(resolved, tpl_root, '0' * 40)
+        .alt(str)
+        .bind(
+            lambda _: (
+                io.IOSuccess(resolved)
+                if not init_git
+                else _git_initial_commit(resolved, project_name)
+                .alt(str)
+                .bind(
+                    lambda head_sha: minter.mint_repository_baselines(
+                        resolved, head_sha, seal_crosshair=True
+                    ).bind(lambda _: _git_amend(resolved).alt(str))
+                )
+            )
+        )
+    )
+
+
 class _ScaffoldOperation:
-    """OperationPort adapter executing project scaffolding via the fixed
-    joint."""
+    """OperationPort adapter executing project scaffolding via the joint."""
 
     def execute(
         self, request: models.ScaffoldRequest
@@ -261,8 +285,7 @@ def run_scaffold_joint(
     template_root: Path,
     init_git: bool = True,
 ) -> io.IOResult[Path, str]:
-    """Validate ScaffoldRequest and run scaffolding through the cross-sectional
-    joint."""
+    """Validate ScaffoldRequest and run scaffolding through the joint."""
     request = models.ScaffoldRequest(
         target_dir=target_dir,
         project_name=project_name,
@@ -291,8 +314,7 @@ def scaffold_project(
     template_root: Path,
     init_git: bool = True,
 ) -> io.IOResult[Path, str]:
-    """Create a ready-to-verify community project from the weierstrass
-    meta-template."""
+    """Create a ready-to-verify community project from weierstrass."""
     resolved = target_dir.resolve()
     tpl_root = template_root.resolve()
     goals = (
@@ -301,7 +323,7 @@ def scaffold_project(
         else ['Scope changes outside the declared problem statement']
     )
     return io.IOResult.from_result(_normalize_slug(project_name)).bind(
-        lambda slug: _materialize_repo(
+        lambda slug: _prepare_tree(
             resolved,
             tpl_root,
             project_name,
@@ -309,6 +331,11 @@ def scaffold_project(
             problem_statement,
             goals,
             maintainer,
-            init_git,
-        ).alt(str)
+        )
+        .alt(str)
+        .bind(
+            lambda _: _finalize_repo(
+                resolved, tpl_root, project_name, init_git
+            )
+        )
     )

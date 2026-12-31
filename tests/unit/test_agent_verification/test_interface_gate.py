@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import interface_gate
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import interface_gate
 
 pytestmark = [pytest.mark.conformance, pytest.mark.filesystem]
 
@@ -48,8 +50,10 @@ class InterfaceGateTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             files = self._seed(root)
-            status, findings = interface_gate.verify_interface_driven(
-                root, files, {}
+            status, findings = unsafe_perform_io(
+                interface_gate.verify_interface_driven(
+                    root, files, {}
+                ).unwrap()
             )
             self.assertEqual(status, 'pass')
             self.assertEqual(findings, [])
@@ -59,18 +63,25 @@ class InterfaceGateTest(unittest.TestCase):
         configuration."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            status, _ = interface_gate.verify_interface_driven(root, [], {})
+            status, _ = unsafe_perform_io(
+                interface_gate.verify_interface_driven(root, [], {}).unwrap()
+            )
             self.assertEqual(status, 'fail')
             (root / 'pyproject.toml').write_text('[invalid', encoding='utf-8')
             self.assertEqual(
-                interface_gate.verify_interface_driven(root, [], {})[0], 'fail'
+                unsafe_perform_io(
+                    interface_gate.verify_interface_driven(
+                        root, [], {}
+                    ).unwrap()
+                )[0],
+                'fail',
             )
             (root / 'pyproject.toml').write_text(
                 '[project]\nname = "demo"\ndependencies = []\n',
                 encoding='utf-8',
             )
-            status, findings = interface_gate.verify_interface_driven(
-                root, [], {}
+            status, findings = unsafe_perform_io(
+                interface_gate.verify_interface_driven(root, [], {}).unwrap()
             )
             self.assertEqual(status, 'fail')
             self.assertEqual(len(findings), 2)
@@ -87,8 +98,10 @@ class InterfaceGateTest(unittest.TestCase):
                 'class BadModel(BaseModel):\n    y: int\n'
             )
             (root / 'src/demo/bad.py').write_text(bad, encoding='utf-8')
-            status, findings = interface_gate.verify_interface_driven(
-                root, [*files, 'src/demo/bad.py'], {}
+            status, findings = unsafe_perform_io(
+                interface_gate.verify_interface_driven(
+                    root, [*files, 'src/demo/bad.py'], {}
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')
             msgs = ' | '.join(f['message'] for f in findings)
@@ -105,8 +118,10 @@ class InterfaceGateTest(unittest.TestCase):
             pkg = root / 'src/demo'
             pkg.mkdir(parents=True)
             (pkg / 'app.py').write_text('X = 1\n', encoding='utf-8')
-            status, findings = interface_gate.verify_interface_driven(
-                root, ['src/demo/app.py'], {}
+            status, findings = unsafe_perform_io(
+                interface_gate.verify_interface_driven(
+                    root, ['src/demo/app.py'], {}
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')
             self.assertTrue(
@@ -124,8 +139,10 @@ class InterfaceGateTest(unittest.TestCase):
                 'class LanguageAdapter(Protocol): ...\n',
                 encoding='utf-8',
             )
-            status, findings = interface_gate.verify_interface_driven(
-                root, ['src/demo/models.py', 'src/demo/interfaces.py'], {}
+            status, findings = unsafe_perform_io(
+                interface_gate.verify_interface_driven(
+                    root, ['src/demo/models.py', 'src/demo/interfaces.py'], {}
+                ).unwrap()
             )
             self.assertEqual(status, 'fail')
             msgs = ' | '.join(f['message'] for f in findings)

@@ -8,6 +8,7 @@ RUN apt-get update \
 WORKDIR /contract
 COPY pyproject.toml uv.lock LICENSE README.md AGENTS.md CONTRIBUTING.md Makefile Dockerfile.semgrep Dockerfile.test .prodsec.yml .topos.toml .mcp.json .gitignore .dockerignore codecov.yml ./
 COPY .github ./.github
+COPY .weierstrass ./.weierstrass
 COPY .agents ./.agents
 COPY docs ./docs
 COPY proofs ./proofs
@@ -20,7 +21,6 @@ RUN pip install --no-cache-dir --only-binary :all: build==1.2.2.post1 coverage==
     && rm -rf /tmp/dist \
     && chmod -R a+rX /contract
 
-ENV PYTHONPATH=/contract/.github/workflows/scripts
 ENV COVERAGE_FILE=/tmp/.coverage
 ENV HOME=/tmp
 USER appuser

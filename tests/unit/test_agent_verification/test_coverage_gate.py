@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import coverage_gate
+
+from weierstrass.audit import coverage_gate
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 

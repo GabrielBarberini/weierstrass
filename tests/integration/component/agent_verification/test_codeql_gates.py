@@ -10,9 +10,13 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import pytest
-from agent_verification import codeql_binder, codeql_enforcer
+from returns.result import Failure
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import codeql_binder, codeql_enforcer
 
 pytestmark = [
     pytest.mark.conformance,
@@ -33,8 +37,8 @@ def _git(repo: Path, *args: str) -> None:
 
 def _sarif_with_finding(
     uri: str, root_uri: str | None = None, count: int = 1
-) -> dict:
-    run: dict = {
+) -> dict[str, Any]:
+    run: dict[str, Any] = {
         'results': [
             {
                 'ruleId': 'py/perm-fixture',
@@ -55,6 +59,19 @@ def _sarif_with_finding(
     return {'version': '2.1.0', 'runs': [run]}
 
 
+def _enforce(
+    root: Path,
+    sarif: bytes | None,
+    policy: bytes | None,
+    analysis_failed: bool = False,
+) -> dict[str, Any]:
+    return unsafe_perform_io(
+        codeql_enforcer.enforce_codeql_quality(
+            root, sarif, policy, analysis_failed=analysis_failed
+        ).unwrap()
+    )
+
+
 class CodeqlGatesTest(unittest.TestCase):
     """Verify binder provenance checks and exact fixture manifest
     enforcement."""
@@ -67,7 +84,7 @@ class CodeqlGatesTest(unittest.TestCase):
             sarif = _sarif_with_finding('src/a.py')
             bound = codeql_binder.bind_sarif_source_root(
                 sarif, {'sourceLocationPrefix': root}, root
-            )
+            ).unwrap()
             self.assertIn('%SRCROOT%', bound['runs'][0]['originalUriBaseIds'])
 
             existing = _sarif_with_finding(
@@ -75,16 +92,18 @@ class CodeqlGatesTest(unittest.TestCase):
             )
             kept = codeql_binder.bind_sarif_source_root(
                 existing, {'sourceLocationPrefix': root}, root
-            )
+            ).unwrap()
             self.assertEqual(
                 kept['runs'][0]['originalUriBaseIds']['%SRCROOT%']['uri'],
                 'file:///other/',
             )
 
-            with self.assertRaises(codeql_binder.ProvenanceError):
+            self.assertIsInstance(
                 codeql_binder.bind_sarif_source_root(
                     sarif, {'sourceLocationPrefix': '/wrong'}, root
-                )
+                ),
+                Failure,
+            )
 
     def test_fixture_approval_requires_exact_hash_and_single_hit(
         self,
@@ -118,9 +137,7 @@ class CodeqlGatesTest(unittest.TestCase):
                             'permission_contract_reason': (
                                 'reviewed escalation fixture'
                             ),
-                            'openspec_ref': (
-                                'docs/openspec/0001-weierstrass-charter.md'
-                            ),
+                            'openspec_ref': 'docs/architecture.md',
                             'review_thread_url': 'https://example.invalid/pr/1',
                         }
                     ],
@@ -131,55 +148,34 @@ class CodeqlGatesTest(unittest.TestCase):
                 _sarif_with_finding('src/perm.py', root_uri=root_uri)
             ).encode()
 
-            audit_ok = codeql_enforcer.enforce_codeql_quality(
-                root, sarif, policy
-            )
+            audit_ok = _enforce(root, sarif, policy)
             self.assertTrue(audit_ok['valid'])
             self.assertFalse(audit_ok['blocking'])
             self.assertEqual(audit_ok['counts']['approved_fixture'], 1)
 
-            audit_missing = codeql_enforcer.enforce_codeql_quality(
-                root, sarif, None
-            )
-            self.assertTrue(audit_missing['blocking'])
+            self.assertTrue(_enforce(root, sarif, None)['blocking'])
 
-            audit_err = codeql_enforcer.enforce_codeql_quality(
-                root, sarif, policy, analysis_failed=True
-            )
+            audit_err = _enforce(root, sarif, policy, analysis_failed=True)
             self.assertFalse(audit_err['valid'])
             self.assertTrue(audit_err['blocking'])
 
             dup_sarif = json.dumps(
                 _sarif_with_finding('src/perm.py', root_uri=root_uri, count=2)
             ).encode()
-            self.assertTrue(
-                codeql_enforcer.enforce_codeql_quality(
-                    root, dup_sarif, policy
-                )['blocking']
-            )
+            self.assertTrue(_enforce(root, dup_sarif, policy)['blocking'])
 
             mod.write_bytes(b'X = 2\n')
-            self.assertTrue(
-                codeql_enforcer.enforce_codeql_quality(root, sarif, policy)[
-                    'blocking'
-                ]
-            )
+            self.assertTrue(_enforce(root, sarif, policy)['blocking'])
 
             mod.unlink()
             other = root / 'src/other.py'
             other.write_bytes(content)
             mod.symlink_to(other)
-            self.assertTrue(
-                codeql_enforcer.enforce_codeql_quality(root, sarif, policy)[
-                    'blocking'
-                ]
-            )
+            self.assertTrue(_enforce(root, sarif, policy)['blocking'])
 
             bad_policy = json.dumps(
                 {'schema_version': 1, 'fixtures': [], 'extra': True}
             ).encode()
-            audit_bad = codeql_enforcer.enforce_codeql_quality(
-                root, sarif, bad_policy
-            )
+            audit_bad = _enforce(root, sarif, bad_policy)
             self.assertFalse(audit_bad['valid'])
             self.assertTrue(audit_bad['blocking'])

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "weierstrass"
-version = "0.1.0"
+version = "0.2.0"
 description = "An agent-first python development harness."
 readme = "README.md"
 license = "MIT"
@@ -54,14 +54,13 @@ include = [
     "/src",
     "/tests/conftest.py",
     "/tests/support",
-    "/.github",
+    "/.weierstrass",
     "/.agents",
     "/docs",
     "/proofs",
     "/Dockerfile.semgrep",
     "/Dockerfile.test",
     "/Makefile",
-    "/.prodsec.yml",
     "/.topos.toml",
     "/.mcp.json",
     "/.gitignore",
@@ -87,14 +86,13 @@ exclude = [
 ]
 
 [tool.hatch.build.targets.wheel.force-include]
-".github" = "weierstrass/_template/.github"
+".weierstrass" = "weierstrass/_template/.weierstrass"
 ".agents" = "weierstrass/_template/.agents"
 "docs" = "weierstrass/_template/docs"
 "proofs" = "weierstrass/_template/proofs"
 "Dockerfile.semgrep" = "weierstrass/_template/Dockerfile.semgrep"
 "Dockerfile.test" = "weierstrass/_template/Dockerfile.test"
 "Makefile" = "weierstrass/_template/Makefile"
-".prodsec.yml" = "weierstrass/_template/.prodsec.yml"
 ".topos.toml" = "weierstrass/_template/.topos.toml"
 ".mcp.json" = "weierstrass/_template/.mcp.json"
 ".gitignore" = "weierstrass/_template/.gitignore"
@@ -134,12 +132,12 @@ multiline-quotes = "double"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
-".github/workflows/scripts/**" = ["S603", "S607"]
+"src/weierstrass/audit/git_base.py" = ["S603", "S607"]
 "src/weierstrass/scaffolder.py" = ["S603", "S607"]
 "tests/**" = ["S101", "S108", "S603", "S607"]
 
 [tool.pylint.main]
-source-roots = ["src", ".github/workflows/scripts"]
+source-roots = ["src"]
 
 [tool.pylint.format]
 max-line-length = 79

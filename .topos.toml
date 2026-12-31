@@ -24,5 +24,5 @@ max_function_divergence = 10.0
 score_cap = 12.0
 
 [paths]
-include = ["src", ".github/workflows/scripts"]
+include = ["src"]
 exclude = ["tests", "__pycache__", ".coverage-out"]

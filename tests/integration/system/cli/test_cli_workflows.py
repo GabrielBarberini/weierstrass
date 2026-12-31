@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import site
 import subprocess
@@ -26,11 +27,20 @@ pytestmark = [
 _TEMPLATE_ROOT = Path(__file__).resolve().parents[4]
 
 
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ['git', '-C', str(repo), *args],
+        check=True,
+        capture_output=True,
+        shell=False,
+    )
+
+
 class CliWorkflowsTest(unittest.TestCase):
     """Verify assembled CLI commands and scaffolded self-verifying
     repositories."""
 
-    def test_cli_mint_topos_verify_and_error_exits(self) -> None:
+    def test_cli_mint_topos_audit_and_error_exits(self) -> None:
         """Exercise topos, mint, verify, and failure exits through cli.main."""
         self.assertIsInstance(cli._default_template_root(), Path)
         with tempfile.TemporaryDirectory() as tmp:
@@ -42,38 +52,12 @@ class CliWorkflowsTest(unittest.TestCase):
                     '.git', '__pycache__', '*.pyc', '.coverage-out'
                 ),
             )
-            subprocess.run(
-                ['git', '-C', str(copy_root), 'init', '-b', 'main'],
-                check=True,
-                capture_output=True,
-            )
-            subprocess.run(
-                ['git', '-C', str(copy_root), 'config', 'user.name', 't'],
-                check=True,
-                capture_output=True,
-            )
-            subprocess.run(
-                [
-                    'git',
-                    '-C',
-                    str(copy_root),
-                    'config',
-                    'user.email',
-                    't@example.invalid',
-                ],
-                check=True,
-                capture_output=True,
-            )
-            subprocess.run(
-                ['git', '-C', str(copy_root), 'add', '.'],
-                check=True,
-                capture_output=True,
-            )
-            subprocess.run(
-                ['git', '-C', str(copy_root), 'commit', '-m', 'init'],
-                check=True,
-                capture_output=True,
-            )
+            _git(copy_root, 'init', '-b', 'main')
+            _git(copy_root, 'config', 'user.name', 't')
+            _git(copy_root, 'config', 'user.email', 't@example.invalid')
+            _git(copy_root, 'add', '.')
+            _git(copy_root, 'commit', '-m', 'init')
+
             out_json = Path(tmp) / 'cli-verify.json'
             self.assertEqual(cli.main(['topos', str(copy_root), '--json']), 0)
             self.assertEqual(
@@ -126,6 +110,81 @@ class CliWorkflowsTest(unittest.TestCase):
                 1,
             )
 
+    def test_cli_aux_subcommands_coverage_and_codeql(self) -> None:
+        """Exercise coverage, codeql-bind, and codeql-enforce subcommands."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / 'base.json'
+            exp = root / 'exp.json'
+            base.write_text(
+                json.dumps({'policy_mode': 'approved-linux-complete-branch'}),
+                encoding='utf-8',
+            )
+            exp.write_text(
+                json.dumps(
+                    {'totals': {'num_branches': 4, 'covered_branches': 4}}
+                ),
+                encoding='utf-8',
+            )
+            self.assertEqual(
+                cli.main(
+                    [
+                        'coverage',
+                        '--repo-root',
+                        str(root),
+                        '--baseline',
+                        str(base),
+                        '--export',
+                        str(exp),
+                    ]
+                ),
+                0,
+            )
+            sarif = root / 'in.sarif'
+            resolve_json = root / 'resolve.json'
+            bound = root / 'bound.sarif'
+            audit_out = root / 'audit.json'
+            sarif.write_text(
+                json.dumps({'version': '2.1.0', 'runs': [{'results': []}]}),
+                encoding='utf-8',
+            )
+            resolve_json.write_text(
+                json.dumps({'sourceLocationPrefix': os.path.realpath(tmp)}),
+                encoding='utf-8',
+            )
+            self.assertEqual(
+                cli.main(
+                    [
+                        'codeql-bind',
+                        '--sarif',
+                        str(sarif),
+                        '--resolve-json',
+                        str(resolve_json),
+                        '--checkout-root',
+                        str(root),
+                        '--output',
+                        str(bound),
+                    ]
+                ),
+                0,
+            )
+            self.assertEqual(
+                cli.main(
+                    [
+                        'codeql-enforce',
+                        '--repo-root',
+                        str(root),
+                        '--sarif',
+                        str(bound),
+                        '--policy',
+                        str(root / 'missing-policy.json'),
+                        '--output',
+                        str(audit_out),
+                    ]
+                ),
+                0,
+            )
+
     def test_init_produces_verified_platinum_repository(self) -> None:
         """Stamp out a project carrying all skills, guards, tests, and passing
         ratchets."""
@@ -151,17 +210,19 @@ class CliWorkflowsTest(unittest.TestCase):
                 '.agents/skills/interface-driven-development/SKILL.md',
                 '.agents/skills/testing/SKILL.md',
                 '.agents/skills/laconic/SKILL.md',
+                'docs/architecture.md',
                 'src/community_solver/models.py',
                 'src/community_solver/interfaces.py',
                 'proofs/TimeSpace/Asymptotic.lean',
                 'tests/conftest.py',
                 'tests/support/architecture.py',
-                '.github/workflows/scripts/assets/agent-verification/'
-                'asymptotic-complexity-baseline.json',
+                '.weierstrass/asymptotic-complexity-baseline.json',
             ):
                 self.assertTrue(
                     (target / rel).is_file(), f'missing scaffolded file: {rel}'
                 )
+            self.assertFalse((target / '.github').exists())
+            self.assertFalse((target / '.prodsec.yml').exists())
             self.assertFalse((target / 'docs/adrs').exists())
             self.assertFalse((target / 'docs/openspec').exists())
 
@@ -184,36 +245,29 @@ class CliWorkflowsTest(unittest.TestCase):
             )
 
             out_json = Path(tmp) / 'verify.json'
-            verify_proc = subprocess.run(
-                [
-                    sys.executable,
-                    '.github/workflows/scripts/verify_agent.py',
-                    '--repo-root',
-                    str(target),
-                    '--base-rev',
-                    'HEAD',
-                    '--head-rev',
-                    'HEAD',
-                    '--enforce-dependency-admission',
-                    '--enforce-complexity',
-                    '--enforce-topos',
-                    '--enforce-invariants',
-                    '--enforce-functional',
-                    '--enforce-interfaces',
-                    '--enforce-asymptotic',
-                    '--enforce-crosshair',
-                    '--output',
-                    str(out_json),
-                ],
-                cwd=str(target),
-                check=False,
-                capture_output=True,
-                shell=False,
-            )
             self.assertEqual(
-                verify_proc.returncode,
+                cli.main(
+                    [
+                        'audit',
+                        '--repo-root',
+                        str(target),
+                        '--base-rev',
+                        'HEAD',
+                        '--head-rev',
+                        'HEAD',
+                        '--enforce-dependency-admission',
+                        '--enforce-complexity',
+                        '--enforce-topos',
+                        '--enforce-invariants',
+                        '--enforce-functional',
+                        '--enforce-interfaces',
+                        '--enforce-asymptotic',
+                        '--enforce-crosshair',
+                        '--output',
+                        str(out_json),
+                    ]
+                ),
                 0,
-                verify_proc.stderr.decode('utf-8', errors='replace'),
             )
             report = json.loads(out_json.read_text(encoding='utf-8'))
             self.assertEqual(report['action'], 'pass', report['findings'])
@@ -228,7 +282,7 @@ class CliWorkflowsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             pkg_bundled = root / 'venv/site-packages/weierstrass'
-            (pkg_bundled / '_template/.github').mkdir(parents=True)
+            (pkg_bundled / '_template/.weierstrass').mkdir(parents=True)
             self.assertEqual(
                 cli._resolve_template_root(pkg_bundled),
                 pkg_bundled / '_template',
@@ -244,7 +298,8 @@ class CliWorkflowsTest(unittest.TestCase):
             rc = cli.main(['init', str(bare_target)])
             self.assertEqual(rc, 0)
             for rel in (
-                '.github/workflows/ci.yml',
+                '.weierstrass/invariant-charter.json',
+                'docs/architecture.md',
                 'proofs/TimeSpace/Asymptotic.lean',
                 '.agents/skills/code-review/SKILL.md',
                 'uv.lock',
@@ -254,38 +309,33 @@ class CliWorkflowsTest(unittest.TestCase):
                     (bare_target / rel).is_file(),
                     f'missing scaffolded file: {rel}',
                 )
+            self.assertFalse((bare_target / '.github').exists())
+            self.assertFalse((bare_target / '.prodsec.yml').exists())
 
             out_json = root / 'bare-verify.json'
-            verify_proc = subprocess.run(
-                [
-                    sys.executable,
-                    '.github/workflows/scripts/verify_agent.py',
-                    '--repo-root',
-                    str(bare_target),
-                    '--base-rev',
-                    'HEAD',
-                    '--head-rev',
-                    'HEAD',
-                    '--enforce-dependency-admission',
-                    '--enforce-complexity',
-                    '--enforce-topos',
-                    '--enforce-invariants',
-                    '--enforce-functional',
-                    '--enforce-interfaces',
-                    '--enforce-asymptotic',
-                    '--enforce-crosshair',
-                    '--output',
-                    str(out_json),
-                ],
-                cwd=str(bare_target),
-                check=False,
-                capture_output=True,
-                shell=False,
-            )
             self.assertEqual(
-                verify_proc.returncode,
+                cli.main(
+                    [
+                        'audit',
+                        '--repo-root',
+                        str(bare_target),
+                        '--base-rev',
+                        'HEAD',
+                        '--head-rev',
+                        'HEAD',
+                        '--enforce-dependency-admission',
+                        '--enforce-complexity',
+                        '--enforce-topos',
+                        '--enforce-invariants',
+                        '--enforce-functional',
+                        '--enforce-interfaces',
+                        '--enforce-asymptotic',
+                        '--enforce-crosshair',
+                        '--output',
+                        str(out_json),
+                    ]
+                ),
                 0,
-                verify_proc.stderr.decode('utf-8', errors='replace'),
             )
             report = json.loads(out_json.read_text(encoding='utf-8'))
             self.assertEqual(report['action'], 'pass', report['findings'])

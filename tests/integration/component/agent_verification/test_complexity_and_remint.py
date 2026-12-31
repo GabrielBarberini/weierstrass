@@ -10,7 +10,9 @@ import unittest
 from pathlib import Path
 
 import pytest
-from agent_verification import complexity_gate
+from returns.unsafe import unsafe_perform_io
+
+from weierstrass.audit import complexity_gate
 
 pytestmark = [
     pytest.mark.behavior,
@@ -42,6 +44,20 @@ def _init_repo(root: Path, source: str) -> str:
     return _git(root, 'rev-parse', 'HEAD')
 
 
+def _gen(root: Path, rev: str) -> dict[str, object]:
+    return unsafe_perform_io(
+        complexity_gate.generate_complexity_baseline(root, rev).unwrap()
+    )
+
+
+def _verify(
+    *args: object, **kwargs: object
+) -> tuple[str, list[dict[str, str]]]:
+    return unsafe_perform_io(
+        complexity_gate.verify_complexity(*args, **kwargs).unwrap()  # type: ignore[arg-type]
+    )
+
+
 class ComplexityAndRemintTest(unittest.TestCase):
     """Verify score caps, frozen regressions, and stale-digest remint
     recovery."""
@@ -62,9 +78,9 @@ class ComplexityAndRemintTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rev = _init_repo(root, simple_src)
-            base = complexity_gate.generate_complexity_baseline(root, rev)
+            base = _gen(root, rev)
             raw = json.dumps(base).encode('utf-8')
-            status, findings = complexity_gate.verify_complexity(
+            status, findings = _verify(
                 root,
                 rev,
                 rev,
@@ -79,10 +95,8 @@ class ComplexityAndRemintTest(unittest.TestCase):
             (root / 'src/demo/mod.py').write_text(
                 complex_src, encoding='utf-8'
             )
-            new_cand = json.dumps(
-                complexity_gate.generate_complexity_baseline(root, rev)
-            ).encode('utf-8')
-            status, findings = complexity_gate.verify_complexity(
+            new_cand = json.dumps(_gen(root, rev)).encode('utf-8')
+            status, findings = _verify(
                 root,
                 rev,
                 rev,
@@ -107,10 +121,10 @@ class ComplexityAndRemintTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             rev = _init_repo(root, src)
-            stale = complexity_gate.generate_complexity_baseline(root, rev)
+            stale = _gen(root, rev)
             stale['source_digest'] = 'f' * 64
-            cand = complexity_gate.generate_complexity_baseline(root, 'a' * 40)
-            status, findings = complexity_gate.verify_complexity(
+            cand = _gen(root, 'a' * 40)
+            status, findings = _verify(
                 root,
                 rev,
                 rev,
@@ -126,7 +140,7 @@ class ComplexityAndRemintTest(unittest.TestCase):
                 findings[0]['message'], 'complexity-baseline-unavailable'
             )
 
-            status_bad, _ = complexity_gate.verify_complexity(
+            status_bad, _ = _verify(
                 root,
                 rev,
                 rev,
@@ -140,7 +154,7 @@ class ComplexityAndRemintTest(unittest.TestCase):
             self.assertEqual(status_bad, 'fail')
 
             cand_bad_rev = dict(cand, source_revision='not-a-sha')
-            status_rev, _ = complexity_gate.verify_complexity(
+            status_rev, _ = _verify(
                 root,
                 rev,
                 rev,
@@ -156,7 +170,7 @@ class ComplexityAndRemintTest(unittest.TestCase):
             (root / 'src/demo/mod.py').write_text(
                 'def f(a: int) -> int:\n    return a + 3\n', encoding='utf-8'
             )
-            status_tree, _ = complexity_gate.verify_complexity(
+            status_tree, _ = _verify(
                 root,
                 rev,
                 rev,
