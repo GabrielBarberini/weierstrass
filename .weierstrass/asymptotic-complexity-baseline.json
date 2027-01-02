@@ -112,7 +112,7 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/asymptotic_expr.py::_parse_tokens": {
-      "rationale": "Consumes each expression token once via recursive descent with call-stack space linear in nesting depth.",
+      "rationale": "Consumes each token once via recursive descent, appending Lean syntax fragments into a shared output buffer joined once in linear time and space.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
@@ -581,7 +581,7 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/complexity_ast.py::_collect_methods": {
-      "rationale": "Iterates a body list linearly while nested function rescanning via _record_method_stmt may reach O(N^2) time; stack and output dict stay linear.",
+      "rationale": "Iterates a body statement list linearly with linear call stack and output dict; nested function rescanning is tracked in _record_method_stmt while the PR-base ratchet locks time at ON.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
@@ -3311,6 +3311,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "7f0854c0126a799a16d6a4871ecff5b1e0b7c91a4e8eea9378a6fcac2a8c90c7",
+  "source_digest": "9a00d753d0caa7a8a83b9b81d7b19ffd9c372cbf27690bdc805b63eb0baa0305",
   "source_revision": "68322cb766eebeb63854704f66637cec0519fc4d"
 }

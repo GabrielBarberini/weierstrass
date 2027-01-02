@@ -37,7 +37,7 @@ _BIN_OPS = {
     'OMax': 'OMax',
     'max': 'OMax',
 }
-_ParsedExpr = tuple[str, tuple[int, int, int], int]
+_ParsedExpr = tuple[tuple[int, int, int], int]
 Rank = tuple[int, int, int]
 ParsedFour = tuple[
     tuple[str, Rank], tuple[str, Rank], tuple[str, Rank], tuple[str, Rank]
@@ -66,7 +66,7 @@ def _combine_bin(op: str, left: Rank, right: Rank) -> Rank:
 
 
 def _parse_poly(
-    tokens: list[str], pos: int
+    tokens: list[str], pos: int, out: list[str]
 ) -> result.Result[_ParsedExpr, str]:
     if pos + 1 >= len(tokens) or not tokens[pos + 1].isdigit():
         return result.Failure(
@@ -75,43 +75,43 @@ def _parse_poly(
     deg = int(tokens[pos + 1])
     if deg > 12:
         return result.Failure(f'poly degree {deg} exceeds maximum allowed 12')
-    return result.Success(
-        (f'(ComplexityExpr.poly {deg})', (0, deg, 0), pos + 2)
-    )
+    out.append(f'(ComplexityExpr.poly {deg})')
+    return result.Success(((0, deg, 0), pos + 2))
 
 
 def _parse_parens(
-    tokens: list[str], pos: int
+    tokens: list[str], pos: int, out: list[str]
 ) -> result.Result[_ParsedExpr, str]:
-    inner = _parse_tokens(tokens, pos + 1)
+    inner = _parse_tokens(tokens, pos + 1, out)
     if isinstance(inner, result.Failure):
         return inner
-    lean_inner, r_inner, next_pos = inner.unwrap()
+    r_inner, next_pos = inner.unwrap()
     if next_pos >= len(tokens) or tokens[next_pos] != ')':
         return result.Failure(
             'missing closing parenthesis in complexity expression'
         )
-    return result.Success((lean_inner, r_inner, next_pos + 1))
+    return result.Success((r_inner, next_pos + 1))
 
 
 def _parse_bin_op(
-    tokens: list[str], pos: int, op: str
+    tokens: list[str], pos: int, op: str, out: list[str]
 ) -> result.Result[_ParsedExpr, str]:
-    left = _parse_tokens(tokens, pos + 1)
+    out.append(f'({op} ')
+    left = _parse_tokens(tokens, pos + 1, out)
     if isinstance(left, result.Failure):
         return left
-    l_lean, l_rank, p1 = left.unwrap()
-    right = _parse_tokens(tokens, p1)
+    l_rank, p1 = left.unwrap()
+    out.append(' ')
+    right = _parse_tokens(tokens, p1, out)
     if isinstance(right, result.Failure):
         return right
-    r_lean, r_rank, p2 = right.unwrap()
-    return result.Success(
-        (f'({op} {l_lean} {r_lean})', _combine_bin(op, l_rank, r_rank), p2)
-    )
+    r_rank, p2 = right.unwrap()
+    out.append(')')
+    return result.Success((_combine_bin(op, l_rank, r_rank), p2))
 
 
 def _parse_tokens(
-    tokens: list[str], pos: int
+    tokens: list[str], pos: int, out: list[str]
 ) -> result.Result[_ParsedExpr, str]:
     if pos >= len(tokens):
         return result.Failure(
@@ -119,14 +119,15 @@ def _parse_tokens(
         )
     tok = tokens[pos]
     if tok == '(':
-        return _parse_parens(tokens, pos)
+        return _parse_parens(tokens, pos, out)
     if tok in _ATOMS:
         lean_name, rank = _ATOMS[tok]
-        return result.Success((lean_name, rank, pos + 1))
+        out.append(lean_name)
+        return result.Success((rank, pos + 1))
     if tok == 'poly':
-        return _parse_poly(tokens, pos)
+        return _parse_poly(tokens, pos, out)
     if tok in _BIN_OPS:
-        return _parse_bin_op(tokens, pos, _BIN_OPS[tok])
+        return _parse_bin_op(tokens, pos, _BIN_OPS[tok], out)
     return result.Failure(f'unsupported complexity token: {tok!r}')
 
 
@@ -143,15 +144,16 @@ def parse_complexity_expr(
             f'disallowed characters in complexity expression: {raw!r}'
         )
     tokens = _TOKEN_RE.findall(raw)
-    parsed = _parse_tokens(tokens, 0)
+    out: list[str] = []
+    parsed = _parse_tokens(tokens, 0, out)
     if isinstance(parsed, result.Failure):
         return result.Failure(parsed.failure())
-    lean_expr, rank, next_pos = parsed.unwrap()
+    rank, next_pos = parsed.unwrap()
     if next_pos != len(tokens):
         return result.Failure(
             f'trailing tokens in complexity expression: {raw!r}'
         )
-    return result.Success((lean_expr, rank))
+    return result.Success((''.join(out), rank))
 
 
 def parse_four_exprs(seg: dict[str, Any]) -> result.Result[ParsedFour, str]:

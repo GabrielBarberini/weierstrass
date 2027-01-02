@@ -586,7 +586,8 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
             asymptotic_gate.parse_complexity_expr('O1(O1)'), Failure
         )
         self.assertIsInstance(
-            asymptotic_expr._parse_tokens(['OAdd', 'O1', 'bad'], 0), Failure
+            asymptotic_expr._parse_tokens(['OAdd', 'O1', 'bad'], 0, []),
+            Failure,
         )
         with (
             unittest.mock.patch.dict(os.environ, {'LEAN_BIN': '/no/lean'}),
