@@ -224,6 +224,27 @@ class AgentVerificationContractTest(unittest.TestCase):
         self.assertIn('! -e /tmp/smoke-proj/.github', pub_wf)
         self.assertIn('! -e /tmp/smoke-proj/.prodsec.yml', pub_wf)
 
+    def test_pages_workflow_contract(self) -> None:
+        """Enforce GitHub Pages workflow permissions and packaging split."""
+        pages_path = _REPO_ROOT / '.github/workflows/pages.yml'
+        self.assertTrue(pages_path.is_file())
+        pages_wf = pages_path.read_text(encoding='utf-8')
+        for expected in (
+            'permissions:\n  contents: read',
+            'pages: write',
+            'id-token: write',
+            'actions/configure-pages@',
+            'actions/upload-pages-artifact@',
+            'actions/deploy-pages@',
+            'path: site',
+        ):
+            self.assertIn(expected, pages_wf)
+        pyproject_text = (_REPO_ROOT / 'pyproject.toml').read_text(
+            encoding='utf-8'
+        )
+        self.assertNotIn('"/site"', pyproject_text)
+        self.assertNotIn('"site" = ', pyproject_text)
+
     def test_dependabot_and_security_policy_contract(self) -> None:
         """Enforce Dependabot config, SECURITY.md, charter, and Dockerfile."""
         dep_path = _REPO_ROOT / '.github/dependabot.yml'

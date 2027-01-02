@@ -1,0 +1,136 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Static Site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Validate static site contract
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import subprocess
+          import sys
+          from html.parser import HTMLParser
+
+          index_path = pathlib.Path("site/index.html")
+          raw = index_path.read_text(encoding="utf-8")
+          void_tags = {
+              "meta", "link", "br", "hr", "img", "input", "source",
+              "rect", "polyline", "circle", "line", "path",
+          }
+
+          class SiteValidator(HTMLParser):
+              def __init__(self) -> None:
+                  super().__init__(convert_charrefs=True)
+                  self.stack: list[str] = []
+                  self.errors: list[str] = []
+                  self.has_doctype = False
+                  self.has_title = False
+                  self.has_viewport = False
+                  self.ext_assets: list[tuple[str, str]] = []
+                  self.skip_depth = 0
+                  self.visible: list[str] = []
+
+              def handle_decl(self, decl: str) -> None:
+                  if decl.lower() == "doctype html":
+                      self.has_doctype = True
+
+              def _record_asset(self, tag: str, attrs: dict[str, str | None]) -> None:
+                  src = attrs.get("src") or ""
+                  if tag in {"script", "img", "iframe", "audio", "video"} and re.match(r"^(?:https?:)?//", src, re.I):
+                      self.ext_assets.append((tag, src))
+                  rel = (attrs.get("rel") or "").lower()
+                  href = attrs.get("href") or ""
+                  if tag == "link" and rel == "stylesheet" and re.match(r"^(?:https?:)?//", href, re.I):
+                      self.ext_assets.append((tag, href))
+
+              def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                  ad = dict(attrs)
+                  if tag == "title":
+                      self.has_title = True
+                  if tag == "meta" and (ad.get("name") or "").lower() == "viewport":
+                      self.has_viewport = True
+                  self._record_asset(tag, ad)
+                  if tag in {"style", "script"}:
+                      self.skip_depth += 1
+                  if tag not in void_tags:
+                      self.stack.append(tag)
+
+              def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                  ad = dict(attrs)
+                  if tag == "meta" and (ad.get("name") or "").lower() == "viewport":
+                      self.has_viewport = True
+                  self._record_asset(tag, ad)
+
+              def handle_endtag(self, tag: str) -> None:
+                  if tag in {"style", "script"}:
+                      self.skip_depth = max(0, self.skip_depth - 1)
+                  if tag in void_tags:
+                      return
+                  if not self.stack or self.stack[-1] != tag:
+                      top = self.stack[-1] if self.stack else None
+                      self.errors.append(f"mismatched </{tag}> stack_top={top}")
+                  else:
+                      self.stack.pop()
+
+              def handle_data(self, data: str) -> None:
+                  if self.skip_depth == 0:
+                      self.visible.append(data)
+
+          v = SiteValidator()
+          v.feed(raw)
+          v.close()
+          assert v.has_doctype, "missing doctype"
+          assert v.has_title, "missing title"
+          assert v.has_viewport, "missing viewport"
+          assert not v.stack, f"unclosed tags: {v.stack}"
+          assert not v.errors, f"html errors: {v.errors}"
+          assert not v.ext_assets, f"external assets: {v.ext_assets}"
+          assert not re.search(r"url\(\s*['\"]?(?:https?:)?//", raw, re.I), "external CSS url()"
+          visible_text = "\n".join(line.strip() for line in " ".join(v.visible).splitlines() if line.strip())
+          checker = ".agents/skills/no-negative-enum/scripts/check.py"
+          res = subprocess.run([sys.executable, checker, "--json"], input=visible_text, text=True, capture_output=True, check=False)
+          print(res.stdout)
+          if res.returncode != 0:
+              print(res.stderr, file=sys.stderr)
+              sys.exit(res.returncode)
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+      - name: Deploy GitHub Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

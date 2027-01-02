@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>weierstrass — An agent-first python development harness</title>
+  <meta name="description" content="An agent-first python development harness enforced by deterministic trusted-base ratchets, Topos PLATINUM gates, and Lean 4.16.0 proofs." />
+  <meta property="og:title" content="weierstrass" />
+  <meta property="og:description" content="An agent-first python development harness." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gabrielbarberini.github.io/weierstrass/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%2764%27%20fill%3D%27%230D1117%27%2F%3E%3Crect%20x%3D%27102%27%20y%3D%27100%27%20width%3D%27308%27%20height%3D%279%27%20fill%3D%27%2338BDF8%27%2F%3E%3Cpolyline%20points%3D%27104%2C148%20154%2C344%20186%2C234%20220%2C278%20256%2C166%20292%2C278%20326%2C234%20358%2C344%20408%2C148%27%20fill%3D%27none%27%20stroke%3D%27%23F0F3F6%27%20stroke-width%3D%2716%27%20stroke-linecap%3D%27butt%27%20stroke-linejoin%3D%27miter%27%20stroke-miterlimit%3D%2710%27%2F%3E%3Crect%20x%3D%27102%27%20y%3D%27403%27%20width%3D%27308%27%20height%3D%279%27%20fill%3D%27%23475569%27%2F%3E%3C%2Fsvg%3E" />
+  <script>
+    {
+      let stored = null;
+      try {
+        stored = globalThis.localStorage.getItem('wst-theme');
+      } catch {
+        stored = null;
+      }
+      const prefersDark = globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
+      const fallback = prefersDark ? 'dark' : 'light';
+      const theme = stored === 'light' || stored === 'dark' ? stored : fallback;
+      document.documentElement.dataset.theme = theme;
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --grid-line: rgba(148, 163, 184, 0.16);
+      --ink: #0D1117;
+      --muted: #475569;
+      --accent: #0284C7;
+      --accent-soft: rgba(2, 132, 199, 0.08);
+      --floor: #94A3B8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    html[data-theme="dark"] {
+      --bg: #0D1117;
+      --surface: #131922;
+      --border: #21262D;
+      --grid-line: rgba(56, 189, 248, 0.06);
+      --ink: #F0F3F6;
+      --muted: #8B949E;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --floor: #475569;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 13px 0;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .brand svg { width: 22px; height: 22px; }
+    .brand-ver { color: var(--muted); font-weight: 500; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    .btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .hero {
+      padding: 48px 0 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 4.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .hero-sub {
+      margin: 0;
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .install-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px 10px 8px 14px;
+      border-radius: 2px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .prompt { color: var(--accent); user-select: none; margin-right: 4px; }
+    section { margin-top: 40px; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .sec-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .rule-label { margin-bottom: 6px; }
+    .layer-meta {
+      margin-top: auto;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .meta-accent { color: var(--accent); }
+    .meta-ink { color: var(--ink); }
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 18px;
+    }
+    .envelope-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .env-node {
+      cursor: pointer;
+    }
+    .env-node circle {
+      transition: r 0.15s ease, fill 0.15s ease;
+    }
+    .env-node[aria-pressed="true"] circle.dot {
+      fill: var(--accent);
+    }
+    .env-node[aria-pressed="true"] circle.halo {
+      stroke: var(--accent);
+      stroke-opacity: 0.45;
+    }
+    .detail-card {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .detail-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .detail-body {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .detail-metric {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      white-space: nowrap;
+      border-radius: 2px;
+    }
+    .charter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .layer-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 11px 14px;
+      cursor: pointer;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .layer-btn[aria-pressed="true"] {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .layer-name {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .layer-role {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+    .layer-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      white-space: nowrap;
+      border-radius: 2px;
+    }
+    .layer-btn[data-rel="blocked"] {
+      border-style: dashed;
+      opacity: 0.72;
+    }
+    .layer-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .layer-panel h3 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .layer-panel p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 3px 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--ink);
+    }
+    .pill.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .gate-item {
+      background: var(--surface);
+      padding: 12px 14px;
+    }
+    .gate-item strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .gate-item span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .code-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12.6px;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+    footer {
+      margin-top: 48px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 22px 0 32px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .license-note {
+      margin-top: 10px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+    }
+    @media (max-width: 820px) {
+      .charter-grid { grid-template-columns: 1fr; }
+      .gate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .gate-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .env-node circle { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="weierstrass home">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="72 72 368 368" fill="none" aria-hidden="true">
+          <rect x="102" y="100" width="308" height="9" fill="var(--accent)"/>
+          <polyline points="104,148 154,344 186,234 220,278 256,166 292,278 326,234 358,344 408,148"
+            stroke="var(--ink)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          <rect x="102" y="403" width="308" height="9" fill="var(--floor)"/>
+        </svg>
+        <span>weierstrass</span>
+        <span class="brand-ver">v0.3.0</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#envelope">Envelope</a>
+        <a href="#layers">Layers</a>
+        <a href="#gates">Gates</a>
+        <a href="https://github.com/GabrielBarberini/weierstrass">GitHub</a>
+        <button class="btn" id="themeToggle" type="button" aria-label="Toggle color theme" aria-pressed="false">Light</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">Architectural Schematic · MIT · Python &gt;= 3.12</div>
+        <h1 id="hero-title">weierstrass</h1>
+        <p class="hero-sub">
+          An agent-first python development harness and opinionated software-factory substrate. Every contribution stays trapped between strict upper caps and monotonic floors.
+        </p>
+      </div>
+      <div class="install-box">
+        <code><span class="prompt">$</span>uvx --from weierstrass wst init ./proj</code>
+        <button class="btn" type="button" data-copy="uvx --from weierstrass wst init ./proj">Copy</button>
+      </div>
+    </section>
+
+    <section id="envelope" aria-labelledby="envelope-title">
+      <div class="sec-head">
+        <h2 id="envelope-title">FIG 01 — Bounded Invariant Envelope</h2>
+        <span class="sec-tag">Select any node on the curve</span>
+      </div>
+      <div class="sheet">
+        <svg class="envelope-svg" viewBox="0 0 880 230" role="img" aria-label="Weierstrass curve bounded between cyan SUPREMUM cap and slate INFIMUM ratchet with 5 clickable invariant nodes">
+          <title>Bounded invariant envelope diagram</title>
+          <line x1="60" y1="78" x2="840" y2="78" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="60" y1="118" x2="840" y2="118" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="60" y1="158" x2="840" y2="158" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+          <rect x="60" y="34" width="780" height="5" fill="var(--accent)"/>
+          <text x="60" y="24" font-family="ui-monospace, monospace" font-size="11" fill="var(--accent)" font-weight="700">SUPREMUM — UPPER BOUND (HARD CAP)</text>
+          <text x="840" y="24" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="var(--muted)">CYCLO &lt;= 10 · COGNI &lt;= 15 · FAN_OUT &lt;= 10</text>
+          <rect x="60" y="191" width="780" height="5" fill="var(--floor)"/>
+          <text x="60" y="216" font-family="ui-monospace, monospace" font-size="11" fill="var(--muted)" font-weight="700">INFIMUM — MONOTONIC RATCHET (PR-BASE FLOOR)</text>
+          <text x="840" y="216" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="var(--muted)">v0.3.0 · PLATINUM (IDEAL) · 46 MODULES</text>
+          <polyline
+            points="72,96 146,162 214,82 290,148 368,66 446,138 524,78 602,154 680,72 758,144 828,92"
+            fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="miter" stroke-miterlimit="10"/>
+          <g class="env-node" tabindex="0" role="button" data-node="0" aria-pressed="true" aria-label="Cyclomatic and cognitive complexity node">
+            <circle class="halo" cx="214" cy="82" r="14" fill="transparent" stroke="var(--border)" stroke-width="2"/>
+            <circle class="dot" cx="214" cy="82" r="5.5" fill="var(--ink)"/>
+            <text x="214" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink)">Cyclo &lt;= 10</text>
+          </g>
+          <g class="env-node" tabindex="0" role="button" data-node="1" aria-pressed="false" aria-label="Kolmogorov entropy node">
+            <circle class="halo" cx="290" cy="148" r="14" fill="transparent" stroke="var(--border)" stroke-width="2"/>
+            <circle class="dot" cx="290" cy="148" r="5.5" fill="var(--ink)"/>
+            <text x="290" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink)">Entropy -&gt; 0.5</text>
+          </g>
+          <g class="env-node" tabindex="0" role="button" data-node="2" aria-pressed="false" aria-label="Lean 4.16.0 proofs node">
+            <circle class="halo" cx="368" cy="66" r="14" fill="transparent" stroke="var(--border)" stroke-width="2"/>
+            <circle class="dot" cx="368" cy="66" r="5.5" fill="var(--ink)"/>
+            <text x="368" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink)">Lean 4.16.0</text>
+          </g>
+          <g class="env-node" tabindex="0" role="button" data-node="3" aria-pressed="false" aria-label="Heyting 0xF lattice node">
+            <circle class="halo" cx="524" cy="78" r="14" fill="transparent" stroke="var(--border)" stroke-width="2"/>
+            <circle class="dot" cx="524" cy="78" r="5.5" fill="var(--ink)"/>
+            <text x="524" y="56" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink)">Heyting 0xF</text>
+          </g>
+          <g class="env-node" tabindex="0" role="button" data-node="4" aria-pressed="false" aria-label="100 percent branch coverage node">
+            <circle class="halo" cx="680" cy="72" r="14" fill="transparent" stroke="var(--border)" stroke-width="2"/>
+            <circle class="dot" cx="680" cy="72" r="5.5" fill="var(--ink)"/>
+            <text x="680" y="52" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="var(--ink)">Coverage 100%</text>
+          </g>
+        </svg>
+
+        <div class="detail-card" aria-live="polite">
+          <div>
+            <p class="detail-title" id="envTitle">Cyclomatic &lt;= 10 · Cognitive &lt;= 15</p>
+            <p class="detail-body" id="envBody">Local AST scores freeze every measured method at the PR base. Improvements tighten the ratchet so functions stay at or below their best recorded score.</p>
+          </div>
+          <span class="detail-metric" id="envMetric">v0.3.0 max: 7 / 7</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="layers" aria-labelledby="layers-title">
+      <div class="sec-head">
+        <h2 id="layers-title">FIG 02 — 5-Layer Dependency Charter</h2>
+        <span class="sec-tag">.weierstrass/invariant-charter.json</span>
+      </div>
+      <div class="sheet charter-grid">
+        <div class="layer-stack" role="group" aria-label="Select architecture layer">
+          <button class="layer-btn" type="button" data-layer="0" aria-pressed="true">
+            <span><span class="layer-name">models.py</span><span class="layer-role">Frozen Pydantic InvariantModel definitions</span></span>
+            <span class="layer-count">7 forbidden</span>
+          </button>
+          <button class="layer-btn" type="button" data-layer="1" aria-pressed="false">
+            <span><span class="layer-name">interfaces.py</span><span class="layer-role">Protocol ports and shared contract seams</span></span>
+            <span class="layer-count">5 forbidden</span>
+          </button>
+          <button class="layer-btn" type="button" data-layer="2" aria-pressed="false">
+            <span><span class="layer-name">lattice.py</span><span class="layer-role">Pure 16-element Heyting algebra meet logic</span></span>
+            <span class="layer-count">4 forbidden</span>
+          </button>
+          <button class="layer-btn" type="button" data-layer="3" aria-pressed="false">
+            <span><span class="layer-name">adapters.py</span><span class="layer-role">Typed external tool and Git boundary adapters</span></span>
+            <span class="layer-count">3 forbidden</span>
+          </button>
+          <button class="layer-btn" type="button" data-layer="4" aria-pressed="false">
+            <span><span class="layer-name">audit/ &amp; cli.py</span><span class="layer-role">Outer orchestration and CLI IO boundary</span></span>
+            <span class="layer-count">composition root</span>
+          </button>
+        </div>
+
+        <div class="layer-panel" aria-live="polite">
+          <h3 id="layerHeading">src/weierstrass/models.py</h3>
+          <p id="layerDesc">Innermost data contract. Verified free of upward imports so domain models remain stable joints for every gate and adapter.</p>
+          <div>
+            <div class="sec-tag rule-label" id="layerRuleLabel">Forbidden imports (charter enforced)</div>
+            <ul class="pill-list" id="layerPills"></ul>
+          </div>
+          <div class="layer-meta">
+            Target medal: <strong class="meta-accent">PLATINUM</strong> · Max changed files: <strong class="meta-ink">200</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gates" aria-labelledby="gates-title">
+      <div class="sec-head">
+        <h2 id="gates-title">FIG 03 — Enforced Specification (14 Gates)</h2>
+        <span class="sec-tag">Continuous PR-base verification</span>
+      </div>
+      <div class="gate-grid">
+        <div class="gate-item"><strong>Dependencies</strong><span>uv.lock registry SHA-256 only; root editable = "."; manifest hashes locked</span></div>
+        <div class="gate-item"><strong>Interfaces</strong><span>Frozen Pydantic InvariantModel (extra="forbid"); Protocol ports; pydantic.mypy</span></div>
+        <div class="gate-item"><strong>Functional</strong><span>src/: returns (Result, IOResult, Maybe); CLI-only unsafe_perform_io; returns_plugin</span></div>
+        <div class="gate-item"><strong>Complexity</strong><span>Cyclomatic &lt;= 10; cognitive &lt;= 15; frozen ratchet; stale-digest remint</span></div>
+        <div class="gate-item"><strong>Time &amp; space</strong><span>Lean 4.16.0 proofs (<a href="https://github.com/GabrielBarberini/weierstrass/blob/main/proofs/TimeSpace/Asymptotic.lean">Asymptotic.lean</a>); 472/472 synced</span></div>
+        <div class="gate-item"><strong>Kolmogorov</strong><span>ast.entropy (DEFLATE proxy) in [0.20, 0.80]; monotonic abs(e - 0.5) ratchet</span></div>
+        <div class="gate-item"><strong>Topos</strong><span>PLATINUM (IDEAL) across SIMPLE, COMPOSABLE, SECURE, NAVIGABLE; topos 0.18.0</span></div>
+        <div class="gate-item"><strong>Charter</strong><span>invariant-charter.json: roots, layer boundaries, protected paths, &lt;= 200 files</span></div>
+        <div class="gate-item"><strong>Coverage</strong><span>Installed-wheel pytest --cov-branch: 100% branches; Codecov</span></div>
+        <div class="gate-item"><strong>Semgrep</strong><span>semgrep==1.172.0 container; vendored rules</span></div>
+        <div class="gate-item"><strong>Tests</strong><span>Scopes, intents, capabilities; hermetic network guard</span></div>
+        <div class="gate-item"><strong>CrossHair</strong><span>Sealed inventory digest; module SHA-256; Z3 contracts</span></div>
+        <div class="gate-item"><strong>CodeQL</strong><span>2.27.3 trusted + candidate; upload: never; %SRCROOT% bind; closed fixtures</span></div>
+        <div class="gate-item"><strong>Sonar</strong><span>SonarCloud Automatic Analysis + public REST export; floor v2</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="quick-title">
+      <div class="sec-head">
+        <h2 id="quick-title">Commands</h2>
+        <span class="sec-tag">Local + CI entrypoints</span>
+      </div>
+      <div class="code-sheet">
+        <div class="code-bar">
+          <span>quickstart.sh</span>
+          <button class="btn" type="button" data-copy="pip install weierstrass&#10;wst init ./proj --goal &quot;Solve X&quot; --non-goal &quot;No UI&quot;&#10;wst topos .&#10;wst audit --repo-root . --base-rev HEAD --head-rev HEAD --enforce-topos&#10;wst mint --repo-root .&#10;make format &amp;&amp; make lint &amp;&amp; make test">Copy</button>
+        </div>
+        <pre><code>pip install weierstrass   # or: uvx --from weierstrass wst init ./proj
+wst init ./proj --goal "Solve X" --non-goal "No UI"
+wst topos .   # Heyting medals
+wst audit --repo-root . --base-rev HEAD --head-rev HEAD --enforce-topos
+wst mint --repo-root .    # baselines and CrossHair seal
+make format   # black, ruff --fix
+make lint     # black, ruff, flake8, pylint, mypy, vulture
+make test     # Docker wheel branch coverage</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-row">
+        <span>weierstrass · v0.3.0 · MIT License</span>
+        <nav class="footer-links" aria-label="Project links">
+          <a href="https://github.com/GabrielBarberini/weierstrass">GitHub</a>
+          <a href="https://pypi.org/project/weierstrass/">PyPI</a>
+          <a href="https://deepwiki.com/GabrielBarberini/weierstrass/1.1-getting-started-and-local-workflow">DeepWiki</a>
+          <a href="https://app.codecov.io/github/GabrielBarberini/weierstrass">Codecov</a>
+          <a href="https://sonarcloud.io/summary/overall?id=GabrielBarberini_weierstrass&amp;branch=main">SonarCloud</a>
+        </nav>
+      </div>
+      <p class="license-note">
+        MIT licensed. Private forks need GHAS for CodeQL and paid SonarCloud or self-hosted SonarQube Community Build past the free tier.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    const STORAGE_KEY = 'wst-theme';
+    const THEME_DARK = 'dark';
+    const THEME_LIGHT = 'light';
+    const ATTR_PRESSED = 'aria-pressed';
+    const FORBIDDEN_LABEL = 'Forbidden imports (charter enforced)';
+    const MOD_ADAPTERS = 'weierstrass.adapters';
+    const MOD_MINTER = 'weierstrass.minter';
+    const MOD_SCAFFOLDER = 'weierstrass.scaffolder';
+    const MOD_CLI = 'weierstrass.cli';
+    const MOD_AUDIT = 'weierstrass.audit';
+
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+
+    function syncThemeBtn() {
+      const isDark = root.dataset.theme === THEME_DARK;
+      themeBtn.textContent = isDark ? 'Dark' : 'Light';
+      themeBtn.setAttribute(ATTR_PRESSED, String(isDark));
+    }
+
+    function persistTheme(theme) {
+      try {
+        globalThis.localStorage.setItem(STORAGE_KEY, theme);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function toggleTheme() {
+      const next = root.dataset.theme === THEME_DARK ? THEME_LIGHT : THEME_DARK;
+      root.dataset.theme = next;
+      persistTheme(next);
+      syncThemeBtn();
+    }
+
+    function resetCopyLabel(btn, original) {
+      btn.textContent = original;
+    }
+
+    function copyText(text, btn) {
+      const original = btn.textContent;
+      const onCopied = () => {
+        btn.textContent = 'Copied';
+        globalThis.setTimeout(resetCopyLabel, 1400, btn, original);
+      };
+      const onFailed = () => {
+        btn.textContent = 'Failed';
+        globalThis.setTimeout(resetCopyLabel, 1400, btn, original);
+      };
+      const clip = globalThis.navigator?.clipboard;
+      if (!clip) {
+        onFailed();
+        return;
+      }
+      clip.writeText(text).then(onCopied, onFailed);
+    }
+
+    const envData = [
+      {
+        title: 'Cyclomatic <= 10 · Cognitive <= 15',
+        body: 'Local AST scores freeze every measured method at the PR base. Improvements tighten the ratchet so functions stay at or below their best recorded score.',
+        metric: 'v0.3.0 max: 7 / 7',
+      },
+      {
+        title: 'Kolmogorov proxy: ast.entropy -> 0.5',
+        body: 'DEFLATE entropy remains inside [0.20, 0.80] with a monotonic abs(e - 0.5) ratchet preventing drift away from the balanced band.',
+        metric: 'band: [0.20, 0.80]',
+      },
+      {
+        title: 'Time & space via Lean 4.16.0',
+        body: 'Symbolic asymptotic bounds in asymptotic-complexity-baseline.json compile through proofs/TimeSpace/Asymptotic.lean with zero sorry or axiom.',
+        metric: '472 / 472 proofs',
+      },
+      {
+        title: '16-Element Heyting Lattice (0xF)',
+        body: 'The project verdict takes the meet across all 46 modules on SIMPLE, COMPOSABLE, SECURE, and NAVIGABLE.',
+        metric: 'PLATINUM (IDEAL)',
+      },
+      {
+        title: 'Installed-wheel branch coverage',
+        body: 'Hermetic tests execute against the installed wheel artifact and require complete branch coverage plus bipartite contract mapping.',
+        metric: '100% · 179/179',
+      },
+    ];
+
+    const envNodes = Array.from(document.querySelectorAll('.env-node'));
+    const envTitle = document.getElementById('envTitle');
+    const envBody = document.getElementById('envBody');
+    const envMetric = document.getElementById('envMetric');
+
+    function selectEnv(idx) {
+      const entry = envData[idx];
+      envTitle.textContent = entry.title;
+      envBody.textContent = entry.body;
+      envMetric.textContent = entry.metric;
+      for (let i = 0; i < envNodes.length; i += 1) {
+        envNodes[i].setAttribute(ATTR_PRESSED, String(i === idx));
+      }
+    }
+
+    const layers = [
+      {
+        heading: 'src/weierstrass/models.py',
+        desc: 'Innermost frozen Pydantic InvariantModel definitions. Verified free of upward imports so schemas serve as stable joints.',
+        label: FORBIDDEN_LABEL,
+        items: [
+          'weierstrass.interfaces',
+          MOD_ADAPTERS,
+          'weierstrass.charter',
+          MOD_MINTER,
+          MOD_SCAFFOLDER,
+          MOD_CLI,
+          MOD_AUDIT,
+        ],
+        blockedIdx: [1, 3, 4],
+        accentPills: false,
+      },
+      {
+        heading: 'src/weierstrass/interfaces.py',
+        desc: 'Protocol ports and contract seams where cross-cutting checks, verification, and adapters plug in.',
+        label: FORBIDDEN_LABEL,
+        items: [MOD_ADAPTERS, MOD_MINTER, MOD_SCAFFOLDER, MOD_CLI, MOD_AUDIT],
+        blockedIdx: [3, 4],
+        accentPills: false,
+      },
+      {
+        heading: 'src/weierstrass/lattice.py',
+        desc: 'Pure Heyting algebra classification and medal meet logic over the four independent Topos pillars.',
+        label: FORBIDDEN_LABEL,
+        items: [MOD_CLI, MOD_SCAFFOLDER, MOD_MINTER, MOD_AUDIT],
+        blockedIdx: [4],
+        accentPills: false,
+      },
+      {
+        heading: 'src/weierstrass/adapters.py',
+        desc: 'Typed wrappers for subprocess, filesystem, and external verifier surfaces behind Protocol boundaries.',
+        label: FORBIDDEN_LABEL,
+        items: [MOD_CLI, MOD_SCAFFOLDER, MOD_AUDIT],
+        blockedIdx: [4],
+        accentPills: false,
+      },
+      {
+        heading: 'src/weierstrass/audit/ & cli.py',
+        desc: 'Outer composition root combining gates, Git base materialization, and CLI-only unsafe_perform_io unwrapping.',
+        label: 'Composes inner layers',
+        items: [
+          'models.py',
+          'interfaces.py',
+          'lattice.py',
+          'adapters.py',
+          'charter.py',
+          'minter.py',
+          'scaffolder.py',
+        ],
+        blockedIdx: [],
+        accentPills: true,
+      },
+    ];
+
+    const layerBtns = Array.from(document.querySelectorAll('.layer-btn'));
+    const layerHeading = document.getElementById('layerHeading');
+    const layerDesc = document.getElementById('layerDesc');
+    const layerRuleLabel = document.getElementById('layerRuleLabel');
+    const layerPills = document.getElementById('layerPills');
+
+    function buildPill(name, accent) {
+      const li = document.createElement('li');
+      li.className = accent ? 'pill accent' : 'pill';
+      li.textContent = name;
+      return li;
+    }
+
+    function selectLayer(idx) {
+      const layer = layers[idx];
+      layerHeading.textContent = layer.heading;
+      layerDesc.textContent = layer.desc;
+      layerRuleLabel.textContent = layer.label;
+      const pills = layer.items.map((name) => buildPill(name, layer.accentPills));
+      layerPills.replaceChildren(...pills);
+      for (let i = 0; i < layerBtns.length; i += 1) {
+        layerBtns[i].setAttribute(ATTR_PRESSED, String(i === idx));
+        layerBtns[i].dataset.rel = layer.blockedIdx.includes(i) ? 'blocked' : 'ok';
+      }
+    }
+
+    function bindEnvNode(node) {
+      const idx = Number(node.dataset.node);
+      node.addEventListener('click', () => {
+        selectEnv(idx);
+      });
+      node.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectEnv(idx);
+        }
+      });
+    }
+
+    syncThemeBtn();
+    themeBtn.addEventListener('click', toggleTheme);
+
+    for (const btn of document.querySelectorAll('[data-copy]')) {
+      btn.addEventListener('click', () => {
+        copyText(btn.dataset.copy, btn);
+      });
+    }
+    for (const node of envNodes) {
+      bindEnvNode(node);
+    }
+    for (const btn of layerBtns) {
+      btn.addEventListener('click', () => {
+        selectLayer(Number(btn.dataset.layer));
+      });
+    }
+    selectLayer(0);
+  </script>
+</body>
+</html>
