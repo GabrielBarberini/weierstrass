@@ -26,6 +26,7 @@ from weierstrass.audit import (
     codeql_enforcer,
     complexity_ast,
     complexity_gate,
+    crosshair_contracts,
     crosshair_gate,
     deep_gates,
     dependency_gate,
@@ -303,12 +304,12 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                 )
             tree = ast.parse('def f(x: int) -> int:\n    return x\n')
             self.assertTrue(
-                crosshair_gate._verify_callable_contract(
+                crosshair_contracts.verify_callable_contract(
                     root, 'a.py', tree, 'f'
                 )
             )
             self.assertTrue(
-                crosshair_gate._verify_callable_contract(
+                crosshair_contracts.verify_callable_contract(
                     root, 'a.py', tree, 'g'
                 )
             )

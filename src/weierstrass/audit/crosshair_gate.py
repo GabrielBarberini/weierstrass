@@ -14,7 +14,6 @@ from . import crosshair_contracts, evidence, git_base
 CrossHairRunner = abc.Callable[
     [Path, str], io.IOResult[tuple[int, str, str], str]
 ]
-_verify_callable_contract = crosshair_contracts.verify_callable_contract
 
 
 def default_crosshair_runner(

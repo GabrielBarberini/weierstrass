@@ -13,7 +13,6 @@ from . import DEFAULT_ROOTS, git_parsers
 
 _CP = subprocess.CompletedProcess[bytes]
 _BlobRes = io.IOResult[tuple[bytes, str], str]
-_HeadRes = io.IOResult[tuple[str, str, bytes], str]
 _ALLOWED_EXES = frozenset({'git', 'docker', 'lean', 'topos', 'crosshair'})
 _REV_RE = re.compile(r'^[A-Za-z0-9._/@^{}~-]+$')
 

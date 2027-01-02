@@ -602,11 +602,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/complexity_ast.py::_record_method_stmt": {
-      "rationale": "Scores one class or function AST node and recurses into child body.",
+      "rationale": "Scores one class or function AST node, rescanning nested functions via cyclomatic and cognitive traversals before recursing into child bodies.",
       "space": "ON",
       "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
+      "time": "ON2",
+      "time_threshold": "ON2"
     },
     "src/weierstrass/audit/complexity_ast.py::_score_cognitive_node": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -2471,11 +2471,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/topos_graph.py::_collect_cpg_node": {
-      "rationale": "Dispatches one AST node to dangerous-call or function taint scan.",
+      "rationale": "Dispatches one AST node to dangerous-call checks or function taint scans that recursively inspect sink argument subtrees.",
       "space": "ON",
       "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
+      "time": "ON2",
+      "time_threshold": "ON2"
     },
     "src/weierstrass/audit/topos_graph.py::_collect_imports": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -3003,11 +3003,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/minter.py::_dump_json": {
-      "rationale": "Serializes JSON document with sorted keys to UTF-8 bytes.",
+      "rationale": "Sorts variable-size dictionary keys and serializes the JSON document to UTF-8 bytes.",
       "space": "ON",
       "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
     },
     "src/weierstrass/minter.py::_list_python_sources": {
       "rationale": "Constant 2-root walk; sorting discovered Python paths dominates with linear output.",
@@ -3178,9 +3178,9 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/scaffolder.py::_write_utf8": {
-      "rationale": "Writes UTF-8 text payload linearly in string length.",
-      "space": "O1",
-      "space_threshold": "O1",
+      "rationale": "Encodes the full string to a UTF-8 buffer via Path.write_text before writing linearly in string length.",
+      "space": "ON",
+      "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON"
     },
@@ -3283,6 +3283,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "81aef5fbcb9b15a9bb84f7027f4ec7d9e9069f630ee2971232656b34c7b81310",
+  "source_digest": "4dd15194396e03495092f3e131a2c36ed7e0ca2cb608b531e49034c7877fbc44",
   "source_revision": "dfbe3c777f8cfb07276be9158c8b8e461bb9353b"
 }
