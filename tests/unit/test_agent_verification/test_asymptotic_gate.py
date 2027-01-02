@@ -15,7 +15,7 @@ from returns.io import IOSuccess
 from returns.result import Failure
 from returns.unsafe import unsafe_perform_io
 
-from weierstrass.audit import asymptotic_gate
+from weierstrass.audit import asymptotic_expr, asymptotic_gate
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -77,6 +77,27 @@ class AsymptoticGateTest(unittest.TestCase):
             (1, 1, 0),
         )
         self.assertTrue(asymptotic_gate.rank_le((0, 1, 0), (0, 1, 1)))
+        self.assertTrue(
+            asymptotic_expr.has_forbidden_kernel_tokens(
+                'theorem : sorry', True
+            )
+        )
+        self.assertFalse(
+            asymptotic_expr.has_forbidden_kernel_tokens('-- sorry\n', True)
+        )
+        pair_res = asymptotic_expr.parse_default_pair(
+            {'default_thresholds': {'time': 'ON', 'space': 'O1'}}, None
+        )
+        self.assertEqual(pair_res.unwrap()[0][0], 'ON')
+        four_res = asymptotic_expr.parse_four_exprs(
+            {
+                'time': 'O1',
+                'space': 'O1',
+                'time_threshold': 'ON',
+                'space_threshold': 'ON',
+            }
+        )
+        self.assertEqual(four_res.unwrap()[2][0], 'ON')
         for bad in (
             '',
             123,

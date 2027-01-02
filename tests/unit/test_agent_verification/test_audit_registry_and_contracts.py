@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import tempfile
 import unittest
@@ -15,7 +16,15 @@ from returns import io
 from returns.result import Failure, Success
 from returns.unsafe import unsafe_perform_io
 
-from weierstrass.audit import contracts, registry, runner
+from weierstrass.audit import (
+    contract_gates,
+    contracts,
+    deep_gates,
+    paradigm_gates,
+    registry,
+    runner,
+    static_gates,
+)
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -288,3 +297,59 @@ class AuditContractsAndRegistryTest(unittest.TestCase):
             tools_seen = [item['tool'] for item in report['findings']]
             self.assertEqual(tools_seen, ['runner', 'stub-producer'])
             self.assertIn('boom', report['findings'][0]['message'])
+
+    def test_gate_classes_policies_and_audit_joint(self) -> None:
+        """Reference all gate classes, policy models, load_asset, and
+        joints."""
+        self.assertEqual(contracts.ComplexityLimits().cyclomatic, 10)
+        self.assertEqual(contracts.ToposPolicy().entropy_target, 0.5)
+        self.assertTrue(
+            contracts.FunctionalPolicy().require_returns_mypy_plugin
+        )
+        self.assertTrue(
+            contracts.InterfacesPolicy().require_pydantic_mypy_plugin
+        )
+        self.assertEqual(
+            contracts.AsymptoticPolicy().proof_kernel_path,
+            'proofs/TimeSpace/Asymptotic.lean',
+        )
+        gate_types = (
+            static_gates.ComplexityGate,
+            static_gates.DependencyAdmissionGate,
+            static_gates.SemgrepGate,
+            contract_gates.AsymptoticGate,
+            contract_gates.InvariantsGate,
+            contract_gates.ToposGate,
+            paradigm_gates.FunctionalGate,
+            paradigm_gates.InterfacesGate,
+            deep_gates.CrossHairGate,
+            deep_gates.SonarGate,
+        )
+        self.assertEqual(len(gate_types), 10)
+        parser = argparse.ArgumentParser()
+        runner.add_audit_arguments(parser)
+        parsed = parser.parse_args(['--repo-root', '.'])
+        self.assertEqual(parsed.repo_root, '.')
+        with unittest.mock.patch(
+            'weierstrass.audit.git_base.fetch_base_blob',
+            return_value=io.IOSuccess((b'{}', 'blob')),
+        ):
+            self.assertEqual(
+                unsafe_perform_io(
+                    static_gates.load_asset(
+                        Path('.'), 'HEAD', 'x.json'
+                    ).unwrap()
+                ),
+                b'{}',
+            )
+
+        class _ZeroOp:
+            def execute(
+                self, request: contracts.AuditRequest
+            ) -> io.IOResult[int, str]:
+                _ = request
+                return io.IOSuccess(0)
+
+        req = contracts.AuditRequest(repo_root=Path('.'))
+        joint_res = contracts.run_audit_joint(req, _ZeroOp())
+        self.assertEqual(joint_res, io.IOSuccess(0))

@@ -3,6 +3,8 @@ paths."""
 
 from __future__ import annotations
 
+import argparse
+import json
 import subprocess
 import tempfile
 import unittest
@@ -13,7 +15,12 @@ import pytest
 from returns.io import IOFailure, IOSuccess
 from returns.unsafe import unsafe_perform_io
 
-from weierstrass.audit import asymptotic_gate, git_base
+from weierstrass.audit import (
+    asymptotic_gate,
+    commands,
+    coverage_gate,
+    git_base,
+)
 
 pytestmark = [
     pytest.mark.behavior,
@@ -229,3 +236,109 @@ class GitBaseAndLeanEdgesTest(unittest.TestCase):
                     ).unwrap()
                 )
                 self.assertTrue(ok2)
+
+    def test_git_commands_coverage_files_and_dispatch(self) -> None:
+        """Exercise public git_base, coverage file comparison, and command
+        dispatchers."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ok_rel = 'src/ok.py'
+            (root / 'src').mkdir()
+            (root / ok_rel).write_text(
+                '"""Sample module for Topos check."""\n\n'
+                'def inc(x: int) -> int:\n'
+                '    """Increment value by one."""\n'
+                '    result = x + 1\n'
+                '    return result\n',
+                encoding='utf-8',
+            )
+            _git(root, 'init', '-b', 'main')
+            _git(root, 'config', 'user.name', 't')
+            _git(root, 'config', 'user.email', 't@example.invalid')
+            _git(root, 'add', ok_rel)
+            _git(root, 'commit', '-m', 'init')
+            proc = unsafe_perform_io(
+                git_base.run_command(
+                    [
+                        'git',
+                        '-C',
+                        str(root),
+                        'rev-parse',
+                        '--abbrev-ref',
+                        'HEAD',
+                    ]
+                ).unwrap()
+            )
+            self.assertEqual(proc.stdout.decode().strip(), 'main')
+            self.assertEqual(
+                unsafe_perform_io(
+                    git_base.run_git(root, ['status', '--short']).unwrap()
+                ).returncode,
+                0,
+            )
+            state = unsafe_perform_io(
+                git_base.get_head_and_index_file_state(root, ok_rel).unwrap()
+            )
+            self.assertEqual(state['head_oid'], state['index_oid'])
+            base_cov = root / 'base-cov.json'
+            exp_cov = root / 'export-cov.json'
+            base_cov.write_text(
+                json.dumps(
+                    {
+                        'policy_mode': 'approved-linux-complete-branch',
+                        'covered_branches': 2,
+                        'num_branches': 2,
+                    }
+                ),
+                encoding='utf-8',
+            )
+            exp_cov.write_text(
+                json.dumps(
+                    {'totals': {'covered_branches': 2, 'num_branches': 2}}
+                ),
+                encoding='utf-8',
+            )
+            cov_res = unsafe_perform_io(
+                coverage_gate.compare_branch_coverage_files(
+                    root, base_cov, exp_cov
+                ).unwrap()
+            )
+            self.assertEqual(cov_res, ('pass', []))
+            cov_args = argparse.Namespace(
+                command='coverage',
+                repo_root=str(root),
+                baseline=str(base_cov),
+                export=str(exp_cov),
+            )
+            self.assertEqual(
+                unsafe_perform_io(
+                    commands.run_coverage_cmd(cov_args).unwrap()
+                )[0],
+                0,
+            )
+            self.assertEqual(
+                unsafe_perform_io(
+                    commands.dispatch_command(cov_args).unwrap()
+                )[0],
+                0,
+            )
+            topos_args = argparse.Namespace(
+                command='topos', path=str(root), json=False
+            )
+            self.assertEqual(
+                unsafe_perform_io(commands.run_topos_cmd(topos_args).unwrap())[
+                    0
+                ],
+                0,
+            )
+            audit_args = argparse.Namespace(command='audit')
+            with unittest.mock.patch(
+                'weierstrass.audit.runner.run_audit',
+                return_value=IOSuccess(0),
+            ):
+                self.assertEqual(
+                    unsafe_perform_io(
+                        commands.run_audit_cmd(audit_args).unwrap()
+                    ),
+                    (0, ''),
+                )

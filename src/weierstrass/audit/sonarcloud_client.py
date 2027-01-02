@@ -214,10 +214,10 @@ def _fetch_pages(
         raw_issues = payload.get('issues', [])
         if not isinstance(raw_issues, list):
             return io.IOFailure('SonarCloud issues field must be a list')
-        combined = acc + _extract_issue_rows(raw_issues)
-        if _should_stop_paging(raw_issues, payload, page, len(combined)):
-            return io.IOSuccess(combined)
-        return _fetch_pages(params, fetcher, page + 1, combined)
+        acc.extend(_extract_issue_rows(raw_issues))
+        if _should_stop_paging(raw_issues, payload, page, len(acc)):
+            return io.IOSuccess(acc)
+        return _fetch_pages(params, fetcher, page + 1, acc)
 
     return fetcher(f'/api/issues/search?{query}').bind(_on_page)
 

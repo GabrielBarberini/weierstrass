@@ -14,11 +14,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/adapters.py::AdapterRegistry.get": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
-      "space": "ON",
-      "space_threshold": "ON2",
-      "time": "ON",
-      "time_threshold": "ON2"
+      "rationale": "Performs a single dictionary lookup by language key with constant auxiliary space.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
     },
     "src/weierstrass/adapters.py::AdapterRegistry.register": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -112,11 +112,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/asymptotic_expr.py::_parse_tokens": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "rationale": "Consumes each expression token once via recursive descent with call-stack space linear in nesting depth.",
       "space": "ON",
-      "space_threshold": "ON2",
+      "space_threshold": "ON",
       "time": "ON",
-      "time_threshold": "ON2"
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/asymptotic_expr.py::has_forbidden_kernel_tokens": {
       "rationale": "Regex scan and optional comment stripping linear in source length.",
@@ -329,9 +329,9 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/charter_gate.py::_scan_layer_rule": {
-      "rationale": "Nested iteration over repository items and policy collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
+      "rationale": "Checks matching module imports against forbidden prefixes (O(imports * rules)) with auxiliary findings linear in matched violations.",
+      "space": "ON",
+      "space_threshold": "ON",
       "time": "ON2",
       "time_threshold": "ON2"
     },
@@ -448,11 +448,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/codeql_enforcer.py::_collect_run_errors": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Visits each SARIF invocation and notification entry once, collecting error strings linearly.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/codeql_enforcer.py::_extract_result_location": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -574,16 +574,16 @@
       "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/complexity_ast.py::_bool_op_switches": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Traverses nested BoolOp nodes with an explicit stack, visiting each node once in linear time and space.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/complexity_ast.py::_collect_methods": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "rationale": "Iterates a body list linearly while nested function rescanning via _record_method_stmt may reach O(N^2) time; stack and output dict stay linear.",
       "space": "ON",
-      "space_threshold": "ON2",
+      "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON2"
     },
@@ -616,11 +616,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/complexity_ast.py::_score_if_chain": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "rationale": "Visits each if, elif, and else AST node once during cognitive scoring with linear stack space.",
       "space": "ON",
-      "space_threshold": "ON2",
+      "space_threshold": "ON",
       "time": "ON",
-      "time_threshold": "ON2"
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/complexity_ast.py::_walk_cognitive": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -651,9 +651,9 @@
       "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/complexity_gate.py::_check_method_scores": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
+      "rationale": "Scores each scoped file and checks methods against baseline caps with linear working maps.",
+      "space": "ON",
+      "space_threshold": "ON",
       "time": "ON2",
       "time_threshold": "ON2"
     },
@@ -965,6 +965,20 @@
       "time": "ON",
       "time_threshold": "ON"
     },
+    "src/weierstrass/audit/crosshair_gate.py::_crosshair_env": {
+      "rationale": "Copies process environment variables linearly and prepends repository src/ to PYTHONPATH.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/crosshair_gate.py::_mk": {
+      "rationale": "Delegates finding construction and text redaction linearly in path and message length.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/crosshair_gate.py::_run_callable_symbolic": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -1071,11 +1085,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/dependency_gate.py::_collect_mapping_groups": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Flattens mapping group lists in a single pass linear in total requirement items.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/dependency_gate.py::_evaluate_parsed": {
       "rationale": "Single-pass iteration or linear processing over inputs.",
@@ -1288,11 +1302,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/functional_gate.py::_has_unsafe_perform_io": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Walks the module AST once checking Name and ImportFrom nodes for unsafe_perform_io.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/functional_gate.py::_is_io_boundary": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -1330,11 +1344,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/functional_gate.py::_uses_returns": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Walks the module AST once checking import nodes for returns references.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/functional_gate.py::verify_functional_paradigm": {
       "rationale": "Sorting dominates runtime with linear auxiliary storage.",
@@ -1624,11 +1638,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/interface_gate.py::_check_file_invariants": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Reads one source file and runs a single linear AST pass via _check_file_bytes.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/interface_gate.py::_check_interfaces_module": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -1694,11 +1708,18 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/interface_gate.py::_is_frozen_extra_forbid": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Inspects class body assignments and model_config keyword arguments in a single linear pass.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/interface_gate.py::_mk": {
+      "rationale": "Delegates finding construction and text redaction linearly in path and message length.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/interface_gate.py::_scan_interface_files": {
       "rationale": "Sorting dominates runtime with linear auxiliary storage.",
@@ -2093,11 +2114,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/sonarcloud_client.py::_fetch_pages": {
-      "rationale": "Recursive traversal linear in input depth with call-stack space.",
+      "rationale": "Appends extracted rows in place across bounded API pages in time and space linear in total returned issues.",
       "space": "ON",
-      "space_threshold": "ON2",
+      "space_threshold": "ON",
       "time": "ON",
-      "time_threshold": "ON2"
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/sonarcloud_client.py::_fetch_pages._on_page": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
@@ -2240,11 +2261,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/topos_ast.py::_nesting_depth_of": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "rationale": "Performs a single depth-first traversal over AST child nodes with stack space linear in tree depth.",
       "space": "ON",
-      "space_threshold": "ON2",
+      "space_threshold": "ON",
       "time": "ON",
-      "time_threshold": "ON2"
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/topos_ast.py::_public_declarations": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -2289,11 +2310,11 @@
       "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/topos_ast.py::compute_function_scd": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Uses an explicit stack where _direct_child_scopes stops at scope boundaries, visiting each AST node once.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/topos_ast.py::compute_max_nesting_depth": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -2345,11 +2366,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/topos_gate.py::_check_file_regressions": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Iterates evaluated files once with constant-time base dictionary lookups and linear findings output.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/topos_gate.py::_check_single_drift": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
@@ -2449,6 +2470,13 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
+    "src/weierstrass/audit/topos_graph.py::_attr_is_tainted": {
+      "rationale": "Unwinds an attribute chain once in linear time and delegates at most one recursion to a non-Name base expression.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/topos_graph.py::_check_call_taint": {
       "rationale": "Constant-time membership checks in sanitizer and taint source sets.",
       "space": "O1",
@@ -2492,11 +2520,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/topos_graph.py::_expr_is_tainted": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "rationale": "Traverses each expression node once and delegates attribute chains to _attr_is_tainted without rescanning.",
       "space": "ON",
-      "space_threshold": "ON2",
+      "space_threshold": "ON",
       "time": "ON",
-      "time_threshold": "ON2"
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/topos_graph.py::_format_mdg_entry": {
       "rationale": "Sorting dominates runtime with linear auxiliary storage.",
@@ -2597,9 +2625,9 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/topos_graph.py::_scan_function_taint": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
+      "rationale": "Walks a function AST and inspects sink arguments with tainted name and hit collections linear in function size.",
+      "space": "ON",
+      "space_threshold": "ON",
       "time": "ON2",
       "time_threshold": "ON2"
     },
@@ -2611,9 +2639,9 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/audit/topos_graph.py::build_repo_mdg": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
+      "rationale": "Parses each repository file and resolves imports across known modules with graph maps linear in repository size.",
+      "space": "ON",
+      "space_threshold": "ON",
       "time": "ON2",
       "time_threshold": "ON2"
     },
@@ -2625,11 +2653,11 @@
       "time_threshold": "ON"
     },
     "src/weierstrass/charter.py::_format_errors": {
-      "rationale": "Nested iteration over repository items and policy/rule collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Formats each Pydantic ValidationError entry and its location path in a single linear pass.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/charter.py::_normalize_charter_input": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -2681,11 +2709,11 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/cli.py::_add_audit_parser": {
-      "rationale": "Nested iteration over repository items and policy collections.",
-      "space": "ON2",
-      "space_threshold": "ON2",
-      "time": "ON2",
-      "time_threshold": "ON2"
+      "rationale": "Registers the two fixed audit subcommands and attaches the bounded set of CLI arguments.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/cli.py::_add_aux_parsers": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
@@ -3283,6 +3311,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "4dd15194396e03495092f3e131a2c36ed7e0ca2cb608b531e49034c7877fbc44",
-  "source_revision": "dfbe3c777f8cfb07276be9158c8b8e461bb9353b"
+  "source_digest": "7f0854c0126a799a16d6a4871ecff5b1e0b7c91a4e8eea9378a6fcac2a8c90c7",
+  "source_revision": "68322cb766eebeb63854704f66637cec0519fc4d"
 }

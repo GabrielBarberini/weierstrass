@@ -12,7 +12,7 @@ import pytest
 from returns.io import IOFailure, IOSuccess
 from returns.unsafe import unsafe_perform_io
 
-from weierstrass import minter, scaffolder
+from weierstrass import minter, scaffolder, templates
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -93,3 +93,19 @@ class MinterAndScaffolderTest(unittest.TestCase):
                 init_git=False,
             )
             self.assertIsInstance(bad_res, IOFailure)
+
+            joint_target = Path(tmp) / 'joint-proj'
+            joint_res = scaffolder.run_scaffold_joint(
+                joint_target,
+                'joint_pkg',
+                'Solve Z',
+                ['No UI'],
+                'm',
+                minimal_tpl,
+                init_git=False,
+            )
+            self.assertIsInstance(joint_res, IOSuccess)
+            charter_data = templates.read_json_dict(
+                joint_target / '.weierstrass/invariant-charter.json'
+            )
+            self.assertEqual(charter_data['project_name'], 'joint_pkg')

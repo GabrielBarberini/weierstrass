@@ -13,7 +13,12 @@ import pytest
 from returns.unsafe import unsafe_perform_io
 
 from weierstrass import lattice
-from weierstrass.audit import topos_ast, topos_gate, topos_graph
+from weierstrass.audit import (
+    complexity_ast,
+    topos_ast,
+    topos_gate,
+    topos_graph,
+)
 
 pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
@@ -227,3 +232,35 @@ class ToposEngineTest(unittest.TestCase):
                 ).unwrap()
             )
             self.assertEqual(res_loose[0], 'pass')
+
+    def test_complexity_ast_nesting_and_attribute_taint(self) -> None:
+        """Cover public AST scorers, nesting depth, and attribute taint."""
+        tree = ast.parse(
+            'def fn(x: int) -> int:\n'
+            '    if x > 0:\n'
+            '        for i in range(x):\n'
+            '            return i\n'
+            '    return 0\n'
+        )
+        fn = tree.body[0]
+        assert isinstance(fn, ast.FunctionDef)
+        self.assertEqual(complexity_ast.cyclomatic_complexity(fn), 3)
+        self.assertEqual(complexity_ast.cognitive_complexity(fn), 3)
+        self.assertEqual(topos_ast.compute_max_nesting_depth(tree), 2)
+        taint_src = (
+            'import os, sys\n'
+            'def check(req):\n'
+            '    a = sys.argv.copy()\n'
+            '    b = os.environ.get("K")\n'
+            '    c = request.args.get("q")\n'
+            '    d = input().strip()\n'
+            '    e = a.foo.bar\n'
+            '    f = safe().strip()\n'
+            '    eval(e)\n'
+            '    eval(b)\n'
+            '    eval(c)\n'
+            '    eval(d)\n'
+            '    return f\n'
+        )
+        cpg = topos_graph.extract_cpg_security_metrics(taint_src)
+        self.assertGreaterEqual(cpg['taint_flows'], 4)

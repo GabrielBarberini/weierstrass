@@ -3,20 +3,27 @@ enforcement."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from typing import Any
 
 import pytest
+from returns.io import IOSuccess
 from returns.result import Failure
 from returns.unsafe import unsafe_perform_io
 
-from weierstrass.audit import codeql_binder, codeql_enforcer
+from weierstrass.audit import (
+    codeql_binder,
+    codeql_enforcer,
+    external_commands,
+)
 
 pytestmark = [
     pytest.mark.conformance,
@@ -179,3 +186,84 @@ class CodeqlGatesTest(unittest.TestCase):
             audit_bad = _enforce(root, sarif, bad_policy)
             self.assertFalse(audit_bad['valid'])
             self.assertTrue(audit_bad['blocking'])
+
+    def test_file_helpers_and_external_commands(self) -> None:
+        """Exercise file-based CodeQL wrappers and external CLI handlers."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            real_root = os.path.realpath(tmp)
+            sarif_in = root / 'in.sarif'
+            resolve_json = root / 'resolve.json'
+            bound_out = root / 'bound.sarif'
+            audit_out = root / 'audit.json'
+            sarif_in.write_text(
+                json.dumps(_sarif_with_finding('src/a.py')), encoding='utf-8'
+            )
+            resolve_json.write_text(
+                json.dumps({'sourceLocationPrefix': real_root}),
+                encoding='utf-8',
+            )
+            unsafe_perform_io(
+                codeql_binder.bind_sarif_files(
+                    sarif_in, resolve_json, root, bound_out
+                ).unwrap()
+            )
+            self.assertTrue(bound_out.is_file())
+            bind_args = argparse.Namespace(
+                sarif=str(sarif_in),
+                resolve_json=str(resolve_json),
+                checkout_root=str(root),
+                output=str(bound_out),
+            )
+            self.assertEqual(
+                unsafe_perform_io(
+                    external_commands.run_codeql_bind_cmd(bind_args).unwrap()
+                ),
+                (0, ''),
+            )
+            enforced = unsafe_perform_io(
+                codeql_enforcer.enforce_codeql_files(
+                    root,
+                    str(bound_out),
+                    str(root / 'missing-policy.json'),
+                    str(audit_out),
+                    False,
+                ).unwrap()
+            )
+            self.assertTrue(enforced['blocking'])
+            enf_args = argparse.Namespace(
+                repo_root=str(root),
+                sarif=str(bound_out),
+                policy=str(root / 'missing-policy.json'),
+                output=str(audit_out),
+                analysis_failed=False,
+            )
+            self.assertEqual(
+                unsafe_perform_io(
+                    external_commands.run_codeql_enforce_cmd(enf_args).unwrap()
+                )[0],
+                1,
+            )
+            sonar_args = argparse.Namespace(
+                project_key='org_proj',
+                commit_sha='a' * 40,
+                output=str(root / 'issues.json'),
+                branch='main',
+                pull_request=None,
+                timeout_seconds=10,
+                poll_interval=1,
+            )
+            payload = {
+                'project_key': 'org_proj',
+                'commit_sha': 'a' * 40,
+                'issues': [],
+            }
+            with unittest.mock.patch(
+                'weierstrass.audit.sonarcloud_client.export_sonarcloud_issues',
+                return_value=IOSuccess(payload),
+            ):
+                rc, text = unsafe_perform_io(
+                    external_commands.run_sonar_fetch_cmd(sonar_args).unwrap()
+                )
+            self.assertEqual(rc, 0)
+            self.assertEqual(json.loads(text)['issue_count'], 0)

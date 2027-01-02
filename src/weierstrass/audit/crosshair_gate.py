@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 from collections import abc
 from pathlib import Path
@@ -16,6 +17,17 @@ CrossHairRunner = abc.Callable[
 ]
 
 
+def _mk(root: Path, path: str, msg: str) -> dict[str, str]:
+    return evidence.make_finding('crosshair', path, msg, root)
+
+
+def _crosshair_env(repo_root: Path) -> dict[str, str]:
+    parts = filter(
+        None, (str(repo_root / 'src'), os.environ.get('PYTHONPATH'))
+    )
+    return {**os.environ, 'PYTHONPATH': os.pathsep.join(parts)}
+
+
 def default_crosshair_runner(
     repo_root: Path, target: str
 ) -> io.IOResult[tuple[int, str, str], str]:
@@ -23,7 +35,11 @@ def default_crosshair_runner(
     binary = shutil.which('crosshair')
     if binary is None:
         return io.IOSuccess((127, '', 'crosshair binary unavailable'))
-    return git_base.run_command([binary, 'check', target], cwd=repo_root).map(
+    return git_base.run_command(
+        [binary, 'check', target],
+        cwd=repo_root,
+        env=_crosshair_env(repo_root),
+    ).map(
         lambda proc: (
             proc.returncode,
             proc.stdout.decode('utf-8', errors='replace'),
@@ -47,15 +63,14 @@ def _run_callable_symbolic(
             []
             if out[0] == 0
             else [
-                evidence.make_finding(
-                    'crosshair',
+                _mk(
+                    repo_root,
                     rel_path,
                     f'{name}: '
                     + (
                         (out[1] or out[2]).strip()
                         or f'crosshair exited {out[0]}'
                     ),
-                    repo_root,
                 )
             ]
         )
@@ -75,11 +90,10 @@ def _check_contract_entry(
     if not target_path.is_file():
         return io.IOSuccess(
             [
-                evidence.make_finding(
-                    'crosshair',
+                _mk(
+                    repo_root,
                     rel_path or '.',
                     'contract-drift: module missing',
-                    repo_root,
                 )
             ]
         )
@@ -110,11 +124,10 @@ def _check_module_bytes(
     if crosshair_contracts.canonical_digest(raw) != expected_sha:
         return io.IOSuccess(
             [
-                evidence.make_finding(
-                    'crosshair',
+                _mk(
+                    repo_root,
                     rel_path,
                     'contract-drift: pinned module sha256 mismatch',
-                    repo_root,
                 )
             ]
         )
@@ -122,11 +135,10 @@ def _check_module_bytes(
     if isinstance(parsed, result.Failure):
         return io.IOSuccess(
             [
-                evidence.make_finding(
-                    'crosshair',
+                _mk(
+                    repo_root,
                     rel_path,
                     f'contract-drift: {parsed.failure()}',
-                    repo_root,
                 )
             ]
         )

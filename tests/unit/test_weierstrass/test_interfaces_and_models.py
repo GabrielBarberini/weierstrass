@@ -6,6 +6,7 @@ joints.
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -15,7 +16,7 @@ from returns.unsafe import unsafe_perform_io
 
 from weierstrass import interfaces, lattice, models
 
-pytestmark = pytest.mark.behavior
+pytestmark = [pytest.mark.behavior, pytest.mark.filesystem]
 
 
 class _RecordingLogger:
@@ -188,3 +189,62 @@ class InterfacesAndModelsTest(unittest.TestCase):
         self.assertEqual(
             op_tracer.spans, [('start', 's1'), ('finish', 'error')]
         )
+
+    def test_models_and_ports_public_surface(self) -> None:
+        """Instantiate all public InvariantModels and check Protocol ports."""
+        finding = models.AuditFinding(
+            tool='topos', path='src/a.py', message='ok'
+        )
+        self.assertEqual(finding.tool, 'topos')
+        boundary = models.LayerBoundary(
+            module_prefix='src/a', forbidden_imports=('os',)
+        )
+        charter = models.CharterSpec(
+            project_name='demo',
+            problem_statement='Solve',
+            non_goals=('UI',),
+            maintainer='maint',
+            allowed_source_roots=('src/demo',),
+            protected_paths=('.weierstrass/',),
+            layer_boundaries=(boundary,),
+            max_changed_files=200,
+        )
+        self.assertEqual(charter.target_medal, 'PLATINUM')
+        seal = models.CrossHairSeal(
+            schema_version='1.0.0', inventory_sha256='0' * 64
+        )
+        self.assertEqual(seal.schema_version, '1.0.0')
+        summary = models.MintSummary(
+            crosshair_inventory_sha256='0' * 64,
+            uv_lock_sha256='1' * 64,
+            complexity_source_digest='2' * 64,
+            topos_medal='PLATINUM',
+            topos_verdict='IDEAL',
+        )
+        self.assertEqual(summary.topos_medal, 'PLATINUM')
+        req = models.ScaffoldRequest(
+            target_dir=Path('/tmp/demo'),
+            project_name='demo',
+            problem_statement='Solve',
+            non_goals=('UI',),
+            maintainer='maint',
+            template_root=Path('/tmp/tpl'),
+        )
+        self.assertTrue(req.init_git)
+        parsed = models.parse_invariant_model(
+            models.AuditFinding, finding.model_dump()
+        )
+        self.assertEqual(parsed, Success(finding))
+        self.assertIsInstance(
+            models.parse_invariant_model(models.AuditFinding, {}), Failure
+        )
+        self.assertIsInstance(
+            interfaces.AllowAllControl(), interfaces.ControlPort
+        )
+        self.assertIsInstance(interfaces.NullLogger(), interfaces.LoggerPort)
+        self.assertIsInstance(interfaces.NullTracer(), interfaces.TracerPort)
+        self.assertIsInstance(
+            interfaces.PassThroughVerifier(), interfaces.VerificationPort
+        )
+        self.assertIsInstance(_EchoOp(), interfaces.OperationPort)
+        self.assertTrue(hasattr(interfaces.LanguageAdapter, 'verify_file'))

@@ -42,8 +42,25 @@ class LatticeAndAdaptersTest(unittest.TestCase):
             lattice.classify_mask_safe(15), Success(('IDEAL', 'PLATINUM'))
         )
         self.assertIsInstance(lattice.classify_mask_safe(-1), Failure)
+        self.assertEqual(
+            lattice.classify_pillars(True, True, True, True),
+            (15, 'IDEAL', 'PLATINUM'),
+        )
+        self.assertEqual(
+            lattice.classify_pillars(True, False, True, False),
+            (5, 'SIMPLE_SECURE', 'SILVER'),
+        )
+        self.assertEqual(
+            lattice.project_verdict([]), (15, 'IDEAL', 'PLATINUM')
+        )
+        self.assertEqual(
+            lattice.project_verdict([0b1111, 0b1011]),
+            (0b1011, 'SIMPLE_COMPOSABLE_NAVIGABLE', 'GOLD'),
+        )
 
     def test_default_python_adapter_registry(self) -> None:
+        empty_reg = adapters.AdapterRegistry()
+        self.assertEqual(empty_reg.supported_languages(), [])
         reg = adapters.default_registry()
         self.assertEqual(reg.supported_languages(), ['python'])
         maybe_adapter = reg.get('python')

@@ -225,6 +225,16 @@ def _is_tainted_dotted(dotted: str | None) -> bool:
     return bool(dotted and dotted.startswith('request.'))
 
 
+def _attr_is_tainted(node: ast.Attribute, tainted: set[str]) -> bool:
+    cur: ast.AST = node
+    first = node.attr
+    while isinstance(cur, ast.Attribute):
+        first, cur = cur.attr, cur.value
+    if isinstance(cur, ast.Name):
+        return cur.id in tainted or _is_tainted_dotted(f'{cur.id}.{first}')
+    return _expr_is_tainted(cur, tainted)
+
+
 def _expr_is_tainted(node: ast.AST, tainted: set[str]) -> bool:
     if isinstance(node, ast.Call):
         verdict = _check_call_taint(node)
@@ -232,8 +242,8 @@ def _expr_is_tainted(node: ast.AST, tainted: set[str]) -> bool:
             return verdict
     if isinstance(node, ast.Name):
         return node.id in tainted
-    if _is_tainted_dotted(_dotted_name(node)):
-        return True
+    if isinstance(node, ast.Attribute):
+        return _attr_is_tainted(node, tainted)
     return any(
         _expr_is_tainted(child, tainted)
         for child in ast.iter_child_nodes(node)

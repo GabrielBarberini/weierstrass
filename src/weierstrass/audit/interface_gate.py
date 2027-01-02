@@ -28,6 +28,10 @@ _DEFAULT_PORTS = (
 _parse_python = paradigm_common.parse_python
 
 
+def _mk(root: Path, path: str, msg: str) -> dict[str, str]:
+    return evidence.make_finding('interfaces', path, msg, root)
+
+
 def _check_pyproject(
     repo_root: Path, require_plugin: bool
 ) -> io.IOResult[list[dict[str, str]], str]:
@@ -82,21 +86,19 @@ def _check_class_node(
     findings: list[dict[str, str]] = []
     if any(_is_dataclass_decorator(d) for d in node.decorator_list):
         findings.append(
-            evidence.make_finding(
-                'interfaces',
+            _mk(
+                repo_root,
                 rel,
                 f'dataclass {node.name} forbidden; use InvariantModel',
-                repo_root,
             )
         )
     if _inherits_name(node, 'BaseModel') and not _is_frozen_extra_forbid(node):
         findings.append(
-            evidence.make_finding(
-                'interfaces',
+            _mk(
+                repo_root,
                 rel,
                 f'BaseModel {node.name} must set '
                 "ConfigDict(frozen=True, extra='forbid')",
-                repo_root,
             )
         )
     return findings
@@ -108,11 +110,10 @@ def _check_file_bytes(
     parsed = _parse_python(raw, rel)
     if isinstance(parsed, result.Failure):
         return [
-            evidence.make_finding(
-                'interfaces',
+            _mk(
+                repo_root,
                 rel,
                 f'syntax error: {parsed.failure()}',
-                repo_root,
             )
         ]
     findings: list[dict[str, str]] = []
@@ -123,12 +124,11 @@ def _check_file_bytes(
             and any(alias.name == 'dataclass' for alias in node.names)
         ):
             findings.append(
-                evidence.make_finding(
-                    'interfaces',
+                _mk(
+                    repo_root,
                     rel,
                     'dataclasses.dataclass import forbidden; '
                     'use Pydantic InvariantModel',
-                    repo_root,
                 )
             )
         elif isinstance(node, ast.ClassDef):
@@ -153,11 +153,10 @@ def _check_models_module(
     if not model_files:
         return io.IOSuccess(
             [
-                evidence.make_finding(
-                    'interfaces',
+                _mk(
+                    repo_root,
                     'src',
                     'missing models.py defining Pydantic InvariantModel',
-                    repo_root,
                 )
             ]
         )
@@ -181,12 +180,11 @@ def _inspect_models_ast(
             ):
                 return []
     return [
-        evidence.make_finding(
-            'interfaces',
+        _mk(
+            repo_root,
             rel,
             'InvariantModel must inherit BaseModel with '
             "frozen=True and extra='forbid'",
-            repo_root,
         )
     ]
 
@@ -197,11 +195,10 @@ def _check_interfaces_module(
     if not iface_files:
         return io.IOSuccess(
             [
-                evidence.make_finding(
-                    'interfaces',
+                _mk(
+                    repo_root,
                     'src',
                     'missing interfaces.py defining Protocol ports',
-                    repo_root,
                 )
             ]
         )
@@ -228,11 +225,10 @@ def _inspect_interfaces_ast(
         else set()
     )
     return [
-        evidence.make_finding(
-            'interfaces',
+        _mk(
+            repo_root,
             rel,
             f'missing required Protocol port: {port}',
-            repo_root,
         )
         for port in required_ports
         if port not in protocols
