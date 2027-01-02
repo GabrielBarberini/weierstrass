@@ -46,6 +46,12 @@ def _safe_parse(source_text: str) -> ast.Module:
     return ast.parse(source_text)
 
 
+def _is_trivial_stmt(stmt: ast.stmt) -> bool:
+    if isinstance(stmt, ast.Import | ast.ImportFrom):
+        return True
+    return isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
+
+
 def _is_marker_only_module(tree: ast.Module) -> bool:
     substantive = 0
     for stmt in tree.body:
@@ -53,11 +59,8 @@ def _is_marker_only_module(tree: ast.Module) -> bool:
             stmt, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
         ):
             return False
-        if isinstance(stmt, ast.Import | ast.ImportFrom):
-            continue
-        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
-            continue
-        substantive += 1
+        if not _is_trivial_stmt(stmt):
+            substantive += 1
     return substantive <= 2
 
 

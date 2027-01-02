@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import os
+import urllib.parse
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urlparse
 
 from returns import io, result
 
 from . import evidence, git_base
 
 MAX_ANALYSIS_ERRORS = 50
+_Obj = dict[str, Any]
+_Loc = tuple[str, str, int]
 _FIXTURE_KEYS = frozenset(
     {
         'rule',
@@ -28,9 +30,7 @@ _FIXTURE_KEYS = frozenset(
 )
 
 
-def _check_fixture_entry(entry: Any) -> str:
-    if not isinstance(entry, dict) or set(entry.keys()) != _FIXTURE_KEYS:
-        return 'fixture entry does not match closed manifest schema'
+def _check_fixture_fields(entry: _Obj) -> str:
     if entry.get('max_occurrences') != 1:
         return f"fixture {entry.get('path')} max_occurrences must equal 1"
     if not isinstance(entry.get('line'), int) or entry['line'] <= 0:
@@ -41,9 +41,15 @@ def _check_fixture_entry(entry: Any) -> str:
     return ''
 
 
+def _check_fixture_entry(entry: Any) -> str:
+    if not isinstance(entry, dict) or set(entry.keys()) != _FIXTURE_KEYS:
+        return 'fixture entry does not match closed manifest schema'
+    return _check_fixture_fields(entry)
+
+
 def _validate_manifest(
     policy_bytes: bytes | None,
-) -> tuple[list[dict[str, Any]], str, list[str]]:
+) -> tuple[list[_Obj], str, list[str]]:
     if policy_bytes is None:
         return [], '', []
     digest = hashlib.sha256(policy_bytes).hexdigest()
@@ -74,35 +80,37 @@ def _validate_manifest(
     return fixtures, digest, [err for err in errors if err]
 
 
-def _collect_run_errors(run: dict[str, Any]) -> list[str]:
+def _collect_notification_errors(inv: _Obj) -> list[str]:
     errs: list[str] = []
-    for inv in run.get('invocations', []):
-        if inv.get('executionSuccessful') is False:
-            errs.append('SARIF invocation executionSuccessful=false')
-        for note in inv.get('toolExecutionNotifications', []):
-            if note.get('level') == 'error':
-                errs.append(
-                    str(note.get('message', {}).get('text', 'tool error'))
-                )
+    if inv.get('executionSuccessful') is False:
+        errs.append('SARIF invocation executionSuccessful=false')
+    for note in inv.get('toolExecutionNotifications', []):
+        if note.get('level') == 'error':
+            errs.append(str(note.get('message', {}).get('text', 'tool error')))
     return errs
 
 
-def _run_root_matches_repo(run: dict[str, Any], repo_root: Path) -> bool:
+def _collect_run_errors(run: _Obj) -> list[str]:
+    errs: list[str] = []
+    for inv in run.get('invocations', []):
+        errs.extend(_collect_notification_errors(inv))
+    return errs
+
+
+def _run_root_matches_repo(run: _Obj, repo_root: Path) -> bool:
     base_ids = run.get('originalUriBaseIds')
     if not isinstance(base_ids, dict) or '%SRCROOT%' not in base_ids:
         return False
     uri = base_ids['%SRCROOT%'].get('uri', '')
-    parsed = urlparse(uri)
+    parsed = urllib.parse.urlparse(uri)
     if parsed.scheme != 'file':
         return False
-    return os.path.realpath(unquote(parsed.path)) == os.path.realpath(
-        str(repo_root)
-    )
+    return os.path.realpath(
+        urllib.parse.unquote(parsed.path)
+    ) == os.path.realpath(str(repo_root))
 
 
-def _extract_result_location(
-    res_item: dict[str, Any],
-) -> tuple[str, str, int] | None:
+def _extract_result_location(res_item: _Obj) -> _Loc | None:
     rule = res_item.get('ruleId')
     locs = res_item.get('locations', [])
     if not isinstance(rule, str) or not locs:
@@ -138,10 +146,10 @@ def _fixture_state_matches(
 
 def _matches_exact_fixture(
     repo_root: Path,
-    run: dict[str, Any],
-    loc: tuple[str, str, int],
+    run: _Obj,
+    loc: _Loc,
     occ_count: int,
-    fixtures: list[dict[str, Any]],
+    fixtures: list[_Obj],
 ) -> io.IOResult[str | None, str]:
     if occ_count > 1 or not _run_root_matches_repo(run, repo_root):
         return io.IOSuccess(None)
@@ -161,17 +169,17 @@ def _matches_exact_fixture(
 
 def _classify_run_results(
     repo_root: Path,
-    run: dict[str, Any],
-    fixtures: list[dict[str, Any]],
-    findings: list[dict[str, Any]],
+    run: _Obj,
+    fixtures: list[_Obj],
+    findings: list[_Obj],
     errors: list[str],
 ) -> io.IOResult[tuple[int, int], str]:
     results = run.get('results')
     if not isinstance(results, list):
         errors.append('SARIF run missing results list')
         return io.IOSuccess((0, 0))
-    counts: dict[tuple[str, str, int], int] = {}
-    extracted: list[tuple[str, str, int]] = []
+    counts: dict[_Loc, int] = {}
+    extracted: list[_Loc] = []
     for res_item in results:
         loc = _extract_result_location(res_item)
         if loc is None:
@@ -181,7 +189,7 @@ def _classify_run_results(
         extracted.append(loc)
     tallies = {'approved': 0, 'blocked': 0}
 
-    def _step(loc: tuple[str, str, int]) -> io.IOResult[None, str]:
+    def _step(loc: _Loc) -> io.IOResult[None, str]:
         return _matches_exact_fixture(
             repo_root, run, loc, counts[loc], fixtures
         ).map(lambda cls: _record_cls(cls, loc, findings, tallies))
@@ -189,9 +197,7 @@ def _classify_run_results(
     acc: io.IOResult[None, str] = io.IOSuccess(None)
     for loc in extracted:
 
-        def _next(
-            _prev: None, lc: tuple[str, str, int] = loc
-        ) -> io.IOResult[None, str]:
+        def _next(_prev: None, lc: _Loc = loc) -> io.IOResult[None, str]:
             return _step(lc)
 
         acc = acc.bind(_next)
@@ -200,8 +206,8 @@ def _classify_run_results(
 
 def _record_cls(
     cls: str | None,
-    loc: tuple[str, str, int],
-    findings: list[dict[str, Any]],
+    loc: _Loc,
+    findings: list[_Obj],
     tallies: dict[str, int],
 ) -> None:
     if cls:
@@ -220,43 +226,53 @@ def _record_cls(
     )
 
 
+def _parse_sarif_runs(
+    sarif_bytes: bytes | None, errs: list[str]
+) -> list[_Obj] | None:
+    msg = 'missing or incomplete SARIF runs'
+    if sarif_bytes is None:
+        errs.append(msg)
+        return None
+    parsed = evidence.parse_json_bytes(sarif_bytes)
+    if isinstance(parsed, result.Failure):
+        errs.extend([f'malformed SARIF JSON: {parsed.failure()}', msg])
+        return None
+    sarif = parsed.unwrap()
+    if not isinstance(sarif, dict) or not isinstance(sarif.get('runs'), list):
+        errs.append(msg)
+        return None
+    runs: list[_Obj] = sarif['runs']
+    return runs
+
+
 def enforce_codeql_quality(
     repo_root: Path,
     sarif_bytes: bytes | None,
     policy_bytes: bytes | None,
     analysis_failed: bool = False,
-) -> io.IOResult[dict[str, Any], str]:
+) -> io.IOResult[_Obj, str]:
     """Classify all CodeQL SARIF findings into a bounded JSON audit."""
     fixtures, policy_digest, analysis_errors = _validate_manifest(policy_bytes)
     if analysis_failed:
         analysis_errors.append('CodeQL analysis step reported failure')
-    findings: list[dict[str, Any]] = []
+    findings: list[_Obj] = []
     tallies = {'approved': 0, 'blocked': 0}
-    sarif: Any = None
-    if sarif_bytes is not None:
-        parsed = evidence.parse_json_bytes(sarif_bytes)
-        if isinstance(parsed, result.Failure):
-            analysis_errors.append(f'malformed SARIF JSON: {parsed.failure()}')
-        else:
-            sarif = parsed.unwrap()
-    if not isinstance(sarif, dict) or not isinstance(sarif.get('runs'), list):
-        analysis_errors.append('missing or incomplete SARIF runs')
+    runs = _parse_sarif_runs(sarif_bytes, analysis_errors)
+    if runs is None:
         return io.IOSuccess(
             _build_audit(policy_digest, findings, tallies, analysis_errors)
         )
 
-    def _step(run: dict[str, Any]) -> io.IOResult[None, str]:
+    def _step(run: _Obj) -> io.IOResult[None, str]:
         return _classify_run_results(
             repo_root, run, fixtures, findings, analysis_errors
         ).map(lambda counts: _add_tallies(tallies, counts))
 
     acc: io.IOResult[None, str] = io.IOSuccess(None)
-    for run in sarif['runs']:
+    for run in runs:
         analysis_errors.extend(_collect_run_errors(run))
 
-        def _next(
-            _prev: None, r: dict[str, Any] = run
-        ) -> io.IOResult[None, str]:
+        def _next(_prev: None, r: _Obj = run) -> io.IOResult[None, str]:
             return _step(r)
 
         acc = acc.bind(_next)
@@ -274,10 +290,10 @@ def _add_tallies(tallies: dict[str, int], counts: tuple[int, int]) -> None:
 
 def _build_audit(
     policy_digest: str,
-    findings: list[dict[str, Any]],
+    findings: list[_Obj],
     tallies: dict[str, int],
     analysis_errors: list[str],
-) -> dict[str, Any]:
+) -> _Obj:
     bounded_errors = analysis_errors[:MAX_ANALYSIS_ERRORS]
     valid = len(bounded_errors) == 0
     blocking = (not valid) or tallies['blocked'] > 0

@@ -20,7 +20,10 @@ _PR_RE = re.compile(r'^\d+$', re.ASCII)
 _PAGE_SIZE = 500
 _MAX_PAGES = 20
 
-SonarFetcher = Callable[[str], io.IOResult[dict[str, Any], str]]
+_Obj = dict[str, Any]
+_NoneIO = io.IOResult[None, str]
+_RowsIO = io.IOResult[list[_Obj], str]
+SonarFetcher = Callable[[str], io.IOResult[_Obj, str]]
 
 
 def _validate_project_key(project_key: str) -> result.Result[str, str]:
@@ -101,6 +104,19 @@ def wait_for_analysis(
     )
 
 
+def _has_matching_entry(
+    payload: _Obj,
+    list_field: str,
+    key_field: str,
+    scope_val: str,
+    sha: str,
+) -> bool:
+    entries = payload.get(list_field, [])
+    return isinstance(entries, list) and _matches_commit(
+        entries, key_field, scope_val, sha
+    )
+
+
 def _poll_loop(
     params: tuple[str, str, str, str],
     timeout_seconds: int,
@@ -108,7 +124,7 @@ def _poll_loop(
     fetcher: SonarFetcher,
     sleeper: Callable[[float], None],
     clock: Callable[[], float],
-) -> io.IOResult[None, str]:
+) -> _NoneIO:
     proj, sha, scope_key, scope_val = params
     is_pr = scope_key == 'pullRequest'
     endpoint = (
@@ -121,11 +137,8 @@ def _poll_loop(
     query = urllib.parse.urlencode({'project': proj})
     deadline = clock() + max(0, timeout_seconds)
 
-    def _step(payload: dict[str, Any]) -> io.IOResult[None, str]:
-        entries = payload.get(list_field, [])
-        if isinstance(entries, list) and _matches_commit(
-            entries, key_field, scope_val, sha
-        ):
+    def _step(payload: _Obj) -> _NoneIO:
+        if _has_matching_entry(payload, list_field, key_field, scope_val, sha):
             return io.IOSuccess(None)
         if clock() >= deadline:
             return io.IOFailure(
@@ -170,12 +183,22 @@ def fetch_open_issues(
     )
 
 
+def _should_stop_paging(
+    raw_issues: list[Any], payload: _Obj, page: int, count: int
+) -> bool:
+    paging = payload.get('paging', {})
+    total = (
+        int(paging.get('total', count)) if isinstance(paging, dict) else count
+    )
+    return not raw_issues or page * _PAGE_SIZE >= total or page >= _MAX_PAGES
+
+
 def _fetch_pages(
     params: tuple[str, str, str],
     fetcher: SonarFetcher,
     page: int,
-    acc: list[dict[str, Any]],
-) -> io.IOResult[list[dict[str, Any]], str]:
+    acc: list[_Obj],
+) -> _RowsIO:
     proj, scope_key, scope_val = params
     query = urllib.parse.urlencode(
         {
@@ -187,20 +210,12 @@ def _fetch_pages(
         }
     )
 
-    def _on_page(
-        payload: dict[str, Any],
-    ) -> io.IOResult[list[dict[str, Any]], str]:
+    def _on_page(payload: _Obj) -> _RowsIO:
         raw_issues = payload.get('issues', [])
         if not isinstance(raw_issues, list):
             return io.IOFailure('SonarCloud issues field must be a list')
         combined = acc + _extract_issue_rows(raw_issues)
-        paging = payload.get('paging', {})
-        total = (
-            int(paging.get('total', len(combined)))
-            if isinstance(paging, dict)
-            else len(combined)
-        )
-        if not raw_issues or page * _PAGE_SIZE >= total or page >= _MAX_PAGES:
+        if _should_stop_paging(raw_issues, payload, page, len(combined)):
             return io.IOSuccess(combined)
         return _fetch_pages(params, fetcher, page + 1, combined)
 

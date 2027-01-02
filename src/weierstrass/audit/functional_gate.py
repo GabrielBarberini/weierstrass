@@ -3,26 +3,21 @@
 from __future__ import annotations
 
 import ast
-import tomllib
 from pathlib import Path
 from typing import Any
 
 from returns import io, result
 
-from . import evidence
+from . import evidence, paradigm_common
 
 _REQUIRED_PLUGIN = 'returns.contrib.mypy.returns_plugin'
-_PYPROJECT_FILE = 'pyproject.toml'
+_DEP_SPEC = (
+    'returns',
+    ('returns>', 'returns=', 'returns[', 'returns<', 'returns~'),
+    'dependencies must include dry-python returns',
+)
 
-
-@result.safe
-def _parse_toml(raw: bytes) -> dict[str, Any]:
-    return tomllib.loads(raw.decode('utf-8'))
-
-
-@result.safe
-def _parse_python(raw: bytes, rel: str) -> ast.Module:
-    return ast.parse(raw.decode('utf-8'), filename=rel)
+_parse_python = paradigm_common.parse_python
 
 
 def _is_io_boundary(rel_path: str, suffixes: list[str]) -> bool:
@@ -30,22 +25,20 @@ def _is_io_boundary(rel_path: str, suffixes: list[str]) -> bool:
     return any(norm.endswith(suf) for suf in suffixes)
 
 
-def _uses_returns(tree: ast.Module) -> bool:
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import) and any(
-            a.name == 'returns' or a.name.startswith('returns.')
-            for a in node.names
-        ):
-            return True
-        if (
-            isinstance(node, ast.ImportFrom)
-            and node.module
-            and (
-                node.module == 'returns' or node.module.startswith('returns.')
-            )
-        ):
-            return True
+def _is_returns_name(name: str) -> bool:
+    return name == 'returns' or name.startswith('returns.')
+
+
+def _is_returns_import(node: ast.AST) -> bool:
+    if isinstance(node, ast.Import):
+        return any(_is_returns_name(alias.name) for alias in node.names)
+    if isinstance(node, ast.ImportFrom) and node.module:
+        return _is_returns_name(node.module)
     return False
+
+
+def _uses_returns(tree: ast.Module) -> bool:
+    return any(_is_returns_import(node) for node in ast.walk(tree))
 
 
 def _has_unsafe_perform_io(tree: ast.Module) -> bool:
@@ -107,69 +100,9 @@ def _check_ast_node(
 def _check_pyproject(
     repo_root: Path, require_plugin: bool
 ) -> io.IOResult[list[dict[str, str]], str]:
-    pyproject_path = repo_root / _PYPROJECT_FILE
-    if not pyproject_path.is_file():
-        return io.IOSuccess(
-            [
-                evidence.make_finding(
-                    'functional',
-                    _PYPROJECT_FILE,
-                    'missing pyproject.toml',
-                    repo_root,
-                )
-            ]
-        )
-    return evidence.read_bytes_io(pyproject_path).map(
-        lambda raw: _check_pyproject_bytes(repo_root, raw, require_plugin)
+    return paradigm_common.check_pyproject_contract(
+        repo_root, 'functional', _DEP_SPEC, _REQUIRED_PLUGIN, require_plugin
     )
-
-
-def _check_pyproject_bytes(
-    repo_root: Path, raw: bytes, require_plugin: bool
-) -> list[dict[str, str]]:
-    parsed = _parse_toml(raw)
-    if isinstance(parsed, result.Failure):
-        return [
-            evidence.make_finding(
-                'functional',
-                _PYPROJECT_FILE,
-                str(parsed.failure()),
-                repo_root,
-            )
-        ]
-    data = parsed.unwrap()
-    findings: list[dict[str, str]] = []
-    deps = [
-        str(d).lower() for d in data.get('project', {}).get('dependencies', [])
-    ]
-    if not any(
-        d == 'returns'
-        or d.startswith(
-            ('returns>', 'returns=', 'returns[', 'returns<', 'returns~')
-        )
-        for d in deps
-    ):
-        findings.append(
-            evidence.make_finding(
-                'functional',
-                _PYPROJECT_FILE,
-                'dependencies must include dry-python returns',
-                repo_root,
-            )
-        )
-    plugins = [
-        str(p) for p in data.get('tool', {}).get('mypy', {}).get('plugins', [])
-    ]
-    if require_plugin and _REQUIRED_PLUGIN not in plugins:
-        findings.append(
-            evidence.make_finding(
-                'functional',
-                _PYPROJECT_FILE,
-                f'mypy plugins must include {_REQUIRED_PLUGIN}',
-                repo_root,
-            )
-        )
-    return findings
 
 
 def _check_single_file(
@@ -214,6 +147,27 @@ def _check_source_bytes(
     return _uses_returns(tree), findings
 
 
+def _scan_functional_files(
+    repo_root: Path,
+    src_files: list[str],
+    suffixes: list[str],
+    base_findings: list[dict[str, str]],
+) -> io.IOResult[tuple[str, list[dict[str, str]]], str]:
+    findings = list(base_findings)
+    flags = {'uses_returns': False}
+
+    def _step(rel: str) -> io.IOResult[None, str]:
+        return _check_single_file(repo_root, rel, suffixes).map(
+            lambda pair: _accumulate_functional(pair, findings, flags)
+        )
+
+    return paradigm_common.fold_io_items(sorted(src_files), _step).map(
+        lambda _: _finalize_functional(
+            repo_root, src_files, findings, flags['uses_returns']
+        )
+    )
+
+
 def verify_functional_paradigm(
     repo_root: Path,
     src_files: list[str],
@@ -224,32 +178,11 @@ def verify_functional_paradigm(
         str(s) for s in policy.get('io_boundary_suffixes', ['/cli.py'])
     ]
     require_plugin = bool(policy.get('require_returns_mypy_plugin', True))
-
-    def _scan_files(
-        base_findings: list[dict[str, str]],
-    ) -> io.IOResult[tuple[str, list[dict[str, str]]], str]:
-        findings = list(base_findings)
-        flags = {'uses_returns': False}
-
-        def _step(rel: str) -> io.IOResult[None, str]:
-            return _check_single_file(repo_root, rel, suffixes).map(
-                lambda pair: _accumulate_functional(pair, findings, flags)
-            )
-
-        acc: io.IOResult[None, str] = io.IOSuccess(None)
-        for rel in sorted(src_files):
-
-            def _next(_prev: None, r: str = rel) -> io.IOResult[None, str]:
-                return _step(r)
-
-            acc = acc.bind(_next)
-        return acc.map(
-            lambda _: _finalize_functional(
-                repo_root, src_files, findings, flags['uses_returns']
-            )
+    return _check_pyproject(repo_root, require_plugin).bind(
+        lambda base_findings: _scan_functional_files(
+            repo_root, src_files, suffixes, base_findings
         )
-
-    return _check_pyproject(repo_root, require_plugin).bind(_scan_files)
+    )
 
 
 def _accumulate_functional(

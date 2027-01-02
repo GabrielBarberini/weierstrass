@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import tempfile
 from pathlib import Path
@@ -11,8 +10,7 @@ from typing import Any
 
 from returns import io, result
 
-from .. import models
-from . import POLICY_VERSION, SCHEMA_VERSION
+from .. import audit, models
 
 MAX_COMPACT_JSON_BYTES = 2_000_000
 _SECRET_PATTERNS = (
@@ -123,12 +121,12 @@ def _encode_json_bytes(
 @io.impure_safe
 def _write_temp_and_replace(safe_path: Path, data: bytes) -> None:
     safe_path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(
-        prefix='.tmp-', suffix='.json', dir=str(safe_path.parent)
-    )
-    with os.fdopen(fd, 'wb') as handle:
-        handle.write(data)
-    os.replace(tmp_name, safe_path)
+    with tempfile.NamedTemporaryFile(
+        'wb', suffix='.json', dir=safe_path.parent, delete=False
+    ) as fp:
+        fp.write(data)
+        tmp = Path(fp.name)
+    tmp.replace(safe_path)
 
 
 def write_atomic_json(
@@ -156,8 +154,8 @@ def build_verification_report(
         key=lambda item: (item['tool'], item['path'], item['message']),
     )
     return {
-        'schema_version': SCHEMA_VERSION,
-        'policy_version': POLICY_VERSION,
+        'schema_version': audit.SCHEMA_VERSION,
+        'policy_version': audit.POLICY_VERSION,
         'base_revision': base_revision,
         'head_revision': head_revision,
         'findings': sorted_findings,

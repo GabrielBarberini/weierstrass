@@ -6,9 +6,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from returns import io, result
+from returns import io
 
-from . import charter, interfaces, minter, models, templates
+from . import interfaces, minter, models, templates
 
 _ASSET_REL = '.weierstrass'
 _INIT_FILE = '__init__.py'
@@ -37,7 +37,7 @@ def _is_slug_char(ch: str) -> bool:
     return ('a' <= ch <= 'z') or ('0' <= ch <= '9') or ch == '_'
 
 
-def _normalize_slug(project_name: str) -> result.Result[str, str]:
+def _normalize_slug(project_name: str) -> io.IOResult[str, str]:
     slug = project_name.strip().lower().replace('-', '_')
     valid = (
         bool(slug)
@@ -45,10 +45,10 @@ def _normalize_slug(project_name: str) -> result.Result[str, str]:
         and all(_is_slug_char(c) for c in slug)
     )
     if not valid:
-        return result.Failure(
+        return io.IOFailure(
             f'invalid project name for Python package slug: {project_name!r}'
         )
-    return result.Success(slug)
+    return io.IOSuccess(slug)
 
 
 def _run_git(target: Path, args: list[str]) -> str:
@@ -76,23 +76,30 @@ def _copy_template_assets(template_root: Path, target_dir: Path) -> None:
             shutil.copy2(src, dest)
 
 
+def _write_utf8(path: Path, text: str) -> None:
+    path.write_text(text, encoding='utf-8')
+
+
 def _write_starter_sources(
     src_pkg: Path, tests_dir: Path, project_name: str, slug: str, problem: str
 ) -> None:
-    (src_pkg / _INIT_FILE).write_text(
-        templates.render_starter_init(project_name, problem), encoding='utf-8'
+    _write_utf8(
+        src_pkg / _INIT_FILE,
+        templates.render_starter_init(project_name, problem),
     )
-    (src_pkg / 'models.py').write_text(
-        templates.render_starter_models(project_name), encoding='utf-8'
+    _write_utf8(
+        src_pkg / 'models.py', templates.render_starter_models(project_name)
     )
-    (src_pkg / 'interfaces.py').write_text(
-        templates.render_starter_interfaces(project_name), encoding='utf-8'
+    _write_utf8(
+        src_pkg / 'interfaces.py',
+        templates.render_starter_interfaces(project_name),
     )
-    (src_pkg / 'invariants.py').write_text(
-        templates.render_starter_invariants(project_name), encoding='utf-8'
+    _write_utf8(
+        src_pkg / 'invariants.py',
+        templates.render_starter_invariants(project_name),
     )
-    (tests_dir / 'test_invariants.py').write_text(
-        templates.render_starter_test(slug), encoding='utf-8'
+    _write_utf8(
+        tests_dir / 'test_invariants.py', templates.render_starter_test(slug)
     )
 
 
@@ -107,11 +114,11 @@ def _write_project_files(
     src_pkg.mkdir(parents=True, exist_ok=True)
     tests_dir = target_dir / 'tests' / 'unit'
     tests_dir.mkdir(parents=True, exist_ok=True)
-    (target_dir / 'tests' / _INIT_FILE).write_text('', encoding='utf-8')
-    (tests_dir / _INIT_FILE).write_text('', encoding='utf-8')
-    (target_dir / 'pyproject.toml').write_text(
+    _write_utf8(target_dir / 'tests' / _INIT_FILE, '')
+    _write_utf8(tests_dir / _INIT_FILE, '')
+    _write_utf8(
+        target_dir / 'pyproject.toml',
         templates.render_pyproject(project_name, slug, problem_statement),
-        encoding='utf-8',
     )
     base_lock_path = template_root / 'uv.lock'
     base_lock = (
@@ -119,15 +126,16 @@ def _write_project_files(
         if base_lock_path.is_file()
         else ''
     )
-    (target_dir / 'uv.lock').write_text(
-        templates.render_uv_lock(project_name, base_lock), encoding='utf-8'
+    _write_utf8(
+        target_dir / 'uv.lock',
+        templates.render_uv_lock(project_name, base_lock),
     )
     _write_starter_sources(
         src_pkg, tests_dir, project_name, slug, problem_statement
     )
-    (target_dir / 'README.md').write_text(
+    _write_utf8(
+        target_dir / 'README.md',
         templates.render_readme(project_name, problem_statement),
-        encoding='utf-8',
     )
 
 
@@ -140,11 +148,11 @@ def _write_project_policies(
     maintainer: str,
 ) -> None:
     asset_dir = target_dir / _ASSET_REL
-    spec = charter.build_default_charter(
-        project_name, slug, problem_statement, non_goals, maintainer
-    )
-    (asset_dir / 'invariant-charter.json').write_text(
-        templates.render_json(spec.to_dict()), encoding='utf-8'
+    _write_utf8(
+        asset_dir / 'invariant-charter.json',
+        templates.render_starter_charter(
+            project_name, slug, problem_statement, non_goals, maintainer
+        ),
     )
     contracts = {
         'schema_version': '1.0.0',
@@ -157,8 +165,9 @@ def _write_project_policies(
             }
         ],
     }
-    (asset_dir / 'crosshair-contracts.json').write_text(
-        templates.render_json(contracts), encoding='utf-8'
+    _write_utf8(
+        asset_dir / 'crosshair-contracts.json',
+        templates.render_json(contracts),
     )
 
 
@@ -182,9 +191,10 @@ def _write_starter_asymptotic(
         comp.get('methods', {}),
         base_segments,
     )
-    (
-        target_dir / _ASSET_REL / 'asymptotic-complexity-baseline.json'
-    ).write_text(templates.render_json(payload), encoding='utf-8')
+    _write_utf8(
+        target_dir / _ASSET_REL / 'asymptotic-complexity-baseline.json',
+        templates.render_json(payload),
+    )
 
 
 @io.impure_safe
@@ -322,7 +332,7 @@ def scaffold_project(
         if non_goals
         else ['Scope changes outside the declared problem statement']
     )
-    return io.IOResult.from_result(_normalize_slug(project_name)).bind(
+    return _normalize_slug(project_name).bind(
         lambda slug: _prepare_tree(
             resolved,
             tpl_root,

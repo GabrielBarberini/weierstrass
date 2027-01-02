@@ -45,6 +45,10 @@ def _build_candidate_payload(
     }
 
 
+def _mk(root: Path, path: str, msg: str) -> dict[str, str]:
+    return evidence.make_finding('sonar', path, msg, root)
+
+
 def _validate_path_evidence(
     repo_root: Path, ref: str, allowed_files: set[str]
 ) -> list[dict[str, str]]:
@@ -54,13 +58,26 @@ def _validate_path_evidence(
     ):
         return []
     return [
-        evidence.make_finding(
-            'sonar',
-            rel,
-            f'disposition evidence file unavailable: {ref}',
-            repo_root,
-        )
+        _mk(repo_root, rel, f'disposition evidence file unavailable: {ref}')
     ]
+
+
+def _validate_non_path_evidence(
+    repo_root: Path, kind: str, ref: str, identity_path: str
+) -> list[dict[str, str]]:
+    if kind == 'pytest_node' and '::' not in ref:
+        return [
+            _mk(
+                repo_root,
+                identity_path,
+                f'invalid pytest_node evidence: {ref}',
+            )
+        ]
+    if kind == 'symbol' and '.' not in ref and ':' not in ref:
+        return [
+            _mk(repo_root, identity_path, f'invalid symbol evidence: {ref}')
+        ]
+    return []
 
 
 def _validate_evidence_item(
@@ -73,34 +90,39 @@ def _validate_evidence_item(
     ref = str(ev.get('ref', ''))
     if kind not in _ALLOWED_EVIDENCE_KINDS or not ref:
         return [
-            evidence.make_finding(
-                'sonar',
+            _mk(
+                repo_root,
                 identity_path,
                 f'invalid disposition evidence: {kind}',
-                repo_root,
             )
         ]
     if kind in ('code_path', 'framework_contract', 'tracked_decision'):
         return _validate_path_evidence(repo_root, ref, allowed_files)
-    if kind == 'pytest_node' and '::' not in ref:
+    return _validate_non_path_evidence(repo_root, kind, ref, identity_path)
+
+
+def _validate_disposition_evidence(
+    repo_root: Path,
+    entry: dict[str, Any],
+    key: tuple[str, str],
+    allowed_files: set[str],
+) -> list[dict[str, str]]:
+    ev_list = entry.get('evidence', [])
+    if not isinstance(ev_list, list) or not ev_list:
         return [
-            evidence.make_finding(
-                'sonar',
-                identity_path,
-                f'invalid pytest_node evidence: {ref}',
+            _mk(
                 repo_root,
+                key[0],
+                f'disposition missing typed evidence for {key[1]}',
             )
         ]
-    if kind == 'symbol' and '.' not in ref and ':' not in ref:
-        return [
-            evidence.make_finding(
-                'sonar',
-                identity_path,
-                f'invalid symbol evidence: {ref}',
-                repo_root,
+    findings: list[dict[str, str]] = []
+    for ev in ev_list:
+        if isinstance(ev, dict):
+            findings.extend(
+                _validate_evidence_item(repo_root, ev, allowed_files, key[0])
             )
-        ]
-    return []
+    return findings
 
 
 def _validate_single_disposition(
@@ -114,41 +136,21 @@ def _validate_single_disposition(
         str(entry.get('message', '')),
     )
     if key not in floor_counted:
-        path_hint = key[0] or _DISPOSITIONS_FILE
         return [
-            evidence.make_finding(
-                'sonar',
-                path_hint,
-                f'stale-sonar-disposition: {key[1]}',
+            _mk(
                 repo_root,
+                key[0] or _DISPOSITIONS_FILE,
+                f'stale-sonar-disposition: {key[1]}',
             )
         ]
     findings: list[dict[str, str]] = []
     if int(entry.get('count', -1)) != floor_counted[key]:
         findings.append(
-            evidence.make_finding(
-                'sonar',
-                key[0],
-                f'disposition count mismatch for {key[1]}',
-                repo_root,
-            )
+            _mk(repo_root, key[0], f'disposition count mismatch for {key[1]}')
         )
-    ev_list = entry.get('evidence', [])
-    if not isinstance(ev_list, list) or not ev_list:
-        findings.append(
-            evidence.make_finding(
-                'sonar',
-                key[0],
-                f'disposition missing typed evidence for {key[1]}',
-                repo_root,
-            )
-        )
-        return findings
-    for ev in ev_list:
-        if isinstance(ev, dict):
-            findings.extend(
-                _validate_evidence_item(repo_root, ev, allowed_files, key[0])
-            )
+    findings.extend(
+        _validate_disposition_evidence(repo_root, entry, key, allowed_files)
+    )
     return findings
 
 
