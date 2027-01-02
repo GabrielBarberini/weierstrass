@@ -1,0 +1,48 @@
+{
+  "asymptotic": {
+    "proof_kernel_path": "proofs/TimeSpace/Asymptotic.lean"
+  },
+  "functional": {
+    "io_boundary_suffixes": [
+      "/cli.py"
+    ],
+    "require_returns_mypy_plugin": true
+  },
+  "interfaces": {
+    "require_pydantic_mypy_plugin": true,
+    "required_ports": [
+      "LanguageAdapter",
+      "VerificationPort",
+      "LoggerPort",
+      "TracerPort",
+      "ControlPort"
+    ]
+  },
+  "limits": {
+    "cognitive": 15,
+    "cyclomatic": 10
+  },
+  "max_scoped_files": 200,
+  "policy_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "tool_modes": {
+    "asymptotic": "lean4-symbolic-ratchet",
+    "branch-coverage": "approved-linux-complete-branch",
+    "complexity": "approved-clean-pass-band",
+    "crosshair": "sealed-inventory",
+    "dependency-admission": "locked-registry-sha256",
+    "functional": "dry-python-returns-enforced",
+    "interfaces": "pydantic-invariant-ports",
+    "invariants": "charter-enforced",
+    "semgrep": "containerized-vendored",
+    "sonar": "counted-floor-v2",
+    "topos": "platinum-ideal-ratchet"
+  },
+  "topos": {
+    "entropy_target": 0.5,
+    "max_topological_drift": 0.85,
+    "min_bipartite_coverage": 0.5,
+    "required_medal": "PLATINUM",
+    "required_verdict": "IDEAL"
+  }
+}

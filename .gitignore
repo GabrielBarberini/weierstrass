@@ -1,0 +1,14 @@
+.coverage
+.coverage-out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+agent-verification*.json
+sonar-baseline-candidate.json
+sonar-issues.json
+codeql-audit-*.json

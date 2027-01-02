@@ -1,0 +1,677 @@
+name: CI
+
+on:
+  pull_request:
+    branches: ["**"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    name: Offline Ratchets & Topos PLATINUM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install trusted-base weierstrass CLI into isolated venv
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
+          else
+            git archive HEAD | tar -x -C /tmp/trusted-base
+          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
+
+      - name: Build pinned Semgrep container (semgrep==1.172.0)
+        run: docker build -f Dockerfile.semgrep -t weierstrass-semgrep:1.172.0 .
+
+      - name: Run trusted-base wst audit
+        run: |
+          /tmp/trusted-venv/bin/wst audit \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --enforce-dependency-admission \
+            --enforce-complexity \
+            --enforce-semgrep \
+            --enforce-topos \
+            --enforce-invariants \
+            --enforce-functional \
+            --enforce-interfaces \
+            --enforce-asymptotic \
+            --output agent-verification.json
+
+      - name: Upload agent-verification.json
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-verification
+          path: agent-verification.json
+
+      - name: Install official pinned Topos CLI and verify structural gates
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/topos-linux-amd64 \
+            https://github.com/Krv-Labs/topos/releases/download/v0.18.0/topos-linux-amd64
+          echo "aeffa847b8d5a3442335ab5ddf7baf6f71913b171eb60f7e7a0d399aedc6114f  /tmp/topos-linux-amd64" | sha256sum -c -
+          install -m 0755 /tmp/topos-linux-amd64 "$HOME/.local/bin/topos"
+          rm -f /tmp/topos-linux-amd64
+          export PATH="$HOME/.local/bin:$PATH"
+          topos evaluate src -r --no-composable --json > topos-cli-report.json
+          python3 - <<'PY'
+          import json
+          import sys
+
+          BOUNDARY_FILES = {
+              "src/weierstrass/audit/git_base.py",
+              "src/weierstrass/scaffolder.py",
+          }
+          data = json.load(open("topos-cli-report.json", encoding="utf-8"))
+          results = data.get("results", [])
+          assert isinstance(results, list) and results, "empty topos results"
+          errors = []
+          for item in results:
+              rel = item.get("file", "")
+              dims = item.get("dimensions", {})
+              raw = item.get("raw_metrics", {})
+              max_c = raw.get("ast.max_function_complexity")
+              max_d = raw.get("nav.max_function_divergence")
+              taint = raw.get("cpg.taint_flows", 0.0)
+              danger = raw.get("cpg.dangerous_calls", 0.0)
+              if not item.get("is_parseable"):
+                  errors.append(f"{rel}: unparseable")
+              if dims.get("simple") != "SIMPLE":
+                  errors.append(f"{rel}: SIMPLE failed ({max_c})")
+              if dims.get("navigable") != "NAVIGABLE":
+                  errors.append(f"{rel}: NAVIGABLE failed ({max_d})")
+              if taint != 0.0:
+                  errors.append(f"{rel}: taint_flows={taint}")
+              if rel in BOUNDARY_FILES:
+                  if danger > 1.0:
+                      errors.append(f"{rel}: unexpected dangerous_calls={danger}")
+              elif dims.get("secure") != "SECURE" or danger != 0.0:
+                  errors.append(f"{rel}: SECURE failed (dangerous_calls={danger})")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"topos 0.18.0 contract passed across {len(results)} files")
+          PY
+
+      - name: Upload topos-cli-report.json
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: topos-cli-report
+          path: topos-cli-report.json
+
+      - name: Run formatting, lint, strict mypy, and Vulture
+        run: |
+          python3 -m pip install --no-cache-dir --only-binary :all: black==25.1.0 flake8==7.5.0 mypy==2.5.0 pydantic==2.14.4 pylint==4.2.1 pytest==8.3.5 returns==0.31.0 ruff==0.9.9 vulture==2.14
+          black --check src tests
+          ruff check src tests
+          flake8 --ignore E203,E741,E501,E402,F401,W503,C0414 src
+          flake8 --ignore E203,E501,E402,F401,W503,C0414 tests
+          PYTHONPATH=src pylint src/weierstrass tests
+          mypy --strict src/weierstrass
+          vulture src tests --min-confidence 80
+
+  branch-coverage:
+    name: Installed-Wheel Branch Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install trusted-base weierstrass CLI into isolated venv
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
+          else
+            git archive HEAD | tar -x -C /tmp/trusted-base
+          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
+
+      - name: Run installed-wheel Docker test suite and compare against PR-base floor
+        run: |
+          set -euo pipefail
+          mkdir -p .coverage-out
+          docker build -f Dockerfile.test -t weierstrass-test:ci .
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/.coverage-out:/coverage-out" weierstrass-test:ci
+          /tmp/trusted-venv/bin/wst coverage \
+            --repo-root . \
+            --baseline /tmp/trusted-base/.weierstrass/branch-coverage-baseline.json \
+            --export .coverage-out/coverage.json
+
+      - name: Normalize installed-wheel paths for Codecov
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          xml_path = Path(".coverage-out/coverage.xml")
+          if xml_path.is_file():
+              text = xml_path.read_text(encoding="utf-8")
+              text = re.sub(
+                  r'filename="[^"]*site-packages/([^/"]+/)',
+                  r'filename="src/\1',
+                  text,
+              )
+              xml_path.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Upload coverage reports to Codecov
+        if: always()
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: .coverage-out/coverage.xml
+          disable_search: true
+          fail_ci_if_error: ${{ github.event_name == 'push' }}
+
+      - name: Upload coverage export
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: branch-coverage
+          path: .coverage-out/coverage.json
+          include-hidden-files: true
+
+  crosshair-contracts:
+    name: CrossHair Symbolic Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install trusted-base weierstrass CLI into isolated venv
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
+          else
+            git archive HEAD | tar -x -C /tmp/trusted-base
+          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
+
+      - name: Install locked CrossHair import surface
+        run: |
+          python3 -m pip install --no-cache-dir --only-binary :all: crosshair-tool==0.0.80 pydantic==2.14.4 returns==0.31.0
+          python3 -m build --wheel --outdir /tmp/ch-dist
+          python3 -m pip install --no-cache-dir --only-binary :all: --no-deps /tmp/ch-dist/*.whl
+          rm -rf /tmp/ch-dist
+
+      - name: Run sealed trusted-base CrossHair verifier
+        run: |
+          /tmp/trusted-venv/bin/wst audit \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --only-tools crosshair \
+            --enforce-crosshair \
+            --output agent-verification-crosshair.json
+
+      - name: Upload agent-verification-crosshair.json
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-verification-crosshair
+          path: agent-verification-crosshair.json
+
+  lean-asymptotic-proofs:
+    name: Lean 4 Symbolic Time & Space Proofs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install trusted-base weierstrass CLI into isolated venv
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
+          else
+            git archive HEAD | tar -x -C /tmp/trusted-base
+          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
+
+      - name: Cache Lean 4.16.0 minimal kernel
+        id: lean-cache
+        uses: actions/cache@v6
+        with:
+          path: /home/runner/.local/lean
+          key: lean-4.16.0-minimal-linux-x86_64
+
+      - name: Install Lean 4.16.0 minimal kernel
+        if: steps.lean-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          command -v zstd >/dev/null || (sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd)
+          mkdir -p /home/runner/.local/lean
+          curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/lean-4.16.0-linux.tar.zst \
+            https://github.com/leanprover/lean4/releases/download/v4.16.0/lean-4.16.0-linux.tar.zst
+          echo "cdd31f1064783fff163be53e285722102f16767e65e6fb7f7cb1c232514e0c3a  /tmp/lean-4.16.0-linux.tar.zst" | sha256sum -c -
+          tar --zstd -xf /tmp/lean-4.16.0-linux.tar.zst --strip-components=1 -C /home/runner/.local/lean \
+              --exclude='*/bin/clang*' --exclude='*/bin/ld*' --exclude='*/bin/llvm*' \
+              --exclude='*/bin/leanc' --exclude='*/bin/lake' \
+              --exclude='*/lib/clang*' --exclude='*/lib/llvm*' --exclude='*/lib/glibc*' \
+              --exclude='*/lib/lean/*.a' --exclude='*/lib/lean/*.c' --exclude='*/lib/lean/*.ilean' \
+              --exclude='*/lib/lean/Init/*.ilean' --exclude='*/lib/lean/Init/*/*.ilean' \
+              --exclude='*/lib/lean/Lean*' --exclude='*/lib/lean/Lake*' --exclude='*/lib/lean/Std*' \
+              --exclude='*/src/*' --exclude='*/include/*' --exclude='*/share/*'
+          rm -f /tmp/lean-4.16.0-linux.tar.zst
+
+      - name: Verify symbolic bounds with Lean 4 kernel
+        env:
+          WEIERSTRASS_REQUIRE_LEAN: "1"
+          LEAN_BIN: /home/runner/.local/lean/bin/lean
+        run: |
+          /home/runner/.local/lean/bin/lean --version
+          /tmp/trusted-venv/bin/wst audit \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --only-tools asymptotic \
+            --enforce-asymptotic \
+            --require-lean \
+            --output agent-verification-asymptotic.json
+          python3 -m pip install --no-cache-dir --only-binary :all: pytest==8.3.5
+          python3 -m build --wheel --outdir /tmp/cand-dist
+          python3 -m pip install --no-cache-dir --only-binary :all: /tmp/cand-dist/*.whl
+          rm -rf /tmp/cand-dist
+          pytest \
+            tests/integration/component/architecture/test_asymptotic_lean_contract.py \
+            tests/unit/test_agent_verification/test_asymptotic_gate.py
+
+      - name: Upload agent-verification-asymptotic.json
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-verification-asymptotic
+          path: agent-verification-asymptotic.json
+
+  codeql-trusted:
+    name: CodeQL Trusted Config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install trusted-base weierstrass CLI and CodeQL config
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
+          else
+            git archive HEAD | tar -x -C /tmp/trusted-base
+          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
+          mkdir -p .github/codeql
+          cp /tmp/trusted-base/.github/codeql/trusted-config.yml .github/codeql/.trusted-base-config.yml
+
+      - name: Initialize CodeQL 2.27.3 (trusted config)
+        id: init
+        uses: github/codeql-action/init@v4
+        with:
+          languages: python
+          db-location: /tmp/codeql-db-trusted
+          config-file: ./.github/codeql/.trusted-base-config.yml
+
+      - name: Analyze CodeQL (trusted)
+        id: analyze
+        continue-on-error: true
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: trusted
+          upload: never
+          output: /tmp/codeql-trusted
+
+      - name: Bind %SRCROOT% provenance and enforce trusted CodeQL audit
+        if: ${{ !cancelled() }}
+        run: |
+          set -uo pipefail
+          rm -f .github/codeql/.trusted-base-config.yml
+          SARIF_IN="/tmp/codeql-trusted/python.sarif"
+          SARIF_BOUND="/tmp/codeql-trusted-bound.sarif"
+          BIND_FAILED=""
+          if [ "${{ steps.analyze.outcome }}" = "failure" ]; then
+            BIND_FAILED="--analysis-failed"
+          fi
+          CODEQL_BIN="${{ steps.init.outputs.codeql-path }}"
+          if [ -z "$CODEQL_BIN" ]; then
+            CODEQL_BIN="$(command -v codeql || true)"
+          fi
+          DB_DIR="$(find /tmp/codeql-db-trusted "${{ runner.temp }}/codeql_databases" -maxdepth 2 -type d -name python 2>/dev/null | head -n 1 || true)"
+          if [ -z "$DB_DIR" ] && [ -f /tmp/codeql-db-trusted/codeql-database.yml ]; then
+            DB_DIR="/tmp/codeql-db-trusted"
+          fi
+          if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-trusted-resolve.json; then
+            if ! /tmp/trusted-venv/bin/wst codeql-bind \
+              --sarif "$SARIF_IN" \
+              --resolve-json /tmp/codeql-trusted-resolve.json \
+              --checkout-root . \
+              --output "$SARIF_BOUND"; then
+              BIND_FAILED="--analysis-failed"
+              SARIF_BOUND="$SARIF_IN"
+            fi
+          else
+            BIND_FAILED="--analysis-failed"
+            SARIF_BOUND="$SARIF_IN"
+          fi
+          /tmp/trusted-venv/bin/wst codeql-enforce \
+            --repo-root . \
+            --sarif "$SARIF_BOUND" \
+            --policy /tmp/trusted-base/.github/codeql/fixture-dispositions.json \
+            --output codeql-audit-trusted.json \
+            $BIND_FAILED
+
+      - name: Upload trusted CodeQL audit
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeql-audit-trusted
+          path: codeql-audit-trusted.json
+
+  codeql-candidate:
+    name: CodeQL Candidate Config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install trusted-base weierstrass CLI into isolated venv
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
+          else
+            git archive HEAD | tar -x -C /tmp/trusted-base
+          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
+
+      - name: Initialize CodeQL 2.27.3 (candidate config)
+        id: init
+        uses: github/codeql-action/init@v4
+        with:
+          languages: python
+          db-location: /tmp/codeql-db-candidate
+          config-file: ./.github/codeql/candidate-config.yml
+
+      - name: Analyze CodeQL (candidate)
+        id: analyze
+        continue-on-error: true
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: candidate
+          upload: never
+          output: /tmp/codeql-candidate
+
+      - name: Bind %SRCROOT% provenance and enforce candidate CodeQL audit
+        if: ${{ !cancelled() }}
+        run: |
+          set -uo pipefail
+          SARIF_IN="/tmp/codeql-candidate/python.sarif"
+          SARIF_BOUND="/tmp/codeql-candidate-bound.sarif"
+          BIND_FAILED=""
+          if [ "${{ steps.analyze.outcome }}" = "failure" ]; then
+            BIND_FAILED="--analysis-failed"
+          fi
+          CODEQL_BIN="${{ steps.init.outputs.codeql-path }}"
+          if [ -z "$CODEQL_BIN" ]; then
+            CODEQL_BIN="$(command -v codeql || true)"
+          fi
+          DB_DIR="$(find /tmp/codeql-db-candidate "${{ runner.temp }}/codeql_databases" -maxdepth 2 -type d -name python 2>/dev/null | head -n 1 || true)"
+          if [ -z "$DB_DIR" ] && [ -f /tmp/codeql-db-candidate/codeql-database.yml ]; then
+            DB_DIR="/tmp/codeql-db-candidate"
+          fi
+          if [ -n "$CODEQL_BIN" ] && [ -n "$DB_DIR" ] && "$CODEQL_BIN" resolve database --format=json "$DB_DIR" > /tmp/codeql-candidate-resolve.json; then
+            if ! /tmp/trusted-venv/bin/wst codeql-bind \
+              --sarif "$SARIF_IN" \
+              --resolve-json /tmp/codeql-candidate-resolve.json \
+              --checkout-root . \
+              --output "$SARIF_BOUND"; then
+              BIND_FAILED="--analysis-failed"
+              SARIF_BOUND="$SARIF_IN"
+            fi
+          else
+            BIND_FAILED="--analysis-failed"
+            SARIF_BOUND="$SARIF_IN"
+          fi
+          /tmp/trusted-venv/bin/wst codeql-enforce \
+            --repo-root . \
+            --sarif "$SARIF_BOUND" \
+            --policy /tmp/trusted-base/.github/codeql/fixture-dispositions.json \
+            --output codeql-audit-candidate.json \
+            $BIND_FAILED
+
+      - name: Upload candidate CodeQL audit
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeql-audit-candidate
+          path: codeql-audit-candidate.json
+
+  sonar-audit:
+    name: SonarCloud Floor & Disposition Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12.16
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+
+      - name: Resolve trusted base revision
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "rev=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "rev=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install trusted-base weierstrass CLI into isolated venv
+        run: |
+          set -euo pipefail
+          BASE_REV="${{ steps.base.outputs.rev }}"
+          rm -rf /tmp/trusted-base /tmp/trusted-venv /tmp/trusted-dist
+          mkdir -p /tmp/trusted-base /tmp/trusted-dist
+          if [ -n "$(git ls-tree "$BASE_REV" -- .weierstrass)" ]; then
+            git archive "$BASE_REV" | tar -x -C /tmp/trusted-base
+          else
+            git archive HEAD | tar -x -C /tmp/trusted-base
+          fi
+          python3 -m pip install --no-cache-dir --only-binary :all: build==1.6.1
+          python3 -m build --wheel --outdir /tmp/trusted-dist /tmp/trusted-base
+          python3 -m venv /tmp/trusted-venv
+          /tmp/trusted-venv/bin/pip install --no-cache-dir --only-binary :all: /tmp/trusted-dist/*.whl
+          rm -rf /tmp/trusted-dist
+
+      - name: Export live SonarCloud open issues
+        run: |
+          set -euo pipefail
+          SONAR_PROJECT_KEY="${{ vars.SONAR_PROJECT_KEY || format('{0}_{1}', github.repository_owner, github.event.repository.name) }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            /tmp/trusted-venv/bin/wst sonar-fetch \
+              --project-key "$SONAR_PROJECT_KEY" \
+              --pull-request "${{ github.event.pull_request.number }}" \
+              --commit-sha "${{ github.event.pull_request.head.sha }}" \
+              --output sonar-issues.json
+          else
+            /tmp/trusted-venv/bin/wst sonar-fetch \
+              --project-key "$SONAR_PROJECT_KEY" \
+              --branch "${{ github.ref_name }}" \
+              --commit-sha "${{ github.sha }}" \
+              --output sonar-issues.json
+          fi
+
+      - name: Run trusted-base Sonar floor verifier
+        run: |
+          /tmp/trusted-venv/bin/wst audit \
+            --repo-root . \
+            --base-rev "${{ steps.base.outputs.rev }}" \
+            --head-rev "${{ github.sha }}" \
+            --only-tools sonar \
+            --enforce-sonar \
+            --sonar-issues sonar-issues.json \
+            --sonar-candidate sonar-baseline-candidate.json \
+            --output agent-verification-sonar.json
+
+      - name: Upload Sonar verification artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-verification-sonar
+          path: |
+            agent-verification-sonar.json
+            sonar-issues.json
+            sonar-baseline-candidate.json

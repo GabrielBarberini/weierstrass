@@ -1,0 +1,27 @@
+version: 1
+critical_paths:
+  - .github/workflows/ci.yml
+  - .github/workflows/publish.yml
+  - .github/dependabot.yml
+  - .github/PULL_REQUEST_TEMPLATE.md
+  - .github/codeql/trusted-config.yml
+  - .github/codeql/candidate-config.yml
+  - .github/codeql/fixture-dispositions.json
+  - .weierstrass/toolchain.json
+  - .weierstrass/scope-policy.json
+  - .weierstrass/invariant-charter.json
+  - .weierstrass/dependency-lock-manifest.json
+  - .weierstrass/asymptotic-complexity-baseline.json
+  - .weierstrass/branch-coverage-baseline.json
+  - .weierstrass/topos-baseline.json
+  - .weierstrass/crosshair-contracts.json
+  - .weierstrass/crosshair-seal.json
+  - .weierstrass/sonar-baseline.json
+  - .weierstrass/sonar-dispositions.json
+  - .weierstrass/sonar-disposition-evidence-files.txt
+  - .weierstrass/waiver.schema.json
+  - .weierstrass/semgrep-rules/python-invariants.yml
+exclude_paths:
+  # Generated complete complexity inventory exceeds the pinned bot's 1 MiB transport limit.
+  # Trusted CI enforces the full inventory (< 2,000,000 UTF-8 bytes), digest, and score ratchet.
+  - .weierstrass/complexity-baseline.json

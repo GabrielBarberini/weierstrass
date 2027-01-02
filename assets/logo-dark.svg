@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="72 72 368 368" fill="none">
+  <title>weierstrass</title>
+  <rect x="102" y="100" width="308" height="9" fill="#38BDF8"/>
+  <polyline
+    points="104,148 154,344 186,234 220,278 256,166 292,278 326,234 358,344 408,148"
+    stroke="#F0F3F6"
+    stroke-width="16"
+    stroke-linecap="butt"
+    stroke-linejoin="miter"
+    stroke-miterlimit="10"
+  />
+  <rect x="102" y="403" width="308" height="9" fill="#475569"/>
+</svg>

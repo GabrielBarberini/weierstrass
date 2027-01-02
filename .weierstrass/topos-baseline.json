@@ -1,0 +1,2232 @@
+{
+  "file_count": 46,
+  "files": {
+    "src/weierstrass/__init__.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 1,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.5,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 0,
+          "imports": [],
+          "instability": 0.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/__main__.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.96
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 2,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.5,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 2,
+          "imports": [
+            "cli",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/adapters.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 7,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.384176,
+          "max_func": 4,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "interfaces",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/__init__.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 1,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.685619,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 0,
+          "imports": [],
+          "instability": 0.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.96
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 34,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.280198,
+          "max_func": 6,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 2,
+          "imports": [
+            "re",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/asymptotic_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 38,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.261819,
+          "max_func": 7,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "os",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/asymptotic_lean.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 10,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.346498,
+          "max_func": 5,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "collections",
+            "os",
+            "pathlib",
+            "returns",
+            "shutil",
+            "tempfile"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/charter_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9341
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 25,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.258595,
+          "max_func": 7,
+          "max_function_divergence": 1.098612,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/codeql_binder.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 12,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.299717,
+          "max_func": 6,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "copy",
+            "os",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/codeql_enforcer.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 48,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.284174,
+          "max_func": 7,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "hashlib",
+            "os",
+            "pathlib",
+            "returns",
+            "urllib.parse"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/commands.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 8,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.400074,
+          "max_func": 5,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "argparse",
+            "json",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/complexity_ast.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.96
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 24,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.29567,
+          "max_func": 6,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 2,
+          "imports": [
+            "ast",
+            "collections"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/complexity_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9341
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 22,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.251075,
+          "max_func": 6,
+          "max_function_divergence": 1.098612,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "pathlib",
+            "re",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/contract_gates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 2,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.274793,
+          "max_func": 2,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/contracts.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 2,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.329065,
+          "max_func": 2,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "pathlib",
+            "pydantic",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/coverage_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 8,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.304008,
+          "max_func": 6,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/crosshair_contracts.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 12,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.290651,
+          "max_func": 5,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "ast",
+            "hashlib",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/crosshair_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 19,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.261551,
+          "max_func": 7,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "collections",
+            "os",
+            "pathlib",
+            "returns",
+            "shutil"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/deep_gates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 4,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.291053,
+          "max_func": 3,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/dependency_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 32,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.255508,
+          "max_func": 7,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "hashlib",
+            "pathlib",
+            "re",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/evidence.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 14,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.370876,
+          "max_func": 6,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "json",
+            "pathlib",
+            "re",
+            "returns",
+            "tempfile"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/external_commands.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 2,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.371303,
+          "max_func": 2,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "argparse",
+            "json",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/functional_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9341
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 24,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.261209,
+          "max_func": 6,
+          "max_function_divergence": 1.098612,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "ast",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/git_base.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9341
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 34,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.249642,
+          "max_func": 6,
+          "max_function_divergence": 1.098612,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "hashlib",
+            "pathlib",
+            "re",
+            "returns",
+            "subprocess"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/git_parsers.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 17,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.383866,
+          "max_func": 4,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "collections",
+            "hashlib",
+            "os",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/interface_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 45,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.247095,
+          "max_func": 7,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "ast",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/paradigm_common.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 8,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.341263,
+          "max_func": 5,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "ast",
+            "collections",
+            "pathlib",
+            "returns",
+            "tomllib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/paradigm_gates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 2,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.347463,
+          "max_func": 2,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/registry.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 7,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.397012,
+          "max_func": 3,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/runner.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 18,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.304612,
+          "max_func": 5,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "argparse",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/semgrep_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 21,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.319456,
+          "max_func": 6,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "collections.abc",
+            "pathlib",
+            "returns",
+            "shutil"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/sonar_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 31,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.251136,
+          "max_func": 6,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "collections",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/sonar_http.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9341
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 4,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.460545,
+          "max_func": 4,
+          "max_function_divergence": 1.098612,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "contextlib",
+            "http.client",
+            "json",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/sonarcloud_client.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9341
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 27,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.282346,
+          "max_func": 6,
+          "max_function_divergence": 1.098612,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "collections.abc",
+            "pathlib",
+            "re",
+            "returns",
+            "time",
+            "urllib.parse"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/static_gates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.9333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 2,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.305039,
+          "max_func": 2,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/topos_ast.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 36,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.313468,
+          "max_func": 5,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "ast",
+            "collections",
+            "math",
+            "returns",
+            "zlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/topos_gate.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9168
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 28,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.261206,
+          "max_func": 6,
+          "max_function_divergence": 1.386294,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/audit/topos_graph.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.9
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.6667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 67,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.298927,
+          "max_func": 6,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 5,
+          "imports": [
+            "ast",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/charter.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 6,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.372689,
+          "max_func": 4,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "json",
+            "models",
+            "pathlib",
+            "pydantic",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/cli.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.82
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 12,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.310847,
+          "max_func": 4,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 9,
+          "imports": [
+            "argparse",
+            "audit",
+            "json",
+            "pathlib",
+            "returns.io",
+            "returns.unsafe",
+            "sys"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/interfaces.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.86
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8667
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 4,
+          "cfg_nesting_depth": 1,
+          "entropy": 0.272797,
+          "max_func": 3,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 7,
+          "imports": [
+            "pathlib",
+            "pydantic",
+            "returns.io"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/lattice.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.92
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 22,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.326219,
+          "max_func": 5,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 4,
+          "imports": [
+            "models",
+            "returns.result"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/minter.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.9584
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.7333
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 9,
+          "cfg_nesting_depth": 2,
+          "entropy": 0.300869,
+          "max_func": 5,
+          "max_function_divergence": 0.693147,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "audit",
+            "hashlib",
+            "json",
+            "models",
+            "pathlib",
+            "returns"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/models.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.88
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 1.0
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 1,
+          "cfg_nesting_depth": 0,
+          "entropy": 0.353229,
+          "max_func": 1,
+          "max_function_divergence": 0.0,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 6,
+          "imports": [
+            "pathlib",
+            "pydantic",
+            "returns.result"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/scaffolder.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.84
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 13,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.26855,
+          "max_func": 4,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 8,
+          "imports": [
+            "pathlib",
+            "returns",
+            "shutil",
+            "subprocess"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    },
+    "src/weierstrass/templates.py": {
+      "mask": 15,
+      "medal": "PLATINUM",
+      "pillars": {
+        "COMPOSABLE": {
+          "passed": true,
+          "score": 0.94
+        },
+        "NAVIGABLE": {
+          "passed": true,
+          "score": 0.8752
+        },
+        "SECURE": {
+          "passed": true,
+          "score": 1.0
+        },
+        "SIMPLE": {
+          "passed": true,
+          "score": 0.8
+        }
+      },
+      "raw": {
+        "ast": {
+          "cfg_cyclomatic": 6,
+          "cfg_nesting_depth": 3,
+          "entropy": 0.292585,
+          "max_func": 4,
+          "max_function_divergence": 2.079442,
+          "parse_ok": true
+        },
+        "cpg": {
+          "dangerous_calls": 0,
+          "findings": [],
+          "taint_flows": 0
+        },
+        "mdg": {
+          "fan_in": 0,
+          "fan_out": 3,
+          "imports": [
+            "json",
+            "pathlib"
+          ],
+          "instability": 1.0
+        }
+      },
+      "verdict": "IDEAL"
+    }
+  },
+  "project_mask": 15,
+  "project_medal": "PLATINUM",
+  "project_verdict": "IDEAL",
+  "schema_version": "1.0.0",
+  "source_revision": "0000000000000000000000000000000000000000"
+}

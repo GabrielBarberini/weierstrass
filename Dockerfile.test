@@ -1,0 +1,28 @@
+FROM python:3.12.16-slim-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --shell /bin/sh appuser
+
+WORKDIR /contract
+COPY pyproject.toml uv.lock LICENSE README.md AGENTS.md CONTRIBUTING.md SECURITY.md Makefile Dockerfile.semgrep Dockerfile.test .prodsec.yml .topos.toml .mcp.json .gitignore .dockerignore codecov.yml ./
+COPY .github ./.github
+COPY .weierstrass ./.weierstrass
+COPY .agents ./.agents
+COPY docs ./docs
+COPY proofs ./proofs
+COPY src ./src
+COPY tests ./tests
+
+RUN pip install --no-cache-dir --only-binary :all: build==1.2.2.post1 coverage==7.6.12 pytest-cov==6.0.0 pytest==8.3.5 \
+    && python -m build --wheel --outdir /tmp/dist \
+    && pip install --no-cache-dir --only-binary :all: /tmp/dist/*.whl \
+    && rm -rf /tmp/dist \
+    && chmod -R a+rX /contract
+
+ENV COVERAGE_FILE=/tmp/.coverage
+ENV HOME=/tmp
+USER appuser
+
+CMD ["sh", "-c", "mkdir -p /coverage-out && python3 -c \"import weierstrass; assert 'site-packages' in weierstrass.__file__, weierstrass.__file__\" && pytest -o cache_dir=/tmp/.pytest_cache --cov=weierstrass --cov-branch --cov-report=json:/coverage-out/coverage.json --cov-report=xml:/coverage-out/coverage.xml tests"]

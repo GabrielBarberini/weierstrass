@@ -1,0 +1,5 @@
+# Tracked files allowed as typed evidence for Sonar Disposition Schema v2.
+docs/architecture.md
+docs/topos-measures.md
+docs/verification-floor-promotion.md
+src/weierstrass/lattice.py

@@ -1,0 +1,223 @@
+[build-system]
+requires = ["hatchling>=1.33.0,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "weierstrass"
+version = "0.3.0"
+description = "An agent-first python development harness."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Gabriel Barberini" }]
+keywords = [
+    "agentic",
+    "software-factory",
+    "verification",
+    "static-analysis",
+    "topos",
+    "lean4",
+    "pydantic",
+    "returns",
+    "scaffold",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Code Generators",
+    "Typing :: Typed",
+]
+requires-python = ">=3.12"
+dependencies = ["returns>=0.31,<1", "pydantic>=2.10,<3"]
+
+[project.urls]
+Homepage = "https://github.com/GabrielBarberini/weierstrass"
+Repository = "https://github.com/GabrielBarberini/weierstrass"
+Issues = "https://github.com/GabrielBarberini/weierstrass/issues"
+Documentation = "https://deepwiki.com/GabrielBarberini/weierstrass/1.1-getting-started-and-local-workflow"
+
+[project.scripts]
+weierstrass = "weierstrass.cli:main"
+wst = "weierstrass.cli:main"
+
+[tool.hatch.build]
+ignore-vcs = true
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests/conftest.py",
+    "/tests/support",
+    "/.weierstrass",
+    "/.agents",
+    "/docs",
+    "/proofs",
+    "/Dockerfile.semgrep",
+    "/Dockerfile.test",
+    "/Makefile",
+    "/.topos.toml",
+    "/.mcp.json",
+    "/.gitignore",
+    "/.dockerignore",
+    "/codecov.yml",
+    "/LICENSE",
+    "/AGENTS.md",
+    "/CONTRIBUTING.md",
+    "/README.md",
+    "/pyproject.toml",
+    "/uv.lock",
+]
+exclude = [
+    "**/__pycache__",
+    "**/*.pyc",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/weierstrass"]
+exclude = [
+    "**/__pycache__",
+    "**/*.pyc",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+".weierstrass" = "weierstrass/_template/.weierstrass"
+".agents" = "weierstrass/_template/.agents"
+"docs" = "weierstrass/_template/docs"
+"proofs" = "weierstrass/_template/proofs"
+"Dockerfile.semgrep" = "weierstrass/_template/Dockerfile.semgrep"
+"Dockerfile.test" = "weierstrass/_template/Dockerfile.test"
+"Makefile" = "weierstrass/_template/Makefile"
+".topos.toml" = "weierstrass/_template/.topos.toml"
+".mcp.json" = "weierstrass/_template/.mcp.json"
+".gitignore" = "weierstrass/_template/.gitignore"
+".dockerignore" = "weierstrass/_template/.dockerignore"
+"codecov.yml" = "weierstrass/_template/codecov.yml"
+"LICENSE" = "weierstrass/_template/LICENSE"
+"AGENTS.md" = "weierstrass/_template/AGENTS.md"
+"CONTRIBUTING.md" = "weierstrass/_template/CONTRIBUTING.md"
+"uv.lock" = "weierstrass/_template/uv.lock"
+"tests/conftest.py" = "weierstrass/_template/tests/conftest.py"
+"tests/support" = "weierstrass/_template/tests/support"
+
+[tool.black]
+line-length = 79
+include = '\.py$'
+skip-string-normalization = true
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 79
+indent-width = 4
+target-version = "py312"
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "Q"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+docstring-quotes = "double"
+multiline-quotes = "double"
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"src/weierstrass/audit/git_base.py" = ["S603", "S607"]
+"src/weierstrass/scaffolder.py" = ["S603", "S607"]
+"tests/**" = ["S101", "S108", "S603", "S607"]
+
+[tool.pylint.main]
+source-roots = ["src"]
+
+[tool.pylint.format]
+max-line-length = 79
+
+[tool.pylint.messages_control]
+disable = [
+    "use-dict-literal",
+    "abstract-method",
+    "missing-function-docstring",
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "cyclic-import",
+    "duplicate-code",
+    "import-outside-toplevel",
+    "invalid-name",
+    "too-few-public-methods",
+    "too-many-public-methods",
+    "too-many-instance-attributes",
+    "no-value-for-parameter",
+    "too-many-positional-arguments",
+    "too-many-arguments",
+    "too-many-locals",
+    "line-too-long",
+    "logging-fstring-interpolation",
+    "protected-access",
+    "pointless-string-statement",
+    "unused-argument",
+    "unused-variable",
+    "unspecified-encoding",
+    "no-member",
+    "attribute-defined-outside-init",
+    "arguments-differ",
+    "redefined-outer-name",
+    "pointless-statement",
+    "no-self-argument",
+    "broad-exception-caught",
+    "unnecessary-lambda",
+    "dangerous-default-value",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["weierstrass"]
+plugins = ["returns.contrib.mypy.returns_plugin", "pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers -m 'not live and not deployed'"
+markers = [
+    "unit: in-memory unit behavior without assembly or process boundaries",
+    "component: focused component or narrow integration boundary",
+    "system: broadly assembled application entered through a supported surface",
+    "end_to_end: complete owned journey from entry point to terminal outcome",
+    "behavior: technical behavior proof for developers",
+    "conformance: compatibility, schema, protocol, or artifact contract proof",
+    "acceptance: stakeholder-facing example or requirement proof",
+    "hermetic: default isolated mode with no uncontrolled external dependencies",
+    "deployed: runs against a deployed instance using explicitly configured endpoints",
+    "live: calls real remote dependencies; requires explicit opt-in",
+    "filesystem: accesses local filesystem semantics or paths",
+    "subprocess: executes child processes",
+    "git: operates on real Git repositories",
+    "socket: uses local loopback sockets",
+    "lean: invokes the Lean 4 symbolic proof kernel",
+    "quarantine: temporarily quarantined test excluded from blocking lanes",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["weierstrass"]
+omit = ["*/weierstrass/_template/*"]
+
+[tool.coverage.report]
+exclude_also = [
+    "if __name__ == ['\"]__main__['\"]:",
+    'class .*\bProtocol\):',
+]

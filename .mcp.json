@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "topos": {
+      "command": "uvx",
+      "args": [
+        "topos-mcp==0.15.0"
+      ]
+    }
+  }
+}
