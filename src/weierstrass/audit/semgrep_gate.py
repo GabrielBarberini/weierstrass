@@ -80,46 +80,46 @@ def _collect_semgrep_findings(
     return findings
 
 
+def _fail(root: Path, path: str, msg: str) -> tuple[str, list[dict[str, str]]]:
+    return 'fail', [evidence.make_finding('semgrep', path, msg, root)]
+
+
+def _parse_semgrep_payload(
+    repo_root: Path, code: int, stdout: str, stderr: str
+) -> tuple[str, list[dict[str, str]]]:
+    parsed = evidence.parse_json_bytes(stdout.encode('utf-8'))
+    if isinstance(parsed, result.Failure):
+        return _fail(
+            repo_root, '.', f'malformed semgrep JSON: {parsed.failure()}'
+        )
+    payload = parsed.unwrap()
+    if not isinstance(payload, dict):
+        return _fail(repo_root, '.', 'unexpected semgrep payload shape')
+    findings = _collect_semgrep_findings(repo_root, payload)
+    if code != 0 and not findings:
+        return _fail(
+            repo_root, '.', f'semgrep exited {code}: {stderr.strip()}'
+        )
+    return ('pass' if not findings else 'fail'), findings
+
+
 def _parse_semgrep_output(
     repo_root: Path, code: int, stdout: str, stderr: str
 ) -> tuple[str, list[dict[str, str]]]:
     if code == 127:
-        return 'fail', [
-            evidence.make_finding(
-                'semgrep', 'Dockerfile.semgrep', stderr.strip(), repo_root
-            )
-        ]
+        return _fail(repo_root, 'Dockerfile.semgrep', stderr.strip())
     if not stdout.strip():
         msg = stderr.strip() or f'semgrep exited {code} with empty JSON output'
-        return 'fail', [evidence.make_finding('semgrep', '.', msg, repo_root)]
-    parsed = evidence.parse_json_bytes(stdout.encode('utf-8'))
-    if isinstance(parsed, result.Failure):
-        return 'fail', [
-            evidence.make_finding(
-                'semgrep',
-                '.',
-                f'malformed semgrep JSON: {parsed.failure()}',
-                repo_root,
-            )
-        ]
-    payload = parsed.unwrap()
-    if not isinstance(payload, dict):
-        return 'fail', [
-            evidence.make_finding(
-                'semgrep', '.', 'unexpected semgrep payload shape', repo_root
-            )
-        ]
-    findings = _collect_semgrep_findings(repo_root, payload)
-    if code != 0 and not findings:
-        findings.append(
-            evidence.make_finding(
-                'semgrep',
-                '.',
-                f'semgrep exited {code}: {stderr.strip()}',
-                repo_root,
-            )
-        )
-    return ('pass' if not findings else 'fail'), findings
+        return _fail(repo_root, '.', msg)
+    return _parse_semgrep_payload(repo_root, code, stdout, stderr)
+
+
+def _eligible_files(repo_root: Path, scoped_files: list[str]) -> list[str]:
+    return sorted(
+        f
+        for f in scoped_files
+        if f.endswith('.py') and (repo_root / f).is_file()
+    )
 
 
 def verify_semgrep(
@@ -130,11 +130,7 @@ def verify_semgrep(
     runner_fn: SemgrepRunner | None = None,
 ) -> io.IOResult[tuple[str, list[dict[str, str]]], str]:
     """Run pinned containerized Semgrep over eligible Python files."""
-    eligible = sorted(
-        f
-        for f in scoped_files
-        if f.endswith('.py') and (repo_root / f).is_file()
-    )
+    eligible = _eligible_files(repo_root, scoped_files)
     if not eligible:
         return io.IOSuccess(('no-eligible', []))
     if runner_fn is None and shutil.which('docker') is None and not enforce:

@@ -20,9 +20,13 @@ from returns.result import Failure, Success
 from returns.unsafe import unsafe_perform_io
 
 from weierstrass.audit import (
+    asymptotic_expr,
     asymptotic_gate,
+    asymptotic_lean,
     codeql_enforcer,
+    complexity_ast,
     complexity_gate,
+    crosshair_contracts,
     crosshair_gate,
     deep_gates,
     dependency_gate,
@@ -300,12 +304,12 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                 )
             tree = ast.parse('def f(x: int) -> int:\n    return x\n')
             self.assertTrue(
-                crosshair_gate._verify_callable_contract(
+                crosshair_contracts.verify_callable_contract(
                     root, 'a.py', tree, 'f'
                 )
             )
             self.assertTrue(
-                crosshair_gate._verify_callable_contract(
+                crosshair_contracts.verify_callable_contract(
                     root, 'a.py', tree, 'g'
                 )
             )
@@ -582,12 +586,12 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
             asymptotic_gate.parse_complexity_expr('O1(O1)'), Failure
         )
         self.assertIsInstance(
-            asymptotic_gate._parse_tokens(['OAdd', 'O1', 'bad'], 0), Failure
+            asymptotic_expr._parse_tokens(['OAdd', 'O1', 'bad'], 0), Failure
         )
         with (
             unittest.mock.patch.dict(os.environ, {'LEAN_BIN': '/no/lean'}),
             unittest.mock.patch(
-                'weierstrass.audit.asymptotic_gate.shutil.which',
+                'weierstrass.audit.asymptotic_lean.shutil.which',
                 return_value='/usr/bin/lean',
             ),
         ):
@@ -607,17 +611,17 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
             with (
                 unittest.mock.patch.dict(os.environ, {'LEAN_BIN': ''}),
                 unittest.mock.patch(
-                    'weierstrass.audit.asymptotic_gate.shutil.which',
+                    'weierstrass.audit.asymptotic_lean.shutil.which',
                     return_value=None,
                 ),
                 unittest.mock.patch(
-                    'weierstrass.audit.asymptotic_gate.Path.home',
+                    'weierstrass.audit.asymptotic_lean.Path.home',
                     return_value=root,
                 ),
             ):
                 self.assertIsNone(asymptotic_gate.find_lean_binary())
             with unittest.mock.patch(
-                'weierstrass.audit.asymptotic_gate.find_lean_binary',
+                'weierstrass.audit.asymptotic_lean.find_lean_binary',
                 return_value=None,
             ):
                 self.assertFalse(
@@ -628,13 +632,13 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                     )[0]
                 )
             self.assertIsInstance(
-                asymptotic_gate._collect_manifest_rows(
+                asymptotic_expr._collect_manifest_rows(
                     {}, {'a': {'time': 'bad'}}, ('O1', 'O1')
                 ),
                 Failure,
             )
             self.assertIsInstance(
-                asymptotic_gate._collect_manifest_rows(
+                asymptotic_expr._collect_manifest_rows(
                     {'a': {'time': 'bad'}},
                     {
                         'a': {
@@ -649,7 +653,7 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                 Failure,
             )
             self.assertIsInstance(
-                asymptotic_gate._collect_manifest_rows(
+                asymptotic_expr._collect_manifest_rows(
                     {},
                     {
                         'new': {
@@ -664,7 +668,7 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                 Success,
             )
             self.assertEqual(
-                asymptotic_gate._chunk_theorems('p', 'fn', []),
+                asymptotic_expr._chunk_theorems('p', 'fn', []),
                 ['theorem p_0 : fn [] = true := rfl'],
             )
             self.assertIsInstance(
@@ -821,7 +825,7 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
         self.assertIsInstance(
             asymptotic_gate.parse_complexity_expr('(OAdd bad O1)'), Failure
         )
-        self.assertFalse(asymptotic_gate._interpret_lean_result(1, b'err')[0])
+        self.assertFalse(asymptotic_lean._interpret_lean_result(1, b'err')[0])
         self.assertEqual(
             codeql_enforcer._collect_run_errors(
                 {
@@ -845,7 +849,7 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
                 ),
             ],
         )
-        self.assertEqual(complexity_gate._bool_op_switches(bool_expr), 1)
+        self.assertEqual(complexity_ast._bool_op_switches(bool_expr), 1)
         self.assertEqual(
             dependency_gate._iter_declared_requirements(
                 {'build-system': 'bad', 'project': 'bad'}
@@ -896,6 +900,11 @@ class RunnersAndAnalysisEdgesTest(unittest.TestCase):
             self.assertTrue(
                 _io_val(
                     codeql_enforcer.enforce_codeql_quality(root, None, None)
+                )['blocking']
+            )
+            self.assertTrue(
+                _io_val(
+                    codeql_enforcer.enforce_codeql_quality(root, b'{}', None)
                 )['blocking']
             )
             self.assertIsNone(

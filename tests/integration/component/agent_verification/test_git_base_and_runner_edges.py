@@ -184,7 +184,7 @@ class GitBaseAndLeanEdgesTest(unittest.TestCase):
             kernel.write_text('def ok := 1\n', encoding='utf-8')
             with (
                 unittest.mock.patch(
-                    'weierstrass.audit.asymptotic_gate.find_lean_binary',
+                    'weierstrass.audit.asymptotic_lean.find_lean_binary',
                     return_value='/usr/bin/lean',
                 ),
                 unittest.mock.patch(
@@ -203,7 +203,7 @@ class GitBaseAndLeanEdgesTest(unittest.TestCase):
                 self.assertIn('compile failed', detail)
             with (
                 unittest.mock.patch(
-                    'weierstrass.audit.asymptotic_gate.find_lean_binary',
+                    'weierstrass.audit.asymptotic_lean.find_lean_binary',
                     return_value='/usr/bin/lean',
                 ),
                 unittest.mock.patch(

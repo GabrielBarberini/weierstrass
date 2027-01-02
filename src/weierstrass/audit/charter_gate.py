@@ -68,6 +68,21 @@ def _validate_charter_shape(
     return findings
 
 
+def _forbidden_import_findings(
+    repo_root: Path, rel: str, imports: list[str], forbidden: list[str]
+) -> list[dict[str, str]]:
+    return [
+        evidence.make_finding(
+            'invariants',
+            rel,
+            f'layer boundary violation: forbids importing {imp}',
+            repo_root,
+        )
+        for imp in imports
+        if any(imp == bad or imp.startswith(bad + '.') for bad in forbidden)
+    ]
+
+
 def _scan_layer_rule(
     repo_root: Path, mdg: dict[str, dict[str, Any]], rule: dict[str, Any]
 ) -> list[dict[str, str]]:
@@ -77,18 +92,11 @@ def _scan_layer_rule(
     for rel, entry in mdg.items():
         if not _matches_prefix(rel, [src_prefix]):
             continue
-        for imp in entry.get('imports', []):
-            if any(
-                imp == bad or imp.startswith(bad + '.') for bad in forbidden
-            ):
-                findings.append(
-                    evidence.make_finding(
-                        'invariants',
-                        rel,
-                        f'layer boundary violation: forbids importing {imp}',
-                        repo_root,
-                    )
-                )
+        findings.extend(
+            _forbidden_import_findings(
+                repo_root, rel, entry.get('imports', []), forbidden
+            )
+        )
     return findings
 
 

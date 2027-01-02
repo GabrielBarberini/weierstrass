@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import re
 import subprocess
-from collections.abc import Iterable
 from pathlib import Path
 
 from returns import io, result
 
-from . import DEFAULT_ROOTS
+from . import DEFAULT_ROOTS, git_parsers
 
+_CP = subprocess.CompletedProcess[bytes]
+_BlobRes = io.IOResult[tuple[bytes, str], str]
 _ALLOWED_EXES = frozenset({'git', 'docker', 'lean', 'topos', 'crosshair'})
 _REV_RE = re.compile(r'^[A-Za-z0-9._/@^{}~-]+$')
+
+_parse_ls_tree_line = git_parsers.parse_ls_tree_line
+_iter_working_python_files = git_parsers.iter_working_python_files
+_parse_rev_tree_pairs = git_parsers.parse_rev_tree_pairs
 
 
 def _validate_command_args(args: list[str]) -> result.Result[list[str], str]:
@@ -26,12 +30,7 @@ def _validate_command_args(args: list[str]) -> result.Result[list[str], str]:
         return result.Failure(f'disallowed subprocess executable: {exe}')
     if any('\x00' in item for item in args):
         return result.Failure('refusing NUL byte in subprocess arguments')
-    if (
-        exe == 'git'
-        and len(args) >= 3
-        and args[1] == '-C'
-        and args[2].startswith('-')
-    ):
+    if git_parsers.is_bad_git_root(exe, args):
         return result.Failure(f'refusing option-like git root: {args[2]}')
     return result.Success(list(args))
 
@@ -77,19 +76,6 @@ def run_git(
     return run_command(cmd).alt(lambda err: f'failed to execute git: {err}')
 
 
-def _parse_ls_tree_line(
-    raw: bytes, rel_path: str
-) -> result.Result[tuple[str, str, str], str]:
-    text = raw.rstrip(b'\x00').decode('utf-8', errors='replace')
-    if '\t' not in text:
-        return result.Failure(f'malformed ls-tree entry for {rel_path}')
-    header, _ = text.split('\t', 1)
-    parts = header.split()
-    if len(parts) != 3:
-        return result.Failure(f'unexpected ls-tree header for {rel_path}')
-    return result.Success((parts[0], parts[1], parts[2]))
-
-
 @io.impure_safe
 def _read_bytes(path: Path) -> bytes:
     return path.read_bytes()
@@ -131,78 +117,88 @@ def _show_base_blob(
     )
 
 
+def _on_base_ls(
+    repo_root: Path,
+    rel_path: str,
+    allow_fallback: bool,
+    ls_res: _CP,
+) -> _BlobRes:
+    if ls_res.returncode != 0:
+        detail = ls_res.stderr.decode('utf-8', errors='replace').strip()
+        return io.IOFailure(f'git ls-tree failed for {rel_path}: {detail}')
+    if not ls_res.stdout:
+        if not allow_fallback:
+            return io.IOFailure(f'missing base object for {rel_path}')
+        return _read_regular_file(repo_root / rel_path, rel_path).map(
+            lambda data: (data, 'working-tree-fallback')
+        )
+    return _show_base_blob(repo_root, rel_path, ls_res.stdout)
+
+
 def fetch_base_blob(
     repo_root: Path,
     base_rev: str,
     rel_path: str,
     allow_working_tree_fallback: bool = True,
-) -> io.IOResult[tuple[bytes, str], str]:
+) -> _BlobRes:
     """Fetch a blob from base_rev via git ls-tree and git show."""
-
-    def _on_ls(
-        ls_res: subprocess.CompletedProcess[bytes],
-    ) -> io.IOResult[tuple[bytes, str], str]:
-        if ls_res.returncode != 0:
-            detail = ls_res.stderr.decode('utf-8', errors='replace').strip()
-            return io.IOFailure(f'git ls-tree failed for {rel_path}: {detail}')
-        if not ls_res.stdout:
-            if not allow_working_tree_fallback:
-                return io.IOFailure(f'missing base object for {rel_path}')
-            return _read_regular_file(repo_root / rel_path, rel_path).map(
-                lambda data: (data, 'working-tree-fallback')
-            )
-        return _show_base_blob(repo_root, rel_path, ls_res.stdout)
-
     return io.IOResult.from_result(_validate_git_rev(base_rev)).bind(
         lambda safe_rev: run_git(
             repo_root, ['ls-tree', '-z', safe_rev, '--', rel_path]
-        ).bind(_on_ls)
+        ).bind(
+            lambda ls_res: _on_base_ls(
+                repo_root, rel_path, allow_working_tree_fallback, ls_res
+            )
+        )
     )
 
 
 def _decode_nul_paths(
     res: subprocess.CompletedProcess[bytes], label: str
 ) -> result.Result[list[str], str]:
-    if res.returncode != 0:
-        detail = res.stderr.decode('utf-8', errors='replace').strip()
-        return result.Failure(f'{label}: {detail}')
-    return result.Success(
-        sorted(p.decode('utf-8') for p in res.stdout.split(b'\x00') if p)
+    return git_parsers.decode_nul_paths(
+        res.returncode, res.stdout, res.stderr, label
     )
 
 
-def list_changed_files(
-    repo_root: Path, base_rev: str, head_rev: str
+def _run_diff_names(
+    repo_root: Path,
+    base_rev: str,
+    head_rev: str,
+    diff_filter: str,
+    label: str,
 ) -> io.IOResult[list[str], str]:
-    """Return sorted repo-relative paths changed between base_rev and
-    head_rev."""
-    if base_rev == head_rev:
-        return io.IOSuccess([])
     return io.IOResult.from_result(_validate_git_rev(base_rev)).bind(
         lambda b_rev: io.IOResult.from_result(
             _validate_git_rev(head_rev)
         ).bind(
             lambda h_rev: run_git(
                 repo_root,
-                [
-                    'diff',
-                    '-z',
-                    '--name-only',
-                    '--diff-filter=ACMRD',
-                    b_rev,
-                    h_rev,
-                ],
-            ).bind_result(
-                lambda res: _decode_nul_paths(res, 'git diff listing failed')
-            )
+                ['diff', '-z', '--name-only', diff_filter, b_rev, h_rev],
+            ).bind_result(lambda res: _decode_nul_paths(res, label))
         )
+    )
+
+
+def list_changed_files(
+    repo_root: Path, base_rev: str, head_rev: str
+) -> io.IOResult[list[str], str]:
+    """Return sorted paths changed between base_rev and head_rev."""
+    if base_rev == head_rev:
+        return io.IOSuccess([])
+    return _run_diff_names(
+        repo_root,
+        base_rev,
+        head_rev,
+        '--diff-filter=ACMRD',
+        'git diff listing failed',
     )
 
 
 def list_changed_python_files(
     repo_root: Path, base_rev: str, head_rev: str
 ) -> io.IOResult[list[str], str]:
-    """Return sorted repo-relative Python files changed between revisions."""
+    """Return sorted Python files changed between revisions."""
     if base_rev == head_rev:
         return run_git(
             repo_root, ['ls-files', '-z', '--', '*.py']
@@ -211,61 +207,17 @@ def list_changed_python_files(
                 lambda items: [p for p in items if p.endswith('.py')]
             )
         )
-    return io.IOResult.from_result(_validate_git_rev(base_rev)).bind(
-        lambda b_rev: io.IOResult.from_result(
-            _validate_git_rev(head_rev)
-        ).bind(
-            lambda h_rev: run_git(
-                repo_root,
-                [
-                    'diff',
-                    '-z',
-                    '--name-only',
-                    '--diff-filter=ACMR',
-                    b_rev,
-                    h_rev,
-                ],
-            ).bind_result(
-                lambda res: _decode_nul_paths(
-                    res, 'git file listing failed'
-                ).map(lambda items: [p for p in items if p.endswith('.py')])
-            )
-        )
-    )
-
-
-def _iter_working_python_files(
-    repo_root: Path, roots: Iterable[str]
-) -> list[str]:
-    found: list[str] = []
-    for root in roots:
-        base = repo_root / root
-        if not base.exists():
-            continue
-        for dirpath, dirnames, filenames in os.walk(base):
-            dirnames[:] = sorted(d for d in dirnames if d != '__pycache__')
-            for name in sorted(filenames):
-                if name.endswith('.py'):
-                    full = Path(dirpath) / name
-                    found.append(full.relative_to(repo_root).as_posix())
-    return sorted(set(found))
-
-
-def _parse_rev_tree_pairs(stdout: bytes) -> list[tuple[str, str]]:
-    pairs: list[tuple[str, str]] = []
-    for raw in stdout.split(b'\x00'):
-        if not raw:
-            continue
-        header, path_bytes = raw.decode('utf-8').split('\t', 1)
-        if path_bytes.endswith('.py'):
-            _, obj_type, oid = header.split()
-            if obj_type == 'blob':
-                pairs.append((path_bytes, oid))
-    return sorted(pairs)
+    return _run_diff_names(
+        repo_root,
+        base_rev,
+        head_rev,
+        '--diff-filter=ACMR',
+        'git file listing failed',
+    ).map(lambda items: [p for p in items if p.endswith('.py')])
 
 
 def _iter_rev_python_files(
-    repo_root: Path, rev: str, roots: Iterable[str]
+    repo_root: Path, rev: str, roots: tuple[str, ...]
 ) -> io.IOResult[list[tuple[str, str]], str]:
     return io.IOResult.from_result(_validate_git_rev(rev)).bind(
         lambda safe_rev: run_git(
@@ -283,10 +235,6 @@ def _iter_rev_python_files(
     )
 
 
-def _update_digest(digest: hashlib._Hash, rel: str, data: bytes) -> None:
-    digest.update(f'{rel}:{hashlib.sha256(data).hexdigest()}\n'.encode())
-
-
 def _digest_working_tree(
     repo_root: Path, roots: tuple[str, ...]
 ) -> io.IOResult[str, str]:
@@ -295,7 +243,7 @@ def _digest_working_tree(
 
     def _step(rel: str) -> io.IOResult[None, str]:
         return _read_regular_file(repo_root / rel, rel).map(
-            lambda data: _update_digest(digest, rel, data)
+            lambda data: git_parsers.update_digest(digest, rel, data)
         )
 
     acc: io.IOResult[None, str] = io.IOSuccess(None)
@@ -308,37 +256,39 @@ def _digest_working_tree(
     return acc.map(lambda _: digest.hexdigest())
 
 
+def _handle_rev_blob(
+    digest: hashlib._Hash, rev: str, rel: str, res: _CP
+) -> io.IOResult[None, str]:
+    if res.returncode != 0:
+        return io.IOFailure(f'git show failed for {rel} at {rev}')
+    git_parsers.update_digest(digest, rel, res.stdout)
+    return io.IOSuccess(None)
+
+
+def _hash_rev_pairs(
+    repo_root: Path, rev: str, pairs: list[tuple[str, str]]
+) -> io.IOResult[str, str]:
+    digest = hashlib.sha256()
+    acc: io.IOResult[None, str] = io.IOSuccess(None)
+    for rel, oid in pairs:
+
+        def _next(
+            _prev: None, r: str = rel, o: str = oid
+        ) -> io.IOResult[None, str]:
+            return run_git(repo_root, ['show', o]).bind(
+                lambda res: _handle_rev_blob(digest, rev, r, res)
+            )
+
+        acc = acc.bind(_next)
+    return acc.map(lambda _: digest.hexdigest())
+
+
 def _digest_rev_tree(
     repo_root: Path, rev: str, roots: tuple[str, ...]
 ) -> io.IOResult[str, str]:
-    def _hash_pairs(pairs: list[tuple[str, str]]) -> io.IOResult[str, str]:
-        digest = hashlib.sha256()
-
-        def _handle_blob(
-            rel: str, res: subprocess.CompletedProcess[bytes]
-        ) -> io.IOResult[None, str]:
-            if res.returncode != 0:
-                return io.IOFailure(f'git show failed for {rel} at {rev}')
-            _update_digest(digest, rel, res.stdout)
-            return io.IOSuccess(None)
-
-        def _step(rel: str, oid: str) -> io.IOResult[None, str]:
-            return run_git(repo_root, ['show', oid]).bind(
-                lambda res: _handle_blob(rel, res)
-            )
-
-        acc: io.IOResult[None, str] = io.IOSuccess(None)
-        for rel, oid in pairs:
-
-            def _next(
-                _prev: None, r: str = rel, o: str = oid
-            ) -> io.IOResult[None, str]:
-                return _step(r, o)
-
-            acc = acc.bind(_next)
-        return acc.map(lambda _: digest.hexdigest())
-
-    return _iter_rev_python_files(repo_root, rev, roots).bind(_hash_pairs)
+    return _iter_rev_python_files(repo_root, rev, roots).bind(
+        lambda pairs: _hash_rev_pairs(repo_root, rev, pairs)
+    )
 
 
 def compute_python_tree_digest(

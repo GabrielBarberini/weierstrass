@@ -62,6 +62,111 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/asymptotic_expr.py::_append_manifest_row": {
+      "rationale": "Parses up to four expressions and appends formatted manifest tuples.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::_chunk_theorems": {
+      "rationale": "Single-pass chunking over manifest rows with linear output storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::_collect_manifest_rows": {
+      "rationale": "Sorting candidate segment keys dominates runtime with linear manifest storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::_combine_bin": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::_parse_bin_op": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::_parse_parens": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::_parse_poly": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::_parse_tokens": {
+      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "space": "ON",
+      "space_threshold": "ON2",
+      "time": "ON",
+      "time_threshold": "ON2"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::has_forbidden_kernel_tokens": {
+      "rationale": "Regex scan and optional comment stripping linear in source length.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::parse_complexity_expr": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::parse_default_pair": {
+      "rationale": "Parses four default threshold strings linearly in string length.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::parse_four_exprs": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::rank_le": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_expr.py::render_lean_manifest": {
+      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/asymptotic_gate.py::_check_default_thresholds": {
+      "rationale": "Parses default threshold pair and checks dominance.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/asymptotic_gate.py::_check_defaults_and_keys": {
       "rationale": "Sorting dominates runtime with linear auxiliary storage.",
       "space": "ON",
@@ -76,6 +181,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/asymptotic_gate.py::_check_segment_key_diff": {
+      "rationale": "Computes set differences and sorts missing/stale segment keys.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
     "src/weierstrass/audit/asymptotic_gate.py::_check_segment_ratchet": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -83,40 +195,12 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/asymptotic_gate.py::_chunk_theorems": {
-      "rationale": "Single-pass chunking over manifest rows with linear output storage.",
+    "src/weierstrass/audit/asymptotic_gate.py::_compare_base_ranks": {
+      "rationale": "Parses PR-base four-expression tuple and compares growth ranks.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_collect_manifest_rows": {
-      "rationale": "Sorting candidate segment keys dominates runtime with linear manifest storage.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_combine_bin": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_compile_and_check_lean": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_exec_lean_verify": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
     },
     "src/weierstrass/audit/asymptotic_gate.py::_finalize_lean_outcome": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
@@ -125,56 +209,14 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/asymptotic_gate.py::_interpret_lean_result": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+    "src/weierstrass/audit/asymptotic_gate.py::_mk": {
+      "rationale": "Delegates single asymptotic finding construction.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/asymptotic_gate.py::_parse_base_and_cand": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_parse_bin_op": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_parse_four_exprs": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_parse_parens": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_parse_poly": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_parse_tokens": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
-      "space": "ON",
-      "space_threshold": "ON2",
-      "time": "ON",
-      "time_threshold": "ON2"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::_run_lean_manifest": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
@@ -202,54 +244,54 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/asymptotic_gate.py::check_kernel_clean._inspect": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::default_lean_runner": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::find_lean_binary": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::parse_complexity_expr": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::rank_le": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/asymptotic_gate.py::render_lean_manifest": {
-      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
-    },
     "src/weierstrass/audit/asymptotic_gate.py::verify_asymptotic_complexity": {
       "rationale": "Sorting dominates runtime with linear auxiliary storage.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ONLogN",
       "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/asymptotic_lean.py::_compile_and_check_lean": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_lean.py::_exec_lean_verify": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_lean.py::_interpret_lean_result": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_lean.py::_run_lean_manifest": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_lean.py::default_lean_runner": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/asymptotic_lean.py::find_lean_binary": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
     },
     "src/weierstrass/audit/charter_gate.py::_check_changed_path_rules": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -262,6 +304,13 @@
       "rationale": "Scans module dependency graph edges against declared forbidden-import rules (O(rules * edges)).",
       "space": "ON2",
       "space_threshold": "ON2",
+      "time": "ON2",
+      "time_threshold": "ON2"
+    },
+    "src/weierstrass/audit/charter_gate.py::_forbidden_import_findings": {
+      "rationale": "Checks each imported module against forbidden layer prefixes.",
+      "space": "ON",
+      "space_threshold": "ON",
       "time": "ON2",
       "time_threshold": "ON2"
     },
@@ -300,6 +349,13 @@
       "time": "ON",
       "time_threshold": "ON"
     },
+    "src/weierstrass/audit/codeql_binder.py::_bind_run": {
+      "rationale": "Constant-time dict check and optional originalUriBaseIds assignment.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/codeql_binder.py::_bind_under_root": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
@@ -320,6 +376,13 @@
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/codeql_binder.py::_validate_bind_inputs": {
+      "rationale": "Validates SARIF shape and resolves realpath of prefix and checkout.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/codeql_binder.py::bind_sarif_files": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
@@ -356,6 +419,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/codeql_enforcer.py::_check_fixture_fields": {
+      "rationale": "Constant-time field validations on one fixture entry dict.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/codeql_enforcer.py::_classify_run_results": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
       "space": "ON",
@@ -369,6 +439,13 @@
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/codeql_enforcer.py::_collect_notification_errors": {
+      "rationale": "Linear scan over toolExecutionNotifications for error entries.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/codeql_enforcer.py::_collect_run_errors": {
       "rationale": "Nested iteration over repository items and policy/rule collections.",
@@ -400,6 +477,13 @@
     },
     "src/weierstrass/audit/codeql_enforcer.py::_matches_exact_fixture": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/codeql_enforcer.py::_parse_sarif_runs": {
+      "rationale": "Decodes SARIF JSON bytes and validates runs list.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
@@ -489,12 +573,82 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
-    "src/weierstrass/audit/complexity_gate.py::_bool_op_switches": {
+    "src/weierstrass/audit/complexity_ast.py::_bool_op_switches": {
       "rationale": "Nested iteration over repository items and policy/rule collections.",
       "space": "ON2",
       "space_threshold": "ON2",
       "time": "ON2",
       "time_threshold": "ON2"
+    },
+    "src/weierstrass/audit/complexity_ast.py::_collect_methods": {
+      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "space": "ON",
+      "space_threshold": "ON2",
+      "time": "ON",
+      "time_threshold": "ON2"
+    },
+    "src/weierstrass/audit/complexity_ast.py::_is_recursive_call": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/complexity_ast.py::_node_cyclomatic_delta": {
+      "rationale": "Constant-time AST node type check for cyclomatic increment.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/complexity_ast.py::_record_method_stmt": {
+      "rationale": "Scores one class or function AST node, rescanning nested functions via cyclomatic and cognitive traversals before recursing into child bodies.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON2",
+      "time_threshold": "ON2"
+    },
+    "src/weierstrass/audit/complexity_ast.py::_score_cognitive_node": {
+      "rationale": "Single-pass iteration or filesystem walk over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/complexity_ast.py::_score_if_chain": {
+      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
+      "space": "ON",
+      "space_threshold": "ON2",
+      "time": "ON",
+      "time_threshold": "ON2"
+    },
+    "src/weierstrass/audit/complexity_ast.py::_walk_cognitive": {
+      "rationale": "Single-pass iteration or filesystem walk over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/complexity_ast.py::cognitive_complexity": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/complexity_ast.py::cyclomatic_complexity": {
+      "rationale": "Single-pass iteration or filesystem walk over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/complexity_ast.py::score_file_methods": {
+      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/complexity_gate.py::_check_method_scores": {
       "rationale": "Nested iteration over repository items and policy/rule collections.",
@@ -517,29 +671,15 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/complexity_gate.py::_check_stale_remint._compare": {
+    "src/weierstrass/audit/complexity_gate.py::_evaluate_stale_remint": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/complexity_gate.py::_collect_methods": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
-      "space": "ON",
-      "space_threshold": "ON2",
-      "time": "ON",
-      "time_threshold": "ON2"
     },
     "src/weierstrass/audit/complexity_gate.py::_finalize_complexity": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/complexity_gate.py::_is_recursive_call": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -552,35 +692,7 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/complexity_gate.py::_score_cognitive_node": {
-      "rationale": "Single-pass iteration or filesystem walk over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/complexity_gate.py::_score_if_chain": {
-      "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
-      "space": "ON",
-      "space_threshold": "ON2",
-      "time": "ON",
-      "time_threshold": "ON2"
-    },
     "src/weierstrass/audit/complexity_gate.py::_verify_candidate_integrity": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/complexity_gate.py::_walk_cognitive": {
-      "rationale": "Single-pass iteration or filesystem walk over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/complexity_gate.py::cognitive_complexity": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
@@ -601,26 +713,12 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/complexity_gate.py::cyclomatic_complexity": {
-      "rationale": "Single-pass iteration or filesystem walk over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
     "src/weierstrass/audit/complexity_gate.py::generate_complexity_baseline": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/complexity_gate.py::score_file_methods": {
-      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/complexity_gate.py::verify_complexity": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -783,6 +881,20 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/coverage_gate.py::_check_branch_totals": {
+      "rationale": "Constant-time validation of branch coverage totals dictionary.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/coverage_gate.py::_fail": {
+      "rationale": "Single-element finding tuple wrapper.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/coverage_gate.py::compare_branch_coverage": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -797,12 +909,47 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/crosshair_gate.py::_canonical_digest": {
+    "src/weierstrass/audit/crosshair_contracts.py::_find_function_def": {
+      "rationale": "Linear scan of module body statements for FunctionDef name.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/crosshair_contracts.py::canonical_digest": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/crosshair_contracts.py::parse_seal": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/crosshair_contracts.py::safe_parse_ast": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/crosshair_contracts.py::validate_sealed_inventory": {
+      "rationale": "Validates seal JSON, hashes inventory bytes, and parses contracts JSON.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/crosshair_contracts.py::verify_callable_contract": {
+      "rationale": "Single-pass iteration or filesystem walk over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/crosshair_gate.py::_check_contract_entry": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -818,20 +965,6 @@
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/crosshair_gate.py::_check_module_bytes._run_one": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/crosshair_gate.py::_parse_seal": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
     "src/weierstrass/audit/crosshair_gate.py::_run_callable_symbolic": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -839,15 +972,8 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/crosshair_gate.py::_safe_parse_ast": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/crosshair_gate.py::_verify_callable_contract": {
-      "rationale": "Single-pass iteration or filesystem walk over inputs.",
+    "src/weierstrass/audit/crosshair_gate.py::_run_callables_symbolic": {
+      "rationale": "Sequential IOResult fold executing CrossHair over each callable.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
@@ -866,13 +992,6 @@
       "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/crosshair_gate.py::verify_crosshair._run_entry": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
     },
     "src/weierstrass/audit/deep_gates.py::CrossHairGate.run": {
       "rationale": "Loads sealed inventory and delegates to CrossHair gate.",
@@ -937,6 +1056,20 @@
       "time": "ON",
       "time_threshold": "ON"
     },
+    "src/weierstrass/audit/dependency_gate.py::_check_sdist_hash": {
+      "rationale": "Constant-time SHA-256 format check on one sdist entry.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/dependency_gate.py::_check_wheels_hashes": {
+      "rationale": "Linear scan verifying SHA-256 hash format on all wheels.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/dependency_gate.py::_collect_mapping_groups": {
       "rationale": "Nested iteration over repository items and policy/rule collections.",
       "space": "ON2",
@@ -946,6 +1079,13 @@
     },
     "src/weierstrass/audit/dependency_gate.py::_evaluate_parsed": {
       "rationale": "Single-pass iteration or linear processing over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/dependency_gate.py::_extract_group_items": {
+      "rationale": "Linear list comprehension copying group dependency strings.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
@@ -965,15 +1105,8 @@
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/dependency_gate.py::_parse_toml_bytes": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/dependency_gate.py::_safe_parse_toml_bytes": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+    "src/weierstrass/audit/dependency_gate.py::_mk": {
+      "rationale": "Delegates single dependency-admission finding construction.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -1133,13 +1266,6 @@
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/functional_gate.py::_check_pyproject_bytes": {
-      "rationale": "Single-pass iteration or linear processing over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
     "src/weierstrass/audit/functional_gate.py::_check_single_file": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
       "space": "ON",
@@ -1175,14 +1301,28 @@
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/functional_gate.py::_parse_python": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+    "src/weierstrass/audit/functional_gate.py::_is_returns_import": {
+      "rationale": "Checks import aliases or module prefix for returns package.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/functional_gate.py::_is_returns_name": {
+      "rationale": "Constant-time equality or prefix check for returns.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/functional_gate.py::_parse_toml": {
+    "src/weierstrass/audit/functional_gate.py::_scan_functional_files": {
+      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/functional_gate.py::_scan_functional_files._step": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
@@ -1203,20 +1343,6 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
-    "src/weierstrass/audit/functional_gate.py::verify_functional_paradigm._scan_files": {
-      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
-    },
-    "src/weierstrass/audit/functional_gate.py::verify_functional_paradigm._scan_files._step": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
     "src/weierstrass/audit/git_base.py::_decode_nul_paths": {
       "rationale": "Sorting dominates runtime with linear auxiliary storage.",
       "space": "ON",
@@ -1230,27 +1356,6 @@
       "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/git_base.py::_digest_rev_tree._hash_pairs": {
-      "rationale": "Single-pass iteration or linear processing over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/git_base.py::_digest_rev_tree._hash_pairs._handle_blob": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/git_base.py::_digest_rev_tree._hash_pairs._step": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
     },
     "src/weierstrass/audit/git_base.py::_digest_working_tree": {
       "rationale": "Single-pass iteration or linear processing over inputs.",
@@ -1273,15 +1378,22 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/git_base.py::_iter_rev_python_files": {
-      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+    "src/weierstrass/audit/git_base.py::_handle_rev_blob": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/git_base.py::_hash_rev_pairs": {
+      "rationale": "Single-pass iteration or linear processing over inputs.",
       "space": "ON",
       "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
+      "time": "ON",
+      "time_threshold": "ON"
     },
-    "src/weierstrass/audit/git_base.py::_iter_working_python_files": {
-      "rationale": "Constant root walk; sorting directory entries and deduplicated paths dominates time.",
+    "src/weierstrass/audit/git_base.py::_iter_rev_python_files": {
+      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ONLogN",
@@ -1301,19 +1413,12 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/git_base.py::_parse_ls_tree_line": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+    "src/weierstrass/audit/git_base.py::_on_base_ls": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/git_base.py::_parse_rev_tree_pairs": {
-      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/git_base.py::_read_bytes": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
@@ -1357,6 +1462,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/git_base.py::_run_diff_names": {
+      "rationale": "Runs git diff -z and returns sorted changed paths.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
     "src/weierstrass/audit/git_base.py::_show_base_blob": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
@@ -1365,13 +1477,6 @@
       "time_threshold": "O1"
     },
     "src/weierstrass/audit/git_base.py::_show_base_blob._load": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/git_base.py::_update_digest": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
@@ -1401,13 +1506,6 @@
     },
     "src/weierstrass/audit/git_base.py::fetch_base_blob": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
-    },
-    "src/weierstrass/audit/git_base.py::fetch_base_blob._on_ls": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -1443,6 +1541,69 @@
     },
     "src/weierstrass/audit/git_base.py::run_git": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/git_parsers.py::_dir_python_files": {
+      "rationale": "Sorts directory filenames and builds repo-relative .py paths.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/git_parsers.py::_parse_tree_entry": {
+      "rationale": "Decodes one NUL-delimited ls-tree entry into (path, oid).",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/git_parsers.py::_walk_root_python_files": {
+      "rationale": "Walks one root directory tree sorting subdirs and Python filenames.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/git_parsers.py::decode_nul_paths": {
+      "rationale": "Splits NUL-delimited path output, decodes UTF-8, and sorts.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/git_parsers.py::is_bad_git_root": {
+      "rationale": "Constant-time guard inspecting git -C argument prefix.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/git_parsers.py::iter_working_python_files": {
+      "rationale": "Constant root walk; sorting directory entries and deduplicated paths dominates time.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/git_parsers.py::parse_ls_tree_line": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/git_parsers.py::parse_rev_tree_pairs": {
+      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/git_parsers.py::update_digest": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -1490,13 +1651,6 @@
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/interface_gate.py::_check_pyproject_bytes": {
-      "rationale": "Single-pass iteration or linear processing over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
     "src/weierstrass/audit/interface_gate.py::_extract_config_flags": {
       "rationale": "Single-pass keyword scan storing at most two ConfigDict flags.",
       "space": "O1",
@@ -1504,12 +1658,12 @@
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/interface_gate.py::_has_pydantic_dep": {
-      "rationale": "Single-pass linear scan over declared dependency strings.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "ON",
-      "time_threshold": "ON"
+    "src/weierstrass/audit/interface_gate.py::_finalize_interface_check": {
+      "rationale": "Filters/sorts model and interface paths and checks both modules.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/interface_gate.py::_inherits_name": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -1546,14 +1700,14 @@
       "time": "ON2",
       "time_threshold": "ON2"
     },
-    "src/weierstrass/audit/interface_gate.py::_parse_python": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/interface_gate.py::_scan_interface_files": {
+      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
     },
-    "src/weierstrass/audit/interface_gate.py::_parse_toml": {
+    "src/weierstrass/audit/interface_gate.py::_scan_interface_files._step": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
@@ -1567,14 +1721,49 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
-    "src/weierstrass/audit/interface_gate.py::verify_interface_driven._check_all": {
-      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+    "src/weierstrass/audit/paradigm_common.py::_check_pyproject_bytes": {
+      "rationale": "Single-pass iteration or linear processing over inputs.",
       "space": "ON",
       "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
+      "time": "ON",
+      "time_threshold": "ON"
     },
-    "src/weierstrass/audit/interface_gate.py::verify_interface_driven._check_all._step": {
+    "src/weierstrass/audit/paradigm_common.py::_has_dependency": {
+      "rationale": "Single-pass linear scan over declared dependency strings.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/paradigm_common.py::_safe_parse_toml": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/paradigm_common.py::check_pyproject_contract": {
+      "rationale": "Reads pyproject.toml bytes and validates dependency/plugin rules.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/paradigm_common.py::fold_io_items": {
+      "rationale": "Chains sequential IOResult.bind steps linearly over iterable items.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/paradigm_common.py::parse_python": {
+      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/paradigm_common.py::parse_toml": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
       "space": "O1",
       "space_threshold": "O1",
@@ -1749,12 +1938,33 @@
       "time": "ON",
       "time_threshold": "ON"
     },
+    "src/weierstrass/audit/semgrep_gate.py::_eligible_files": {
+      "rationale": "Filters existing Python files and returns sorted list.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/semgrep_gate.py::_fail": {
+      "rationale": "Single-element finding tuple wrapper.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/semgrep_gate.py::_parse_semgrep_output": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/semgrep_gate.py::_parse_semgrep_payload": {
+      "rationale": "Parses Semgrep JSON payload and collects error/result findings.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/semgrep_gate.py::default_docker_runner": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -1791,8 +2001,22 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
+    "src/weierstrass/audit/sonar_gate.py::_mk": {
+      "rationale": "Delegates single sonar finding construction.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/sonar_gate.py::_parse_allowed_evidence_files": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/sonar_gate.py::_validate_disposition_evidence": {
+      "rationale": "Iterates evidence items on one disposition and validates each.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
@@ -1811,6 +2035,13 @@
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/sonar_gate.py::_validate_non_path_evidence": {
+      "rationale": "Substring checks on pytest_node or symbol evidence references.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
     },
     "src/weierstrass/audit/sonar_gate.py::_validate_path_evidence": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
@@ -1875,6 +2106,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/sonarcloud_client.py::_has_matching_entry": {
+      "rationale": "Checks payload list and delegates linear commit SHA match scan.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/sonarcloud_client.py::_matches_commit": {
       "rationale": "Single linear scan across branch or PR entries comparing commit SHA.",
       "space": "O1",
@@ -1891,6 +2129,13 @@
     },
     "src/weierstrass/audit/sonarcloud_client.py::_poll_loop._step": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/sonarcloud_client.py::_should_stop_paging": {
+      "rationale": "Constant-time pagination stop predicate.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
@@ -1986,6 +2231,13 @@
       "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/topos_ast.py::_is_trivial_stmt": {
+      "rationale": "Constant-time AST type check for import or constant statement.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
     },
     "src/weierstrass/audit/topos_ast.py::_nesting_depth_of": {
       "rationale": "Recursive traversal linear in AST/expression node count with call-stack space.",
@@ -2134,6 +2386,20 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/topos_gate.py::_list_repo_test_paths": {
+      "rationale": "Collects and sorts repo-relative test Python paths.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
+    "src/weierstrass/audit/topos_gate.py::_parse_base_files": {
+      "rationale": "Decodes PR-base topos-baseline JSON and returns files mapping.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/topos_gate.py::_read_text_map": {
       "rationale": "Single-pass iteration or linear processing over inputs.",
       "space": "ON",
@@ -2155,26 +2421,19 @@
       "time": "O1",
       "time_threshold": "O1"
     },
-    "src/weierstrass/audit/topos_gate.py::evaluate_repository_topos": {
-      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ONLogN",
-      "time_threshold": "ONLogN"
-    },
-    "src/weierstrass/audit/topos_gate.py::evaluate_repository_topos._score_all": {
+    "src/weierstrass/audit/topos_gate.py::_score_topos_files": {
       "rationale": "Single-pass iteration or linear processing over inputs.",
       "space": "ON",
       "space_threshold": "ON",
       "time": "ON",
       "time_threshold": "ON"
     },
-    "src/weierstrass/audit/topos_gate.py::evaluate_repository_topos._score_all._step": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
+    "src/weierstrass/audit/topos_gate.py::evaluate_repository_topos": {
+      "rationale": "Sorting dominates runtime with linear auxiliary storage.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
     },
     "src/weierstrass/audit/topos_gate.py::verify_topos_ratchet": {
       "rationale": "Sorting dominates runtime with linear auxiliary storage.",
@@ -2190,12 +2449,33 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
+    "src/weierstrass/audit/topos_graph.py::_check_call_taint": {
+      "rationale": "Constant-time membership checks in sanitizer and taint source sets.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/topos_graph.py::_check_dangerous_call": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
       "space_threshold": "O1",
       "time": "O1",
       "time_threshold": "O1"
+    },
+    "src/weierstrass/audit/topos_graph.py::_check_taint_call": {
+      "rationale": "Checks call arguments recursively for taint propagation.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
+    "src/weierstrass/audit/topos_graph.py::_collect_cpg_node": {
+      "rationale": "Dispatches one AST node to dangerous-call checks or function taint scans that recursively inspect sink argument subtrees.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON2",
+      "time_threshold": "ON2"
     },
     "src/weierstrass/audit/topos_graph.py::_collect_imports": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -2246,6 +2526,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/audit/topos_graph.py::_is_tainted_dotted": {
+      "rationale": "Constant-time set lookup and request prefix check.",
+      "space": "O1",
+      "space_threshold": "O1",
+      "time": "O1",
+      "time_threshold": "O1"
+    },
     "src/weierstrass/audit/topos_graph.py::_is_unsafe_yaml_load": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
       "space": "ON",
@@ -2281,6 +2568,13 @@
       "time": "ON",
       "time_threshold": "ON"
     },
+    "src/weierstrass/audit/topos_graph.py::_record_mdg_entry": {
+      "rationale": "Single-pass iteration or linear processing over inputs.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/topos_graph.py::_record_taint_assign": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
       "space": "ON",
@@ -2309,26 +2603,19 @@
       "time": "ON2",
       "time_threshold": "ON2"
     },
+    "src/weierstrass/audit/topos_graph.py::_visit_taint_node": {
+      "rationale": "Handles one assignment or call node during function taint walk.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/audit/topos_graph.py::build_repo_mdg": {
       "rationale": "Nested iteration over repository items and policy/rule collections.",
       "space": "ON2",
       "space_threshold": "ON2",
       "time": "ON2",
       "time_threshold": "ON2"
-    },
-    "src/weierstrass/audit/topos_graph.py::build_repo_mdg._record": {
-      "rationale": "Single-pass iteration or linear processing over inputs.",
-      "space": "ON",
-      "space_threshold": "ON",
-      "time": "ON",
-      "time_threshold": "ON"
-    },
-    "src/weierstrass/audit/topos_graph.py::build_repo_mdg._step": {
-      "rationale": "Constant-time scalar computation, validation, dispatch, or lookup.",
-      "space": "O1",
-      "space_threshold": "O1",
-      "time": "O1",
-      "time_threshold": "O1"
     },
     "src/weierstrass/audit/topos_graph.py::extract_cpg_security_metrics": {
       "rationale": "Single-pass iteration or filesystem walk over inputs.",
@@ -2715,6 +3002,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/minter.py::_dump_json": {
+      "rationale": "Sorts variable-size dictionary keys and serializes the JSON document to UTF-8 bytes.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ONLogN",
+      "time_threshold": "ONLogN"
+    },
     "src/weierstrass/minter.py::_list_python_sources": {
       "rationale": "Constant 2-root walk; sorting discovered Python paths dominates with linear output.",
       "space": "ON",
@@ -2883,6 +3177,13 @@
       "time": "O1",
       "time_threshold": "O1"
     },
+    "src/weierstrass/scaffolder.py::_write_utf8": {
+      "rationale": "Encodes the full string to a UTF-8 buffer via Path.write_text before writing linearly in string length.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/scaffolder.py::run_scaffold_joint": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -2932,6 +3233,13 @@
       "time": "ONLogN",
       "time_threshold": "ONLogN"
     },
+    "src/weierstrass/templates.py::render_starter_charter": {
+      "rationale": "Builds default CharterSpec and serializes sorted JSON.",
+      "space": "ON",
+      "space_threshold": "ON",
+      "time": "ON",
+      "time_threshold": "ON"
+    },
     "src/weierstrass/templates.py::render_starter_init": {
       "rationale": "Constant-time scalar computation, validation, dispatch, or direct lookup.",
       "space": "O1",
@@ -2975,6 +3283,6 @@
       "time_threshold": "O1"
     }
   },
-  "source_digest": "a3dcd492079868826c23711f799f8892353e26efa6cb30abf4983c26ffceb6d0",
-  "source_revision": "3e27bbf5524f5c4d47de642dda25d9dab4be8fcc"
+  "source_digest": "4dd15194396e03495092f3e131a2c36ed7e0ca2cb608b531e49034c7877fbc44",
+  "source_revision": "dfbe3c777f8cfb07276be9158c8b8e461bb9353b"
 }

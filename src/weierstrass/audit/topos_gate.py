@@ -48,41 +48,35 @@ def _evaluate_single_file(
     }
 
 
+def _score_topos_files(
+    repo_root: Path,
+    sorted_paths: list[str],
+    mdg: dict[str, dict[str, Any]],
+) -> io.IOResult[dict[str, Any], str]:
+    files_report: dict[str, dict[str, Any]] = {}
+    masks: list[int] = []
+    acc: io.IOResult[None, str] = io.IOSuccess(None)
+    for rel in sorted_paths:
+
+        def _next(_prev: None, r: str = rel) -> io.IOResult[None, str]:
+            return evidence.read_bytes_io(repo_root / r).map(
+                lambda raw: _record_file(
+                    r, raw.decode('utf-8'), mdg[r], files_report, masks
+                )
+            )
+
+        acc = acc.bind(_next)
+    return acc.map(lambda _: _build_report(sorted_paths, files_report, masks))
+
+
 def evaluate_repository_topos(
     repo_root: Path, file_paths: list[str]
 ) -> io.IOResult[dict[str, Any], str]:
     """Evaluate all given Python files across all 4 Topos pillars."""
     sorted_paths = sorted(p for p in file_paths if (repo_root / p).is_file())
-
-    def _score_all(
-        mdg: dict[str, dict[str, Any]],
-    ) -> io.IOResult[dict[str, Any], str]:
-        files_report: dict[str, dict[str, Any]] = {}
-        masks: list[int] = []
-
-        def _step(rel: str) -> io.IOResult[None, str]:
-            return evidence.read_bytes_io(repo_root / rel).map(
-                lambda raw: _record_file(
-                    rel,
-                    raw.decode('utf-8'),
-                    mdg[rel],
-                    files_report,
-                    masks,
-                )
-            )
-
-        acc: io.IOResult[None, str] = io.IOSuccess(None)
-        for rel in sorted_paths:
-
-            def _next(_prev: None, r: str = rel) -> io.IOResult[None, str]:
-                return _step(r)
-
-            acc = acc.bind(_next)
-        return acc.map(
-            lambda _: _build_report(sorted_paths, files_report, masks)
-        )
-
-    return topos_graph.build_repo_mdg(repo_root, sorted_paths).bind(_score_all)
+    return topos_graph.build_repo_mdg(repo_root, sorted_paths).bind(
+        lambda mdg: _score_topos_files(repo_root, sorted_paths, mdg)
+    )
 
 
 def _record_file(
@@ -281,6 +275,35 @@ def _read_text_map(
     return acc.map(lambda _: mapping)
 
 
+def _parse_base_files(
+    repo_root: Path, base_baseline_bytes: bytes | None
+) -> result.Result[dict[str, Any], dict[str, str]]:
+    if not base_baseline_bytes:
+        return result.Success({})
+    parsed = evidence.parse_json_bytes(base_baseline_bytes)
+    if isinstance(parsed, result.Failure):
+        return result.Failure(
+            evidence.make_finding(
+                'topos',
+                'topos-baseline.json',
+                str(parsed.failure()),
+                repo_root,
+            )
+        )
+    files: dict[str, Any] = parsed.unwrap().get('files', {})
+    return result.Success(files)
+
+
+def _list_repo_test_paths(repo_root: Path) -> list[str]:
+    tests_dir = repo_root / 'tests'
+    if not tests_dir.exists():
+        return []
+    return [
+        p.relative_to(repo_root).as_posix()
+        for p in sorted(tests_dir.rglob('*.py'))
+    ]
+
+
 def verify_topos_ratchet(
     repo_root: Path,
     scoped_files: list[str],
@@ -297,41 +320,22 @@ def verify_topos_ratchet(
     def _run_checks(
         report: dict[str, Any],
     ) -> io.IOResult[tuple[str, list[dict[str, str]], dict[str, Any]], str]:
-        base_files: dict[str, Any] = {}
-        if base_baseline_bytes:
-            parsed = evidence.parse_json_bytes(base_baseline_bytes)
-            if isinstance(parsed, result.Failure):
-                return io.IOSuccess(
-                    (
-                        'fail',
-                        [
-                            evidence.make_finding(
-                                'topos',
-                                'topos-baseline.json',
-                                str(parsed.failure()),
-                                repo_root,
-                            )
-                        ],
-                        report,
-                    )
-                )
-            base_files = parsed.unwrap().get('files', {})
+        base_res = _parse_base_files(repo_root, base_baseline_bytes)
+        if isinstance(base_res, result.Failure):
+            return io.IOSuccess(('fail', [base_res.failure()], report))
         reg_findings = _check_file_regressions(
-            repo_root, report, base_files, required_medal, entropy_target
+            repo_root,
+            report,
+            base_res.unwrap(),
+            required_medal,
+            entropy_target,
         )
         src_paths = [
             p
             for p in all_python_files
             if p.startswith('src/') and (repo_root / p).is_file()
         ]
-        test_paths = (
-            [
-                p.relative_to(repo_root).as_posix()
-                for p in sorted((repo_root / 'tests').rglob('*.py'))
-            ]
-            if (repo_root / 'tests').exists()
-            else []
-        )
+        test_paths = _list_repo_test_paths(repo_root)
         return _check_drift(repo_root, scoped_files, base_rev, max_drift).bind(
             lambda drift_f: _read_text_map(repo_root, src_paths).bind(
                 lambda src_map: _read_text_map(repo_root, test_paths).map(

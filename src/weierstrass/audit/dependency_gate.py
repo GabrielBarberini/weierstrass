@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import re
-import tomllib
 from pathlib import Path
 from typing import Any
 
 from returns import io, result
 
-from . import evidence
+from . import evidence, paradigm_common
 
 _DIRECT_REF_RE = re.compile(
     r'@\s*(?:https?|file|git\+|hg\+|svn\+|bzr\+)://|@\s*git\+', re.I
@@ -19,18 +18,15 @@ _FORBIDDEN_SOURCES = ('git', 'url', 'path', 'directory')
 _PYPROJECT_FILE = 'pyproject.toml'
 _LOCK_FILE = 'uv.lock'
 
-
-@result.safe
-def _safe_parse_toml_bytes(raw: bytes) -> dict[str, Any]:
-    return tomllib.loads(raw.decode('utf-8'))
-
-
-def _parse_toml_bytes(raw: bytes) -> result.Result[dict[str, Any], str]:
-    return _safe_parse_toml_bytes(raw).alt(str)
+_parse_toml_bytes = paradigm_common.parse_toml
 
 
 def _sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _mk(root: Path, path: str, msg: str) -> dict[str, str]:
+    return evidence.make_finding('dependency-admission', path, msg, root)
 
 
 def _check_manifest_hashes(
@@ -39,26 +35,22 @@ def _check_manifest_hashes(
     pyproject_bytes: bytes,
     lock_bytes: bytes,
 ) -> list[dict[str, str]]:
-    findings: list[dict[str, str]] = []
+    out: list[dict[str, str]] = []
     if manifest.get('pyproject_sha256') != _sha256_hex(pyproject_bytes):
-        findings.append(
-            evidence.make_finding(
-                'dependency-admission',
-                _PYPROJECT_FILE,
-                'pyproject hash mismatch',
-                repo_root,
-            )
-        )
+        out.append(_mk(repo_root, _PYPROJECT_FILE, 'pyproject hash mismatch'))
     if manifest.get('uv_lock_sha256') != _sha256_hex(lock_bytes):
-        findings.append(
-            evidence.make_finding(
-                'dependency-admission',
-                _LOCK_FILE,
-                'uv.lock hash mismatch',
-                repo_root,
-            )
-        )
-    return findings
+        out.append(_mk(repo_root, _LOCK_FILE, 'uv.lock hash mismatch'))
+    return out
+
+
+def _extract_group_items(group: Any, strings_only: bool) -> list[str]:
+    if not isinstance(group, list):
+        return []
+    return [
+        str(item)
+        for item in group
+        if not strings_only or isinstance(item, str)
+    ]
 
 
 def _collect_mapping_groups(
@@ -68,11 +60,7 @@ def _collect_mapping_groups(
         return []
     found: list[str] = []
     for group in mapping.values():
-        if not isinstance(group, list):
-            continue
-        for item in group:
-            if not strings_only or isinstance(item, str):
-                found.append(str(item))
+        found.extend(_extract_group_items(group, strings_only))
     return found
 
 
@@ -99,14 +87,13 @@ def _check_pyproject_requirements(
     repo_root: Path, pyproject: dict[str, Any]
 ) -> list[dict[str, str]]:
     return [
-        evidence.make_finding(
-            'dependency-admission',
-            _PYPROJECT_FILE,
-            f'forbidden direct/VCS requirement: {req}',
+        _mk(
             repo_root,
+            _PYPROJECT_FILE,
+            f'forbidden direct/VCS requirement: {r}',
         )
-        for req in _iter_declared_requirements(pyproject)
-        if _DIRECT_REF_RE.search(req)
+        for r in _iter_declared_requirements(pyproject)
+        if _DIRECT_REF_RE.search(r)
     ]
 
 
@@ -121,44 +108,38 @@ def _has_valid_sha256(entry: Any) -> bool:
     )
 
 
+def _check_sdist_hash(
+    repo_root: Path, name: str, sdist: Any
+) -> list[dict[str, str]]:
+    if _has_valid_sha256(sdist):
+        return []
+    return [_mk(repo_root, _LOCK_FILE, f'missing sdist sha256: {name}')]
+
+
+def _check_wheels_hashes(
+    repo_root: Path, name: str, wheels: list[Any]
+) -> list[dict[str, str]]:
+    if all(_has_valid_sha256(wheel) for wheel in wheels):
+        return []
+    return [_mk(repo_root, _LOCK_FILE, f'missing wheel sha256: {name}')]
+
+
 def _check_registry_hashes(
     repo_root: Path, name: str, pkg: dict[str, Any]
 ) -> list[dict[str, str]]:
     sdist = pkg.get('sdist')
     wheels = pkg.get('wheels', [])
-    has_artifact = False
     if sdist is not None:
-        has_artifact = True
-        if not _has_valid_sha256(sdist):
-            return [
-                evidence.make_finding(
-                    'dependency-admission',
-                    _LOCK_FILE,
-                    f'missing sdist sha256: {name}',
-                    repo_root,
-                )
-            ]
+        err = _check_sdist_hash(repo_root, name, sdist)
+        if err:
+            return err
     if isinstance(wheels, list) and wheels:
-        has_artifact = True
-        if not all(_has_valid_sha256(wheel) for wheel in wheels):
-            return [
-                evidence.make_finding(
-                    'dependency-admission',
-                    _LOCK_FILE,
-                    f'missing wheel sha256: {name}',
-                    repo_root,
-                )
-            ]
-    if not has_artifact:
-        return [
-            evidence.make_finding(
-                'dependency-admission',
-                _LOCK_FILE,
-                f'no registry artifacts hashed: {name}',
-                repo_root,
-            )
-        ]
-    return []
+        return _check_wheels_hashes(repo_root, name, wheels)
+    if sdist is not None:
+        return []
+    return [
+        _mk(repo_root, _LOCK_FILE, f'no registry artifacts hashed: {name}')
+    ]
 
 
 def _check_lock_package(

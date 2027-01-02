@@ -7,18 +7,24 @@ import json
 from pathlib import Path
 from typing import Any
 
-from returns.io import IOResult, impure_safe
+from returns import io
 
-from .audit import ASSET_DIR, complexity_gate, evidence, topos_gate
+from .audit import complexity_gate, evidence, topos_gate
 from .models import MintSummary
+
+_ASSET_DIR = '.weierstrass'
 
 
 def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _dump_json(data: dict[str, Any]) -> bytes:
+    return (json.dumps(data, indent=2, sort_keys=True) + '\n').encode('utf-8')
+
+
 def _update_crosshair_inventory(repo_root: Path, seal_crosshair: bool) -> str:
-    contracts_path = repo_root / ASSET_DIR / 'crosshair-contracts.json'
+    contracts_path = repo_root / _ASSET_DIR / 'crosshair-contracts.json'
     if not contracts_path.is_file():
         return ''
     data = json.loads(contracts_path.read_text(encoding='utf-8'))
@@ -26,21 +32,14 @@ def _update_crosshair_inventory(repo_root: Path, seal_crosshair: bool) -> str:
         target = repo_root / str(entry.get('path', ''))
         if target.is_file():
             entry['module_sha256'] = _sha256_file(target)
-    encoded = (json.dumps(data, indent=2, sort_keys=True) + '\n').encode(
-        'utf-8'
-    )
+    encoded = _dump_json(data)
     contracts_path.write_bytes(encoded)
     digest = hashlib.sha256(encoded).hexdigest()
     if seal_crosshair:
-        seal_path = repo_root / ASSET_DIR / 'crosshair-seal.json'
-        seal_bytes = (
-            json.dumps(
-                {'inventory_sha256': digest, 'schema_version': '1.0.0'},
-                indent=2,
-                sort_keys=True,
-            )
-            + '\n'
-        ).encode('utf-8')
+        seal_path = repo_root / _ASSET_DIR / 'crosshair-seal.json'
+        seal_bytes = _dump_json(
+            {'inventory_sha256': digest, 'schema_version': '1.0.0'}
+        )
         seal_path.write_bytes(seal_bytes)
     return digest
 
@@ -58,7 +57,7 @@ def _list_python_sources(repo_root: Path) -> list[str]:
     )
 
 
-@impure_safe
+@io.impure_safe
 def _prepare_manifest_and_seal(
     root: Path, source_revision: str, seal_crosshair: bool
 ) -> tuple[str, str]:
@@ -73,19 +72,17 @@ def _prepare_manifest_and_seal(
         'uv_lock_sha256': _sha256_file(root / 'uv.lock'),
         'compiler': 'uv',
     }
-    encoded = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode(
-        'utf-8'
-    )
-    (root / ASSET_DIR / 'dependency-lock-manifest.json').write_bytes(encoded)
+    encoded = _dump_json(manifest)
+    (root / _ASSET_DIR / 'dependency-lock-manifest.json').write_bytes(encoded)
     return crosshair_digest, str(manifest['uv_lock_sha256'])
 
 
 def _sync_asymptotic_baseline(
     repo_root: Path, source_revision: str, complexity: dict[str, Any]
-) -> IOResult[None, str]:
-    asym_path = repo_root / ASSET_DIR / 'asymptotic-complexity-baseline.json'
+) -> io.IOResult[None, str]:
+    asym_path = repo_root / _ASSET_DIR / 'asymptotic-complexity-baseline.json'
     if not asym_path.is_file():
-        return IOResult.from_value(None)
+        return io.IOResult.from_value(None)
     data = json.loads(asym_path.read_text(encoding='utf-8'))
     methods = set(complexity.get('methods', {}).keys())
     segments = data.get('segments', {})
@@ -103,10 +100,10 @@ def _write_minted_outputs(
     digests: tuple[str, str],
     complexity: dict[str, Any],
     topos_report: dict[str, Any],
-) -> IOResult[MintSummary, str]:
+) -> io.IOResult[MintSummary, str]:
     topos_report['source_revision'] = source_revision
-    comp_path = root / ASSET_DIR / 'complexity-baseline.json'
-    topos_path = root / ASSET_DIR / 'topos-baseline.json'
+    comp_path = root / _ASSET_DIR / 'complexity-baseline.json'
+    topos_path = root / _ASSET_DIR / 'topos-baseline.json'
     return evidence.write_atomic_json(
         comp_path, complexity, compact=True
     ).bind(
@@ -130,7 +127,7 @@ def mint_repository_baselines(
     repo_root: Path,
     source_revision: str,
     seal_crosshair: bool = True,
-) -> IOResult[MintSummary, str]:
+) -> io.IOResult[MintSummary, str]:
     """Mint dependency manifest, CrossHair seal, complexity, and Topos."""
     root = repo_root.resolve()
     py_files = _list_python_sources(root)

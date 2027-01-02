@@ -18,35 +18,49 @@ def _canonical_uri(checkout_root: str) -> str:
     return uri if uri.endswith('/') else uri + '/'
 
 
-def bind_sarif_source_root(
-    sarif: dict[str, Any],
-    resolve_metadata: dict[str, Any],
-    checkout_root: str,
-) -> result.Result[dict[str, Any], str]:
-    """Fill absent originalUriBaseIds.%SRCROOT% after verifying provenance."""
+_Obj = dict[str, Any]
+_ObjRes = result.Result[_Obj, str]
+
+
+def _validate_bind_inputs(
+    sarif: _Obj, resolve_meta: _Obj, checkout_root: str
+) -> result.Result[str, str]:
     if not isinstance(sarif, dict) or not isinstance(sarif.get('runs'), list):
         return result.Failure('malformed SARIF: missing runs list')
-    prefix = resolve_metadata.get('sourceLocationPrefix')
+    prefix = resolve_meta.get('sourceLocationPrefix')
     if not isinstance(prefix, str) or not prefix:
         return result.Failure(
             'missing sourceLocationPrefix in resolve database metadata'
         )
-    expected_root = os.path.realpath(checkout_root)
-    if os.path.realpath(prefix) != expected_root:
+    root = os.path.realpath(checkout_root)
+    if os.path.realpath(prefix) != root:
         return result.Failure(
-            f'sourceLocationPrefix {prefix!r} '
-            f'does not match checkout {expected_root!r}'
+            f'sourceLocationPrefix {prefix!r} does not match checkout {root!r}'
         )
-    root_uri = _canonical_uri(expected_root)
+    return result.Success(root)
+
+
+def _bind_run(run: Any, root_uri: str) -> result.Result[None, str]:
+    if not isinstance(run, dict):
+        return result.Failure('malformed SARIF run entry')
+    if run.get('originalUriBaseIds') is None:
+        run['originalUriBaseIds'] = {'%SRCROOT%': {'uri': root_uri}}
+    return result.Success(None)
+
+
+def bind_sarif_source_root(
+    sarif: _Obj, resolve_metadata: _Obj, checkout_root: str
+) -> _ObjRes:
+    """Fill absent originalUriBaseIds.%SRCROOT% after verifying provenance."""
+    valid = _validate_bind_inputs(sarif, resolve_metadata, checkout_root)
+    if isinstance(valid, result.Failure):
+        return result.Failure(valid.failure())
+    root_uri = _canonical_uri(valid.unwrap())
     bound = copy.deepcopy(sarif)
     for run in bound['runs']:
-        if not isinstance(run, dict):
-            return result.Failure('malformed SARIF run entry')
-        if (
-            'originalUriBaseIds' not in run
-            or run['originalUriBaseIds'] is None
-        ):
-            run['originalUriBaseIds'] = {'%SRCROOT%': {'uri': root_uri}}
+        step = _bind_run(run, root_uri)
+        if isinstance(step, result.Failure):
+            return result.Failure(step.failure())
     return result.Success(bound)
 
 
@@ -68,15 +82,14 @@ def bind_sarif_files(
 
 def _bind_under_root(
     safe_root: Path, sarif_path: Path, resolve_path: Path, output_path: Path
-) -> io.IOResult[dict[str, Any], str]:
-    return io.IOResult.from_result(
-        evidence.resolve_safe_path(sarif_path, (safe_root,))
-    ).bind(
+) -> io.IOResult[_Obj, str]:
+    safe = evidence.resolve_safe_path
+    return io.IOResult.from_result(safe(sarif_path, (safe_root,))).bind(
         lambda s_p: io.IOResult.from_result(
-            evidence.resolve_safe_path(resolve_path, (safe_root,))
+            safe(resolve_path, (safe_root,))
         ).bind(
             lambda r_p: io.IOResult.from_result(
-                evidence.resolve_safe_path(output_path, (safe_root,))
+                safe(output_path, (safe_root,))
             ).bind(
                 lambda o_p: evidence.read_bytes_io(s_p).bind(
                     lambda s_raw: evidence.read_bytes_io(r_p).bind(

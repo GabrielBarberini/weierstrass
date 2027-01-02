@@ -11,6 +11,31 @@ from . import evidence
 _COVERAGE_EXPORT = '.coverage-out/coverage.json'
 
 
+def _fail(root: Path, path: str, msg: str) -> tuple[str, list[dict[str, str]]]:
+    return 'fail', [evidence.make_finding('branch-coverage', path, msg, root)]
+
+
+def _check_branch_totals(
+    repo_root: Path, export: dict[str, object]
+) -> tuple[str, list[dict[str, str]]]:
+    totals = export.get('totals')
+    if not isinstance(totals, dict):
+        return _fail(repo_root, _COVERAGE_EXPORT, 'missing totals object')
+    num_b = totals.get('num_branches')
+    cov_b = totals.get('covered_branches')
+    if not isinstance(num_b, int) or not isinstance(cov_b, int) or num_b <= 0:
+        return _fail(
+            repo_root, _COVERAGE_EXPORT, 'invalid or zero measured branches'
+        )
+    if cov_b != num_b:
+        return _fail(
+            repo_root,
+            _COVERAGE_EXPORT,
+            f'incomplete branch coverage: {cov_b}/{num_b}',
+        )
+    return 'pass', []
+
+
 def compare_branch_coverage(
     repo_root: Path,
     baseline_bytes: bytes,
@@ -23,60 +48,15 @@ def compare_branch_coverage(
         )
     )
     if isinstance(parsed, result.Failure):
-        return 'fail', [
-            evidence.make_finding(
-                'branch-coverage',
-                _COVERAGE_EXPORT,
-                str(parsed.failure()),
-                repo_root,
-            )
-        ]
+        return _fail(repo_root, _COVERAGE_EXPORT, str(parsed.failure()))
     baseline, export = parsed.unwrap()
     if baseline.get('policy_mode') != 'approved-linux-complete-branch':
-        return 'fail', [
-            evidence.make_finding(
-                'branch-coverage',
-                'branch-coverage-baseline.json',
-                f"unexpected policy_mode: {baseline.get('policy_mode')}",
-                repo_root,
-            )
-        ]
-    totals = export.get('totals')
-    if not isinstance(totals, dict):
-        return 'fail', [
-            evidence.make_finding(
-                'branch-coverage',
-                _COVERAGE_EXPORT,
-                'missing totals object',
-                repo_root,
-            )
-        ]
-    num_branches = totals.get('num_branches')
-    covered_branches = totals.get('covered_branches')
-    if (
-        not isinstance(num_branches, int)
-        or not isinstance(covered_branches, int)
-        or num_branches <= 0
-    ):
-        return 'fail', [
-            evidence.make_finding(
-                'branch-coverage',
-                _COVERAGE_EXPORT,
-                'invalid or zero measured branches',
-                repo_root,
-            )
-        ]
-    if covered_branches != num_branches:
-        return 'fail', [
-            evidence.make_finding(
-                'branch-coverage',
-                _COVERAGE_EXPORT,
-                'incomplete branch coverage: '
-                f'{covered_branches}/{num_branches}',
-                repo_root,
-            )
-        ]
-    return 'pass', []
+        return _fail(
+            repo_root,
+            'branch-coverage-baseline.json',
+            f"unexpected policy_mode: {baseline.get('policy_mode')}",
+        )
+    return _check_branch_totals(repo_root, export)
 
 
 def compare_branch_coverage_files(

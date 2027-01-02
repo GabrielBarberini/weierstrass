@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from . import charter
+
 
 def read_json_dict(path: Path) -> dict[str, Any]:
     """Read a JSON object from path, returning an empty dict if shape
@@ -346,6 +348,20 @@ def render_starter_asymptotic(
         'source_digest': source_digest,
         'source_revision': source_revision,
     }
+
+
+def render_starter_charter(
+    project_name: str,
+    slug: str,
+    problem_statement: str,
+    non_goals: list[str],
+    maintainer: str,
+) -> str:
+    """Serialize the default invariant-charter.json for a new project."""
+    spec = charter.build_default_charter(
+        project_name, slug, problem_statement, non_goals, maintainer
+    )
+    return render_json(spec.to_dict())
 
 
 def render_readme(project_name: str, problem: str) -> str:
